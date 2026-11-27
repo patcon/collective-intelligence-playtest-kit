@@ -23,6 +23,11 @@ export const APPS: ReadonlyArray<ListedApp> = [
     blurb: 'Draw conversation cards at random from a deck, by card type or a short list, without repeats.',
   },
   {
+    stack: '004-quizzes',
+    title: '004 · Quizzes',
+    blurb: 'A room takes a personality quiz together, and the votes fill in live, one row per person.',
+  },
+  {
     stack: '005-arrivals',
     title: '005 · Arrivals',
     blurb: 'An immersive, in-person audiovisual experience, from the moment people first open the page: every phone’s light and sound build together as everyone arrives.',
