@@ -8,7 +8,7 @@ describe('backgroundAt', () => {
     expect(backgroundAt('darkToLight', 1)).toEqual([255, 255, 255]);
   });
 
-  it('goes from a light sky into night for Sundown Lightning', () => {
+  it('goes from mid-sunset into night for Sundown Lightning', () => {
     expect(inkOn(backgroundAt('sundownLightning', 0))).toEqual([0, 0, 0]);
     expect(inkOn(backgroundAt('sundownLightning', 1))).toEqual([255, 255, 255]);
   });

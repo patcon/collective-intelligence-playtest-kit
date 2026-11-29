@@ -17,7 +17,7 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
     **Audio** picks what phones play: **Deep Note** (the default) or **Jungle** (**Orchestra Tuning** is listed, disabled, as still to come).
     **Visual** picks what their screens do: **Dark to Light** (the default; black to white) or **Sundown Lightning**
-    (to go with the jungle: an afternoon sky down through sunset into night, then, as the finale starts, a flash of
+    (to go with the jungle: a sky from mid-sunset down into night, then, as the finale starts, a flash of
     lightning just ahead of the thunderclap, and back to the dark). Either visual plays with either audio.
     **Sound before first join** (on by default) has phones play the sound's opening quietly while the
     room is empty (the deep note's cluster, or the jungle's crickets), swelling from there as people arrive; off, they start silent.

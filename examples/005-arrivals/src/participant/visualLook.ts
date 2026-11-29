@@ -11,14 +11,12 @@ const DARK_TO_LIGHT: Gradient = [
   [1, [255, 255, 255]],
 ];
 
-/** The afternoon sky, through golden hour and sunset, into dusk and night. */
+/** The sky from mid-sunset, through crimson, into dusk and night. */
 const SUNDOWN: Gradient = [
-  [0, [150, 205, 240]],
-  [0.3, [246, 196, 106]],
-  [0.5, [238, 122, 60]],
-  [0.65, [184, 64, 94]],
-  [0.8, [61, 42, 92]],
-  [0.92, [21, 26, 58]],
+  [0, [238, 122, 60]],
+  [0.3, [184, 64, 94]],
+  [0.6, [61, 42, 92]],
+  [0.85, [21, 26, 58]],
   [1, [7, 9, 18]],
 ];
 
