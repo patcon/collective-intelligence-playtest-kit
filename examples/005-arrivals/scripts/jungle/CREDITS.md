@@ -13,9 +13,9 @@ have fades added.
 recording are themselves CC BY-SA, under the same version; those from CC BY and CC0 recordings
 are offered under the same terms as their recording.
 
-To rebuild them: download each recording, convert it to 48 kHz mono WAV named as in the
-*Source name* column (`ffmpeg -i <download> -ac 1 -ar 48000 <name>.wav`), cut single calls from the
-bird and monkey recordings with `extract_calls.py` (the prefixes below), then run `build_assets.py`.
+To rebuild them, run `uv run examples/005-arrivals/scripts/jungle/build.py` from the repo root. It
+fetches each recording below from Commons (listed in `sources.py`, by its *Source name*), and prints
+the page of any it can't fetch, to download by hand into `~/Downloads` and run again.
 
 | Files | Recording | By | License | Source name |
 | --- | --- | --- | --- | --- |
@@ -41,7 +41,3 @@ bird and monkey recordings with `extract_calls.py` (the prefixes below), then ru
 | `scarlet-*` | [Scarlet macaw 01](https://commons.wikimedia.org/wiki/File:Scarlet_macaw_01.wav) | Ganesh Mohan T | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | calls `scarlet` |
 | `kookaburra-*` | [Dacelo leachii – Blue-winged Kookaburra XC492215](https://commons.wikimedia.org/wiki/File:Dacelo_leachii_-_Blue-winged_Kookaburra_XC492215.mp3) | Peter Russell | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | calls `kookaburra` |
 | `howler-*` | [Monos Congo – Howler Monkeys](https://commons.wikimedia.org/wiki/File:Monos_Congo_-_Howler_Monkeys.WAV) | Francisco Guerrero | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | calls `howler` |
-
-Calls were cut with `extract_calls.py <recording.wav> <calls_dir> <prefix> <max> <min_s> <max_s> <highpass_hz>`:
-`macaw 8 0.3 3 500`, `scarlet 6 0.3 3 500`, `kookaburra 6 0.5 5 400`, `toucanA 6 0.3 3 400`,
-`toucanB 8 0.3 3 400`, `whistler 10 0.3 3 1200`, `howler 6 1.5 6 120`, `barbet 6 0.3 3 400`.

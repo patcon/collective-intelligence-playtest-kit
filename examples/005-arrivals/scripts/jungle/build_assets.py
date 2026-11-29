@@ -3,12 +3,12 @@
 # ///
 """Builds the jungle sound program's audio files from the source recordings.
 
-usage: uv run build_assets.py <sources_dir> <calls_dir> <out_dir>
+Run by build.py, which fetches the recordings first. On its own, with uv, which installs the packages in this script's header:
+  uv run build_assets.py <sources_dir> <calls_dir> <out_dir>
 
-<sources_dir> holds the recordings listed in CREDITS.md, converted to 48 kHz mono WAV and named as
-in BEDS and ONE_SHOTS below (`ffmpeg -i <download> -ac 1 -ar 48000 <name>.wav`). <calls_dir> holds
-the single calls cut from the bird and monkey recordings by extract_calls.py. Writes MP3s to
-<out_dir> (the app's public/sounds/jungle).
+<sources_dir> holds the recordings in sources.py, as 48 kHz mono WAV named by their key there.
+<calls_dir> holds the single calls cut from them by extract_calls.py. Writes MP3s to <out_dir>
+(the app's public/sounds/jungle).
 
 Levels are baked in so jungle.json can stay in plain decibels: each layer loop sits at -20 dBFS RMS
 (0 dB in the program), and each one-shot peaks at 0.9.
@@ -102,8 +102,9 @@ def one_shot(src_dir, out_dir, name, source, start, end, lp_hz, fade_out, hold):
     encode(x.astype(np.float32), out_dir / f"{name}.mp3", "96k")
 
 
-def main():
-    src_dir, calls_dir, out_dir = (Path(a) for a in sys.argv[1:4])
+def build_assets(src_dir, calls_dir, out_dir):
+    """Every MP3 the jungle plays, into `out_dir`."""
+    src_dir, calls_dir, out_dir = Path(src_dir), Path(calls_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, spec in BEDS.items():
         bed(src_dir, out_dir, name, *spec)
@@ -115,4 +116,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    build_assets(*sys.argv[1:4])

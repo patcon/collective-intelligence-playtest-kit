@@ -48,7 +48,7 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
 | `src/participant/soundscape/` | Sound programs: recordings layered by fill, authored as JSON (`jungle.json`), and `Soundscape`, which plays one |
 | `src/hooks/effects/usePlayback.ts` | What the phone shows (arriving, climb, finale, activity) and the count on screen, from the room's phase and `finales` |
 | `src/hooks/effects/useArrivalSound.ts` | Drives the room's sound (`DeepNote` or a `Soundscape`) from the stage and fill |
-| `scripts/jungle/` | How the jungle's audio files were cut from the recordings (see [Sound programs](#sound-programs)) |
+| `scripts/jungle/` | `build.py`, which fetches the jungle's recordings and builds its audio files (see [Sound programs](#sound-programs)) |
 | `src/demo/` | `/demo`'s panels |
 | `worker/ArrivalRoom.ts` | Thin `Agent`: socket events in, `setState`, views and snapshots out, and one timer for the next simulated arrival |
 
@@ -71,7 +71,9 @@ A sound program (see `src/participant/soundscape/soundProgram.ts`) keys everythi
   its tail, which hold for `SUSTAIN_MS` and fade over `FADE_OUT_S` with them, as the deep note does.
 
 The jungle's files are in `public/sounds/jungle/`, cut from Wikimedia Commons recordings
-(CC0, CC BY and CC BY-SA) by `scripts/jungle/extract_calls.py` and `scripts/jungle/build_assets.py`.
+(CC0, CC BY and CC BY-SA). To rebuild them, run `uv run examples/005-arrivals/scripts/jungle/build.py`
+from the repo root: it fetches the recordings, cuts the calls and builds the MP3s, and prints the page
+of any recording Commons won't hand over, to download by hand.
 [`scripts/jungle/CREDITS.md`](scripts/jungle/CREDITS.md) credits each recording, its license, and the
 changes made; `/demo` links to it in its footer. They load only when a phone plays the jungle, and the offline cache leaves them out.
 
