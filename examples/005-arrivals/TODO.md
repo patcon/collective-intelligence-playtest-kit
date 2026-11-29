@@ -28,3 +28,16 @@ Configuration's **Haptic** select lists **None** (today) and, disabled until the
 vibrate as the room fills: **Strength increasing** (stronger pulses) and **Rate increasing** (more often).
 Phones vibrate with `navigator.vibrate`, which iOS Safari doesn't support; strength would have to come from
 the pulse pattern, since the API has no intensity.
+
+## Wake lock release
+
+Once a phone taps **Ready for Demo**, it holds a screen wake lock (`useWakeLock` in `ArrivalFlow.tsx`) for as
+long as the page is open, through the finale and after, so a phone left on the table keeps its screen on and
+drains its battery. Investigate when the lock should be released, or whether it should be configurable:
+
+- Release it at a point in the room's run (after the finale, or after Activity), or after a set time.
+- A Configuration option for the host: hold it always, until the finale, or never.
+- Or let people turn it off on their own phone.
+
+Open questions: what a phone should look and sound like once its screen may sleep, and whether a sleeping
+phone should still count towards the room.
