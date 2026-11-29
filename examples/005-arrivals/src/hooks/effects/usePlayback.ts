@@ -3,10 +3,17 @@ import { climbAt, finaleEnd } from '../../participant/finale.ts';
 import type { Climb, Playback } from '../../participant/finale.ts';
 import type { ToParticipant } from '../../room/protocol.ts';
 
-/** A climb the room has started, before its first frame gives it a start time. */
+/**
+ * How often the climb ticks: about a frame. A plain timer rather than `requestAnimationFrame`, which
+ * stops altogether in a background tab, so a hidden `/present` would never reach the finale and fade.
+ * Background tabs only slow timers down.
+ */
+const TICK_MS = 16;
+
+/** A climb the room has started, before its first tick gives it a start time. */
 type PendingClimb = Omit<Climb, 'startedAt'>;
 
-/** Where the running climb's clock is: which climb, when it started, and the latest frame. */
+/** Where the running climb's clock is: which climb, when it started, and the latest tick. */
 interface Clock {
   climb: PendingClimb;
   startedAt: number;
@@ -43,27 +50,25 @@ export function usePlayback(view: ToParticipant | null): Playback {
     }
   }
 
-  // Starts a new climb's clock, then ticks every frame while counting up, and once more when the finale ends.
+  // Starts a new climb's clock, then ticks about every frame while counting up, and once more when the finale ends.
   useEffect(() => {
     if (!climb) {
       return;
     }
     const started = { ...climb, startedAt: performance.now() };
-    let frame = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tick = () => {
       const t = performance.now();
       setClock({ climb, now: t, startedAt: started.startedAt });
       const { stage } = climbAt(started, t);
       if (stage === 'climb') {
-        frame = requestAnimationFrame(tick);
+        timer = setTimeout(tick, TICK_MS);
       } else if (stage === 'finale') {
         timer = setTimeout(tick, finaleEnd(started) - t);
       }
     };
     tick();
     return () => {
-      cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
   }, [climb]);
@@ -79,7 +84,7 @@ function playbackOf(view: ToParticipant | null, climb: PendingClimb | null, cloc
   if (!climb) {
     return { count: view.count, stage: 'activity' };
   }
-  // Until its first frame, a new climb holds at its start.
+  // Until its first tick, a new climb holds at its start.
   if (clock?.climb !== climb) {
     return { count: climb.from, stage: 'climb' };
   }
