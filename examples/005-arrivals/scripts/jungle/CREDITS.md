@@ -1,0 +1,37 @@
+# Jungle sound credits
+
+Every file in `public/sounds/jungle/` is cut from a recording on Wikimedia Commons. The files made
+from a CC BY-SA recording are themselves CC BY-SA, under the same version.
+
+To rebuild them: download each recording, convert it to 48 kHz mono WAV named as in the
+*Source name* column (`ffmpeg -i <download> -ac 1 -ar 48000 <name>.wav`), cut single calls from the
+bird and monkey recordings with `extract_calls.py` (the prefixes below), then run `build_assets.py`.
+
+| Files | Recording | By | License | Source name |
+| --- | --- | --- | --- | --- |
+| `treecricket` | [Oecanthus pellucens – Tree Cricket XC558882](https://commons.wikimedia.org/wiki/File:Oecanthus_pellucens_-_Tree_Cricket_XC558882.mp3) | Olivier Grimm | CC BY-SA 4.0 | `treecricket` |
+| `treecricket2` | [Oecanthus pellucens song 23C](https://commons.wikimedia.org/wiki/File:Oecanthus_pellucens_song_23C.wav) | Gunther Tschuch | CC BY-SA 4.0 | `treecricket2` |
+| `pinecrickets` | [Grillenzirpen – nachts um 3 im Föhrenwald Mödling](https://commons.wikimedia.org/wiki/File:Audio_H%C3%B6rbild_Grillenzirpen_-_nachts_um_3_im_F%C3%B6hrenwald_M%C3%B6dling.wav) | DrTrumpet | CC BY-SA 4.0 | `pinecrickets` |
+| `fieldcricket` | [BioAcoustica 432 2 Gryllus campestris 656r1b](https://commons.wikimedia.org/wiki/File:BioAcoustica_432_2_Gryllus_campestris_656r1b.flac) | BioAcoustica | CC BY 3.0 | `fieldcricket` |
+| `katydid` | [Pterophylla camellifolia singing](https://commons.wikimedia.org/wiki/File:Pterophylla_camellifolia_singing.wav) | peterwchen | CC BY 4.0 | `katydid` |
+| `insects` | [Orthoptera Calls – Wyckoff, New Jersey 2024-08-15](https://commons.wikimedia.org/wiki/File:Orthoptera_Calls_-_Wyckoff,_New_Jersey_2024-08-15.mp3) | Ryan Hodnett | CC BY-SA 4.0 | `orthoptera` |
+| `forest` | [Sonus naturalis – Soundscape XC446158](https://commons.wikimedia.org/wiki/File:Sonus_naturalis_-_Soundscape_XC446158.mp3) | James Ray | CC BY-SA 4.0 | `soundscape` |
+| `cicada` | [Cicada 20200619](https://commons.wikimedia.org/wiki/File:Cicada_20200619.wav) | Shyamal | CC0 | `Cicada` |
+| `cicada2` | [Black Prince Cicada (Psaltoda plaga)](https://commons.wikimedia.org/wiki/File:Black-Prince-Cicada-_Psaltoda-plaga.wav) | 7575u | CC BY-SA 4.0 | `Black_Prince_Cicada_Psaltoda_p` |
+| `frogs` | [Pseudacris triseriata chorus](https://commons.wikimedia.org/wiki/File:Pseudacris_triseriata_chorus.wav) | Dawn VanDeman | CC0 | `Pseudacris_triseriata_chorus` |
+| `treefrogs-rain` | [Tree frogs and rain 75 sec](https://commons.wikimedia.org/wiki/File:Tree_frogs_and_rain_75_sec.wav) | Jud McCranie | CC BY-SA 4.0 | `treefrogs_rain` |
+| `rain` | [Thunder crack 2B](https://commons.wikimedia.org/wiki/File:Thunder_crack_2B.wav) | Jud McCranie | CC BY-SA 4.0 | `thundercrack` |
+| `thunder-far` | [Thunder Sound](https://commons.wikimedia.org/wiki/File:Thunder_Sound.flac) | Shishirdasika | CC BY-SA 4.0 | `thunderroll` |
+| `thunder-clap` | [Nosferatu thunderclap](https://commons.wikimedia.org/wiki/File:Nosferatu_thunderclap_-_Richard_Humphries.wav) | Richard Humphries | CC BY 4.0 | `nosferatu` |
+| `whistler-*` | [Pachycephala pectoralis – Australian Golden Whistler XC446853](https://commons.wikimedia.org/wiki/File:Pachycephala_pectoralis_-_Australian_Golden_Whistler_XC446853.mp3) | James Ray | CC BY-SA 4.0 | calls `whistler` |
+| `toucanA-*` | [Ramphastos tucanus – White-throated Toucan XC251458](https://commons.wikimedia.org/wiki/File:Ramphastos_tucanus_-_White-throated_Toucan_XC251458.mp3) | Niels Krabbe | CC BY-SA 4.0 | calls `toucanA` |
+| `toucanB-*` | [Ramphastos vitellinus – Channel-billed Toucan XC251457](https://commons.wikimedia.org/wiki/File:Ramphastos_vitellinus_-_Channel-billed_Toucan_XC251457.mp3) | Niels Krabbe | CC BY-SA 4.0 | calls `toucanB` |
+| `barbet-*` | [Semnornis ramphastinus – Toucan Barbet XC251539](https://commons.wikimedia.org/wiki/File:Semnornis_ramphastinus_-_Toucan_Barbet_XC251539.mp3) | Niels Krabbe | CC BY-SA 4.0 | calls `barbet` |
+| `macaw-*` | [Ara militaris – Military Macaw XC250486](https://commons.wikimedia.org/wiki/File:Ara_militaris_-_Military_Macaw_XC250486.mp3) | Niels Krabbe | CC BY-SA 4.0 | calls `macaw` |
+| `scarlet-*` | [Scarlet macaw 01](https://commons.wikimedia.org/wiki/File:Scarlet_macaw_01.wav) | Ganesh Mohan T | CC BY-SA 4.0 | calls `scarlet` |
+| `kookaburra-*` | [Dacelo leachii – Blue-winged Kookaburra XC492215](https://commons.wikimedia.org/wiki/File:Dacelo_leachii_-_Blue-winged_Kookaburra_XC492215.mp3) | Peter Russell | CC BY-SA 4.0 | calls `kookaburra` |
+| `howler-*` | [Monos Congo – Howler Monkeys](https://commons.wikimedia.org/wiki/File:Monos_Congo_-_Howler_Monkeys.WAV) | Francisco Guerrero | CC BY-SA 3.0 | calls `howler` |
+
+Calls were cut with `extract_calls.py <recording.wav> <calls_dir> <prefix> <max> <min_s> <max_s> <highpass_hz>`:
+`macaw 8 0.3 3 500`, `scarlet 6 0.3 3 500`, `kookaburra 6 0.5 5 400`, `toucanA 6 0.3 3 400`,
+`toucanB 8 0.3 3 400`, `whistler 10 0.3 3 1200`, `howler 6 1.5 6 120`, `barbet 6 0.3 3 400`.
