@@ -39,39 +39,46 @@ export function AdminPanel({ snapshot, send }: AdminPanelProps) {
   return (
     <Surface className="flex flex-col gap-4 rounded-lg p-5">
       <h2 className="text-lg font-semibold">Admin</h2>
-      <Select
-        className="w-full"
-        items={SOURCE_ITEMS}
-        label="Count source"
-        onValueChange={(source) => isDataSource(source) && send({ source, type: 'source' })}
-        value={snapshot.source}
-      />
-      <Select
-        className="w-full"
-        items={SOUND_ITEMS}
-        label="Audio"
-        onValueChange={(sound) => isSound(sound) && send({ sound, type: 'sound' })}
-        value={snapshot.sound}
-      />
-      <Switch
-        checked={snapshot.soundBeforeJoin}
-        label="Sound before first join"
-        onCheckedChange={(soundBeforeJoin) => send({ soundBeforeJoin, type: 'soundBeforeJoin' })}
-      />
-      <PlannedSelect current="All phones" label="Sound dispersal" planned={['No phones', 'Distributed']} />
-      <Select
-        className="w-full"
-        items={VISUAL_ITEMS}
-        label="Visual"
-        onValueChange={(visual) => isVisual(visual) && send({ type: 'visual', visual })}
-        value={snapshot.visual}
-      />
-      <Switch
-        checked={snapshot.showNumbers}
-        label="Show numbers"
-        onCheckedChange={(showNumbers) => send({ showNumbers, type: 'showNumbers' })}
-      />
-      <PlannedSelect current="None" label="Haptic" planned={['Strength increasing', 'Rate increasing']} />
+      {/* Across the page, in columns: counting, then what phones play, show, and do. */}
+      <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Select
+          className="w-full"
+          items={SOURCE_ITEMS}
+          label="Count source"
+          onValueChange={(source) => isDataSource(source) && send({ source, type: 'source' })}
+          value={snapshot.source}
+        />
+        <div className="flex flex-col gap-4">
+          <Select
+            className="w-full"
+            items={SOUND_ITEMS}
+            label="Audio"
+            onValueChange={(sound) => isSound(sound) && send({ sound, type: 'sound' })}
+            value={snapshot.sound}
+          />
+          <Switch
+            checked={snapshot.soundBeforeJoin}
+            label="Sound before first join"
+            onCheckedChange={(soundBeforeJoin) => send({ soundBeforeJoin, type: 'soundBeforeJoin' })}
+          />
+          <PlannedSelect current="All phones" label="Sound dispersal" planned={['No phones', 'Distributed']} />
+        </div>
+        <div className="flex flex-col gap-4">
+          <Select
+            className="w-full"
+            items={VISUAL_ITEMS}
+            label="Visual"
+            onValueChange={(visual) => isVisual(visual) && send({ type: 'visual', visual })}
+            value={snapshot.visual}
+          />
+          <Switch
+            checked={snapshot.showNumbers}
+            label="Show numbers"
+            onCheckedChange={(showNumbers) => send({ showNumbers, type: 'showNumbers' })}
+          />
+        </div>
+        <PlannedSelect current="None" label="Haptic" planned={['Strength increasing', 'Rate increasing']} />
+      </div>
     </Surface>
   );
 }

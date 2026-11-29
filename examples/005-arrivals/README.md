@@ -18,7 +18,7 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Cancel removes every simulated person.
   - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
-  - **Admin**, under Reset demo: setting up the room. **Count source** picks which phones count: **Participants: Connected** (every
+  - **Admin**, across the bottom: setting up the room, in columns (counting, audio, visual, haptics). **Count source** picks which phones count: **Participants: Connected** (every
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way.
     **Audio** picks what phones play: **THX Deep Note** (the default) or **Jungle** (**Orchestra Tuning** is listed, disabled, as still to come).

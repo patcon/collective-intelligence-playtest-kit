@@ -45,7 +45,9 @@ function HostView() {
           <div className="md:col-span-2">
             <ResetDemoPanel send={send} />
           </div>
-          <AdminPanel send={send} snapshot={snapshot} />
+          <div className="md:col-span-3">
+            <AdminPanel send={send} snapshot={snapshot} />
+          </div>
         </div>
       ) : (
         <Loader />
