@@ -27,7 +27,7 @@ export function ArrivalCanvas({ count, threshold, arrived }: ArrivalCanvasProps)
   return (
     <main
       aria-live="polite"
-      className="fixed inset-0 flex flex-col items-center justify-center font-mono"
+      className="fixed inset-0 flex flex-col items-center justify-center"
       style={{ background: `rgb(${level} ${level} ${level})`, color: ink, transition: `background 0.8s ease, ${inkTransition}` }}
     >
       <p className="text-[clamp(3rem,20vw,10rem)] leading-none font-bold tracking-tighter tabular-nums">{count}</p>
