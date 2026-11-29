@@ -1,4 +1,4 @@
-import { FADE_OUT_S } from './deepNote.ts';
+import { FADE_OUT_S } from '../room/arrivalRoom.ts';
 
 interface ArrivalCanvasProps {
   count: number;

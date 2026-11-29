@@ -6,6 +6,13 @@ export type Phase = 'arriving' | 'arrived' | 'activity';
 
 export const PHASES: ReadonlyArray<Phase> = ['arriving', 'arrived', 'activity'];
 
+/** The finale: the full chord held for `SUSTAIN_MS`, then faded over `FADE_OUT_S`. */
+export const SUSTAIN_MS = 1000;
+export const FADE_OUT_S = 3;
+
+/** How long `arrived` lasts before the room moves on to the activity by itself: just the finale. */
+export const FINALE_MS = SUSTAIN_MS + FADE_OUT_S * 1000;
+
 /** What the host asks the simulation for: this many people, over this long, in this shape. */
 export interface SimPlan {
   people: number;

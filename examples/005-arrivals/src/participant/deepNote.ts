@@ -1,6 +1,8 @@
 // Adapted from polislike-partykit-reaction-canvas's arrival canvas, itself after
 // https://patcon.github.io/thx-deep-note/thx-2021-js1024.html (Joe Maffei, JS1024 2021).
 
+import { FADE_OUT_S, SUSTAIN_MS } from '../room/arrivalRoom.ts';
+
 /** Partial levels from a cello sample (divided by 1000 when used). */
 const PARTIAL_LEVELS = Float32Array.of(0, 500, 331, 52, 83, 8, 4, 30, 28, 23, 9, 4, 3, 8, 5, 6);
 /** Harmonic multipliers of the base: a D-major chord across four octaves. */
@@ -8,9 +10,6 @@ const MULTIPLIERS = Float32Array.of(1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 6, 6,
 const BASE_FREQ = 37.5;
 const MAX_GAIN = 0.75;
 
-/** How long the full chord holds before fading, and how long the fade takes. */
-export const SUSTAIN_MS = 1000;
-export const FADE_OUT_S = 3;
 
 interface Voice {
   osc: OscillatorNode;

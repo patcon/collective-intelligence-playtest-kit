@@ -31,8 +31,8 @@ function Count({ snapshot }: { snapshot: RoomSnapshot }) {
 
 /**
  * Running the room: how many have arrived against the threshold, and the emcee's steps through
- * Arriving, Arrived and Activity. Reaching the threshold moves the room to Arrived by itself;
- * Next gets there early. Restart goes back to the start without touching the simulation.
+ * Arriving, Arrived and Activity. Reaching the threshold moves the room to Arrived by itself, and
+ * the end of the finale moves it on to Activity; Next gets to either early. Restart goes back to the start without touching the simulation.
  */
 export function EmceePanel({ snapshot, send }: EmceePanelProps) {
   const step = STEPS[snapshot.phase];

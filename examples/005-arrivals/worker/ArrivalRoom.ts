@@ -1,7 +1,7 @@
 import { roleFromUrl, roleOf, sendToRole } from '@playtest-kit/common/server';
 import { Agent } from 'agents';
 import type { Connection, ConnectionContext, WSMessage } from 'agents';
-import { arrivalCount, INITIAL_ROOM_STATE, reduce, simOffsets } from '../src/room/arrivalRoom.ts';
+import { arrivalCount, FINALE_MS, INITIAL_ROOM_STATE, reduce, simOffsets } from '../src/room/arrivalRoom.ts';
 import type { RoomEvent, RoomState } from '../src/room/arrivalRoom.ts';
 import { isRole, parseHostMessage, parseParticipantMessage } from '../src/room/protocol.ts';
 import type { Role, ToHost, ToParticipant } from '../src/room/protocol.ts';
@@ -14,10 +14,12 @@ type RoomEnv = object;
  * turns socket events into reducer events, keeps the result with `setState`, and sends everyone
  * the count after every change. A simulation's arrivals are fixed by its seed and start time, so
  * the room only needs a timer for the next one, and can pick up where it was after a restart.
+ * `arrived` lasts as long as the finale phones play, then the room moves on to the activity.
  */
 export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   initialState: RoomState = INITIAL_ROOM_STATE;
   #timer: ReturnType<typeof setTimeout> | null = null;
+  #finale: ReturnType<typeof setTimeout> | null = null;
 
   getConnectionTags(_connection: Connection, ctx: ConnectionContext): Array<string> {
     return [roleFromUrl(ctx.request.url, isRole, 'participant')];
@@ -37,6 +39,7 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
       }
     }
     this.tick();
+    this.scheduleFinale();
   }
 
   onConnect(connection: Connection): void {
@@ -87,8 +90,26 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   private apply(event: RoomEvent): void {
     const next = reduce(this.state, event);
     if (next !== this.state) {
+      const entered = next.phase !== this.state.phase;
       this.setState(next);
       this.publish();
+      if (entered) {
+        this.scheduleFinale();
+      }
+    }
+  }
+
+  /** While `arrived`, moves on to the activity once the finale is over; any other phase cancels that. */
+  private scheduleFinale(): void {
+    if (this.#finale !== null) {
+      clearTimeout(this.#finale);
+      this.#finale = null;
+    }
+    if (this.state.phase === 'arrived') {
+      this.#finale = setTimeout(() => {
+        this.#finale = null;
+        this.apply({ type: 'next' });
+      }, FINALE_MS);
     }
   }
 
