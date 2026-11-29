@@ -1,5 +1,5 @@
 import { Loader } from '@cloudflare/kumo';
-import { RoomStatusBadge } from '@playtest-kit/ui';
+import { NewTabLink, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { EmceePanel } from '../demo/EmceePanel.tsx';
 import { JoinPanel } from '../demo/JoinPanel.tsx';
@@ -10,6 +10,9 @@ import { hostRoom } from '../room/client.ts';
 import type { RoomSnapshot } from '../room/protocol.ts';
 
 const { RoomProvider, useRoomMessages, useRoomSend, useRoomStatus } = hostRoom;
+
+/** Who made the jungle's recordings, and under what licenses: the credits their CC BY and BY-SA licenses ask for. */
+const JUNGLE_CREDITS_URL = 'https://github.com/patcon/collective-intelligence-playtest-kit/blob/main/examples/005-arrivals/scripts/jungle/CREDITS.md';
 
 function HostView() {
   const status = useRoomStatus();
@@ -45,13 +48,17 @@ function HostView() {
       ) : (
         <Loader />
       )}
+      <footer className="text-sm text-kumo-subtle">
+        The jungle sound is made from recordings on Wikimedia Commons, under CC0, CC BY and CC BY-SA licenses:{' '}
+        <NewTabLink href={JUNGLE_CREDITS_URL}>credits</NewTabLink>.
+      </footer>
     </main>
   );
 }
 
 /**
  * `/demo`: the room, as the host running it: the emcee's steps, simulated arrivals, a QR code to join,
- * a link to the presentation view, and Reset demo.
+ * a link to the presentation view, Reset demo, and the jungle sound's credits.
  */
 export function Demo({ room }: { room: string }) {
   return (

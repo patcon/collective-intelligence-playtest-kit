@@ -23,6 +23,7 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
   - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
   - **Join**: a QR code for `/participate`.
   - **Presentation view**, under Join: a link to `/present`.
+  - **Footer**: a link to the jungle sound's credits (`scripts/jungle/CREDITS.md` on GitHub).
 - `/participate`: a start screen whose tap unlocks audio and keeps the screen awake, then the canvas.
   The phone connects as the page loads (counted under Connected), so the count is already there when you tap
   Ready for Demo, which counts it under Ready.
@@ -70,7 +71,8 @@ A sound program (see `src/participant/soundscape/soundProgram.ts`) keys everythi
   its tail, which hold for `SUSTAIN_MS` and fade over `FADE_OUT_S` with them, as the deep note does.
 
 The jungle's files are in `public/sounds/jungle/`, cut from Wikimedia Commons recordings
-(CC0, CC BY and CC BY-SA; see `scripts/jungle/CREDITS.md`) by `scripts/jungle/extract_calls.py` and
-`scripts/jungle/build_assets.py`. They load only when a phone plays the jungle, and the offline cache leaves them out.
+(CC0, CC BY and CC BY-SA) by `scripts/jungle/extract_calls.py` and `scripts/jungle/build_assets.py`.
+[`scripts/jungle/CREDITS.md`](scripts/jungle/CREDITS.md) credits each recording, its license, and the
+changes made; `/demo` links to it in its footer. They load only when a phone plays the jungle, and the offline cache leaves them out.
 
 See [`000-template`](../000-template) for the scripts.
