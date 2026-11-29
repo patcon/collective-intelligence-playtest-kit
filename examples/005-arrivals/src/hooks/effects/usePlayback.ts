@@ -10,8 +10,13 @@ import type { ToParticipant } from '../../room/protocol.ts';
  */
 const TICK_MS = 16;
 
-/** A climb the room has started, before its first tick gives it a start time. */
-type PendingClimb = Omit<Climb, 'startedAt'>;
+/**
+ * A climb the room has started, before its first tick gives it a start time. `finale` (the room's
+ * `finales` that started it) makes each climb its own: React Compiler caches the object built while
+ * rendering by its fields, so two climbs from the same count to the same threshold would otherwise be
+ * the same object, and setting the second would change nothing, leaving the phone on the first's clock.
+ */
+type PendingClimb = Omit<Climb, 'startedAt'> & { finale: number };
 
 /** Where the running climb's clock is: which climb, when it started, and the latest tick. */
 interface Clock {
@@ -44,7 +49,7 @@ export function usePlayback(view: ToParticipant | null): Playback {
     const lastArriving = view.phase === 'arriving' ? view.count : 0;
     if (view.finales !== seen.finales || lastArriving !== seen.lastArriving) {
       if (seen.finales !== null && view.finales !== seen.finales) {
-        setClimb({ from: seen.lastArriving, to: view.threshold });
+        setClimb({ finale: view.finales, from: seen.lastArriving, to: view.threshold });
       }
       setSeen({ finales: view.finales, lastArriving });
     }
