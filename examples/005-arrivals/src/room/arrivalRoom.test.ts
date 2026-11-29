@@ -33,6 +33,11 @@ describe('reduce', () => {
     expect(reduce(INITIAL_ROOM_STATE, { soundBeforeJoin: false, type: 'soundBeforeJoin' }).soundBeforeJoin).toBe(false);
   });
 
+  it('plays the deep note until the emcee picks another sound', () => {
+    expect(INITIAL_ROOM_STATE.sound).toBe('deepNote');
+    expect(reduce(INITIAL_ROOM_STATE, { sound: 'jungle', type: 'sound' }).sound).toBe('jungle');
+  });
+
   it('counts connected phones or only ready ones, by the data source', () => {
     const joined = run([{ id: 'a', type: 'join' }, { id: 'b', type: 'join' }, ready('b')]);
     expect(arrivalCount(joined)).toBe(1);

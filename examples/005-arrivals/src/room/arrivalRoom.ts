@@ -28,6 +28,11 @@ export type DataSource = 'connected' | 'ready';
 
 export const DATA_SOURCES: ReadonlyArray<DataSource> = ['connected', 'ready'];
 
+/** What phones play as the room fills: the THX-style deep note, or the jungle building to a thunderclap. */
+export type Sound = 'deepNote' | 'jungle';
+
+export const SOUNDS: ReadonlyArray<Sound> = ['deepNote', 'jungle'];
+
 /** The whole room. Plain data, so the Agent can keep it with `setState` and it outlasts hibernation. */
 export interface RoomState {
   phase: Phase;
@@ -40,8 +45,9 @@ export interface RoomState {
   /** Connection ids of the phones that tapped Ready. */
   ready: Array<string>;
   source: DataSource;
-  /** Whether phones play the deep note's opening cluster, quietly, before anyone has arrived; off, they start silent. */
+  /** Whether phones play the sound's opening, quietly, before anyone has arrived; off, they start silent. */
   soundBeforeJoin: boolean;
+  sound: Sound;
   sim: SimRun | null;
 }
 
@@ -50,13 +56,14 @@ export type RoomEvent =
   | { type: 'threshold'; threshold: number }
   | { type: 'source'; source: DataSource }
   | { type: 'soundBeforeJoin'; soundBeforeJoin: boolean }
+  | { type: 'sound'; sound: Sound }
   | { type: 'phase'; phase: Phase }
   | { type: 'resetDemo' }
   | { type: 'simStart'; plan: SimPlan; seed: number; now: number }
   | { type: 'simTick'; now: number }
   | { type: 'simCancel' };
 
-export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, soundBeforeJoin: true, source: 'ready', threshold: 20 };
+export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, sound: 'deepNote', soundBeforeJoin: true, source: 'ready', threshold: 20 };
 
 /** Everyone who's arrived: the phones the data source counts, and simulated people. */
 export function arrivalCount(state: RoomState): number {
@@ -128,6 +135,8 @@ function run(state: RoomState, event: Exclude<RoomEvent, SimEvent | PhoneEvent>)
       return { ...state, source: event.source };
     case 'soundBeforeJoin':
       return { ...state, soundBeforeJoin: event.soundBeforeJoin };
+    case 'sound':
+      return { ...state, sound: event.sound };
     case 'threshold':
       return { ...state, threshold: event.threshold };
     case 'phase':

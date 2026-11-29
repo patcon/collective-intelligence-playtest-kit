@@ -2,7 +2,8 @@
 
 A room-fill canvas: every phone's screen goes from black to white, and thirty tones glide from a
 random cluster into one chord (after the THX deep note), as people arrive. When the count reaches
-the threshold, the chord lands, holds, and fades. Adapted from the arrival canvas in
+the threshold, the chord lands, holds, and fades. Or, with the **Jungle** sound, a night of crickets fills
+into a dense rainforest and a far-off storm, and the threshold lands a thunderclap that silences it. Adapted from the arrival canvas in
 `polislike-partykit-reaction-canvas`. Built on the same room pieces as [`002`](../002-matchmaking).
 
 ## Pages
@@ -14,8 +15,9 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way. Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
-    **Sound before first join** (on by default) has phones play the deep note's opening cluster quietly while the
-    room is empty, swelling from there as people arrive; off, they start silent.
+    **Sound** picks what phones play: **Deep Note** (the default) or **Jungle**.
+    **Sound before first join** (on by default) has phones play the sound's opening quietly while the
+    room is empty (the deep note's cluster, or the jungle's crickets), swelling from there as people arrive; off, they start silent.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Cancel removes every simulated person.
   - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
@@ -41,9 +43,11 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
 | `src/room/arrivalRoom.ts` | The room as a pure reducer: join, ready, leave, threshold, data source, phase, reset demo, and the simulation's start, tick and cancel |
 | `src/room/protocol.ts` | Socket messages, validated at the boundary by `parse*` functions |
 | `src/simulation/arrivalSchedule.ts` | When each simulated person arrives, from a seed, a count, a window and a shape |
-| `src/participant/` | `ArrivalCanvas`, `DeepNote` (the Web Audio graph), the finale's timings (`finale.ts`) and the activity placeholder |
+| `src/participant/` | `ArrivalCanvas`, the `ArrivalSound` interface (and `noteCue`, what it does at each stage), `DeepNote` (the Web Audio graph), the finale's timings (`finale.ts`) and the activity placeholder |
+| `src/participant/soundscape/` | Sound programs: recordings layered by fill, authored as JSON (`jungle.json`), and `Soundscape`, which plays one |
 | `src/hooks/effects/usePlayback.ts` | What the phone shows (arriving, climb, finale, activity) and the count on screen, from the room's phase and `finales` |
-| `src/hooks/effects/useDeepNote.ts` | Drives `DeepNote` from the stage and fill |
+| `src/hooks/effects/useArrivalSound.ts` | Drives the room's sound (`DeepNote` or a `Soundscape`) from the stage and fill |
+| `scripts/jungle/` | How the jungle's audio files were cut from the recordings (see [Sound programs](#sound-programs)) |
 | `src/demo/` | `/demo`'s panels |
 | `worker/ArrivalRoom.ts` | Thin `Agent`: socket events in, `setState`, views and snapshots out, and one timer for the next simulated arrival |
 
@@ -53,5 +57,20 @@ Matchmaking's simulated participants are sockets the demo page opens. Here the r
 is a seed, a start time and a plan, so every arrival's time is fixed, and the Agent only needs a timer
 for the next one. They keep arriving with `/demo` closed, a run of hundreds costs no sockets, and after a
 restart `onStart` counts in whoever's time has passed and carries on.
+
+## Sound programs
+
+A sound program (see `src/participant/soundscape/soundProgram.ts`) keys everything to the fill, from
+0 (empty) to 1 (threshold), not to time, since a room can sit half full for minutes:
+
+- **layers** loop for as long as it plays, each at a level (dB) that follows a curve of `[fill, dB]` points;
+- **calls** are one-shots scattered at random, more often, louder and closer as the room fills;
+- **cues** play once as the fill rises past their point (the jungle's distant thunder, at about half);
+- the **finale** plays its hit, silences everything but the layers marked `outlastsFinale`, and starts
+  its tail, which hold for `SUSTAIN_MS` and fade over `FADE_OUT_S` with them, as the deep note does.
+
+The jungle's files are in `public/sounds/jungle/`, cut from Wikimedia Commons recordings
+(CC0, CC BY and CC BY-SA; see `scripts/jungle/CREDITS.md`) by `scripts/jungle/extract_calls.py` and
+`scripts/jungle/build_assets.py`. They load only when a phone plays the jungle, and the offline cache leaves them out.
 
 See [`000-template`](../000-template) for the scripts.

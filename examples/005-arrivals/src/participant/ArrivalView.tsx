@@ -1,5 +1,5 @@
 import { RoomStatusBadge } from '@playtest-kit/ui';
-import { useDeepNote } from '../hooks/effects/useDeepNote.ts';
+import { useArrivalSound } from '../hooks/effects/useArrivalSound.ts';
 import { usePlayback } from '../hooks/effects/usePlayback.ts';
 import { participantRoom } from '../room/client.ts';
 import type { ToParticipant } from '../room/protocol.ts';
@@ -18,7 +18,7 @@ export function ArrivalView({ view }: { view: ToParticipant | null }) {
   const threshold = view?.threshold ?? 0;
   const arrived = stage === 'finale' || stage === 'activity';
   // Silent until the room says otherwise, so a phone never starts out loud.
-  useDeepNote(stage, fillOf(count, threshold, arrived), view?.soundBeforeJoin ?? false);
+  useArrivalSound(view?.sound ?? 'deepNote', stage, fillOf(count, threshold, arrived), view?.soundBeforeJoin ?? false);
 
   return (
     <>
