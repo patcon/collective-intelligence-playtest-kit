@@ -2,7 +2,7 @@
 // https://patcon.github.io/thx-deep-note/thx-2021-js1024.html (Joe Maffei, JS1024 2021).
 
 import { FADE_OUT_S, SUSTAIN_MS } from './finale.ts';
-import type { Stage } from './finale.ts';
+import type { ArrivalSound } from './arrivalSound.ts';
 
 /** Partial levels from a cello sample (divided by 1000 when used). */
 const PARTIAL_LEVELS = Float32Array.of(0, 500, 331, 52, 83, 8, 4, 30, 28, 23, 9, 4, 3, 8, 5, 6);
@@ -38,34 +38,12 @@ export function followGain(fill: number, soundBeforeJoin: boolean): number {
   return floor + fill * (MAX_GAIN - floor);
 }
 
-/** What the note does on reaching `stage` from `previous` (null on the first): `restart` also follows. */
-export type NoteCue = 'follow' | 'restart' | 'finale' | 'silence' | 'none';
-
-/**
- * Following while people arrive and the count climbs. A climb straight after Arriving carries on
- * from it. Either one after the finale or the activity is the arrival again (Back), so it starts
- * over rather than bending the chord back down. The finale plays once, and rings out into the
- * activity; any other change silences it.
- */
-export function noteCue(stage: Stage, previous: Stage | null): NoteCue {
-  if (stage === 'arriving' || stage === 'climb') {
-    return previous === 'finale' || previous === 'activity' ? 'restart' : 'follow';
-  }
-  if (stage === previous) {
-    return 'none';
-  }
-  if (stage === 'finale') {
-    return 'finale';
-  }
-  return stage === 'activity' && previous === 'finale' ? 'none' : 'silence';
-}
-
 /**
  * The deep note: thirty voices that start as a random cluster around 200–300 Hz and glide into one
  * chord as the room fills. `follow` tracks the fill; `finale` lands the chord, holds it, then fades;
  * `restart` puts it back to the start, for an arrival played again.
  */
-export class DeepNote {
+export class DeepNote implements ArrivalSound {
   #ctx: AudioContext;
   #master: GainNode;
   #voices: Array<Voice>;

@@ -1,6 +1,7 @@
 import { unlockedAudio } from '@playtest-kit/common';
 import { useEffect, useRef } from 'react';
-import { DeepNote, noteCue } from '../../participant/deepNote.ts';
+import { noteCue } from '../../participant/arrivalSound.ts';
+import { DeepNote } from '../../participant/deepNote.ts';
 import type { Stage } from '../../participant/finale.ts';
 
 /**
