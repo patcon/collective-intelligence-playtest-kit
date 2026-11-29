@@ -30,9 +30,9 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
   not steps of the room's: the finale shows for `FINALE_MS`, then the activity. The numbers fade into the white screen first;
   then the activity (a placeholder card) comes in with a short fade while the chord is still fading, and the chord rings out under it.
 
-- `/present`: the presentation view, for the big screen. The same canvas and sound as `/participate`, behind
-  a Start presentation tap (browsers only play sound after one), but connected as a `viewer`: the room sends
-  it views, never counts it under Connected or Ready, and ignores anything it sends.
+- `/present`: the presentation view, for the big screen. Exactly what `/participate` shows, start screen
+  included (browsers only play sound after a tap), but connected as a `viewer`: the room sends it views,
+  never counts it under Connected or Ready, and ignores anything it sends. Both pages use `ArrivalFlow`.
 
 ## Layout
 
