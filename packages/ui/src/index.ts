@@ -9,6 +9,7 @@ export type {
   ViewerTrack,
 } from './EmbeddingViewer/types.ts';
 export { JoinQrCode } from './JoinQrCode/JoinQrCode.tsx';
+export { NewTabLink } from './NewTabLink/NewTabLink.tsx';
 export { RoomStatusBadge } from './RoomStatusBadge/RoomStatusBadge.tsx';
 export { StartScreen } from './StartScreen/StartScreen.tsx';
 export type { StartScreenProps } from './StartScreen/StartScreen.tsx';

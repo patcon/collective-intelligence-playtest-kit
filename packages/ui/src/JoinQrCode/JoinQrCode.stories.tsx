@@ -21,6 +21,6 @@ export const Default: Story = {
       'src',
       expect.stringMatching(/^data:image\/svg\+xml/),
     );
-    await expect(canvas.getByRole('link', { name: URL })).toHaveAttribute('href', URL);
+    await expect(canvas.getByRole('link', { name: `${URL} (opens in a new tab)` })).toHaveAttribute('href', URL);
   },
 };
