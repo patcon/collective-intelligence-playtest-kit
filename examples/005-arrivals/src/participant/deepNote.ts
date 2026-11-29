@@ -2,6 +2,7 @@
 // https://patcon.github.io/thx-deep-note/thx-2021-js1024.html (Joe Maffei, JS1024 2021).
 
 import { FADE_OUT_S, SUSTAIN_MS } from './finale.ts';
+import type { Stage } from './finale.ts';
 
 /** Partial levels from a cello sample (divided by 1000 when used). */
 const PARTIAL_LEVELS = Float32Array.of(0, 500, 331, 52, 83, 8, 4, 30, 28, 23, 9, 4, 3, 8, 5, 6);
@@ -11,6 +12,8 @@ const BASE_FREQ = 37.5;
 const MAX_GAIN = 0.75;
 /** Where the fade ends before cutting to silence: about 60 dB down, and an exponential ramp can't reach 0. */
 const FADE_FLOOR = 0.001;
+/** How long `restart` takes to fade out before the voices jump back: short, but long enough not to click. */
+const RESTART_S = 0.05;
 
 
 interface Voice {
@@ -24,15 +27,40 @@ export function voiceFrequency(initFreq: number, finalFreq: number, fill: number
   return initFreq + (finalFreq - initFreq) * fill;
 }
 
+/** What the note does on reaching `stage` from `previous` (null on the first): `restart` also follows. */
+export type NoteCue = 'follow' | 'restart' | 'finale' | 'silence' | 'none';
+
+/**
+ * Following while people arrive and the count climbs. A climb straight after Arriving carries on
+ * from it. Either one after the finale or the activity is the arrival again (Back), so it starts
+ * over rather than bending the chord back down. The finale plays once, and rings out into the
+ * activity; any other change silences it.
+ */
+export function noteCue(stage: Stage, previous: Stage | null): NoteCue {
+  if (stage === 'arriving' || stage === 'climb') {
+    return previous === 'finale' || previous === 'activity' ? 'restart' : 'follow';
+  }
+  if (stage === previous) {
+    return 'none';
+  }
+  if (stage === 'finale') {
+    return 'finale';
+  }
+  return stage === 'activity' && previous === 'finale' ? 'none' : 'silence';
+}
+
 /**
  * The deep note: thirty voices that start as a random cluster around 200–300 Hz and glide into one
- * chord as the room fills. `follow` tracks the fill; `finale` lands the chord, holds it, then fades.
+ * chord as the room fills. `follow` tracks the fill; `finale` lands the chord, holds it, then fades;
+ * `restart` puts it back to the start, for an arrival played again.
  */
 export class DeepNote {
   #ctx: AudioContext;
   #master: GainNode;
   #voices: Array<Voice>;
   #fade: ReturnType<typeof setTimeout> | null = null;
+  /** Until when (`ctx.currentTime`) a restart is fading out; glides start after it. */
+  #quietUntil = 0;
 
   constructor(ctx: AudioContext) {
     this.#ctx = ctx;
@@ -65,6 +93,26 @@ export class DeepNote {
     }, SUSTAIN_MS);
   }
 
+  /**
+   * Back to the start, as if the room were empty: a quick fade to silence, then every voice back on
+   * its starting pitch while it can't be heard. Gliding them back instead bends the whole chord down.
+   */
+  restart(): void {
+    this.#cancelFade();
+    const now = this.#ctx.currentTime;
+    const quiet = now + RESTART_S;
+    const gain = this.#master.gain;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.linearRampToValueAtTime(0, quiet);
+    for (const { osc, initFreq } of this.#voices) {
+      osc.frequency.cancelScheduledValues(now);
+      osc.frequency.setValueAtTime(osc.frequency.value, now);
+      osc.frequency.setValueAtTime(initFreq, quiet);
+    }
+    this.#quietUntil = quiet;
+  }
+
   silence(): void {
     this.#cancelFade();
     this.#master.gain.setTargetAtTime(0, this.#ctx.currentTime, 0.2);
@@ -79,13 +127,14 @@ export class DeepNote {
     this.#master.disconnect();
   }
 
+  /** Starts just after any restart's fade, so it isn't cut short and the voices' jump back stays silent. */
   #glide(fill: number, gain: number): void {
-    const now = this.#ctx.currentTime;
+    const start = Math.max(this.#ctx.currentTime, this.#quietUntil + 0.001);
     for (const { osc, initFreq, finalFreq } of this.#voices) {
-      osc.frequency.setTargetAtTime(voiceFrequency(initFreq, finalFreq, fill), now, 1);
+      osc.frequency.setTargetAtTime(voiceFrequency(initFreq, finalFreq, fill), start, 1);
     }
-    this.#master.gain.cancelScheduledValues(now);
-    this.#master.gain.setTargetAtTime(gain, now, 0.5);
+    this.#master.gain.cancelScheduledValues(start);
+    this.#master.gain.setTargetAtTime(gain, start, 0.5);
   }
 
   #cancelFade(): void {

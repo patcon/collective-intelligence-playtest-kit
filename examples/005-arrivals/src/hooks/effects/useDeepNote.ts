@@ -1,6 +1,6 @@
 import { unlockedAudio } from '@playtest-kit/common';
 import { useEffect, useRef } from 'react';
-import { DeepNote } from '../../participant/deepNote.ts';
+import { DeepNote, noteCue } from '../../participant/deepNote.ts';
 import type { Stage } from '../../participant/finale.ts';
 
 /**
@@ -35,11 +35,15 @@ export function useDeepNote(stage: Stage, fill: number): void {
     }
     const previous = lastStage.current;
     lastStage.current = stage;
-    if (stage === 'arriving' || stage === 'climb') {
+    const cue = noteCue(stage, previous);
+    if (cue === 'restart') {
+      current.restart();
+    }
+    if (cue === 'follow' || cue === 'restart') {
       current.follow(fill);
-    } else if (stage === 'finale' && previous !== 'finale') {
+    } else if (cue === 'finale') {
       current.finale();
-    } else if (stage !== previous && !(stage === 'activity' && previous === 'finale')) {
+    } else if (cue === 'silence') {
       current.silence();
     }
   }, [stage, fill]);
