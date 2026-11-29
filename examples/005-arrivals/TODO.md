@@ -2,7 +2,7 @@
 
 ## Distribute the soundscape across phones
 
-Today every phone plays the whole sound program (every layer, call, cue and the finale). Admin's
+Today every phone plays the whole sound program (every layer, call, cue and the finale). Configuration's
 **Sound dispersal** select lists the options, with all but the first disabled until they're built:
 
 - **All phones**: every phone plays everything, as now.
@@ -24,7 +24,7 @@ deep note, which isn't split into parts yet.
 
 ## Haptics
 
-Admin's **Haptic** select lists **None** (today) and, disabled until they're built, two ways for phones to
+Configuration's **Haptic** select lists **None** (today) and, disabled until they're built, two ways for phones to
 vibrate as the room fills: **Strength increasing** (stronger pulses) and **Rate increasing** (more often).
 Phones vibrate with `navigator.vibrate`, which iOS Safari doesn't support; strength would have to come from
 the pulse pattern, since the API has no intensity.

@@ -23,7 +23,7 @@ export function SimulationPanel({ sim, send }: SimulationPanelProps) {
   const [plan, setPlan] = useState<SimPlan>(DEFAULT_PLAN);
   return (
     <Surface className="flex flex-col gap-4 rounded-lg p-5">
-      <h2 className="text-lg font-semibold">Simulate arrivals</h2>
+      <h2 className="text-lg font-semibold">Simulate participants</h2>
       <div className="grid grid-cols-2 gap-3">
         <NumberField
           label="People"

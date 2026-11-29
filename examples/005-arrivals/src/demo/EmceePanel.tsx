@@ -31,7 +31,7 @@ function Count({ snapshot }: { snapshot: RoomSnapshot }) {
 export function EmceePanel({ snapshot, send }: EmceePanelProps) {
   return (
     <Surface className="flex flex-col gap-4 rounded-lg p-5">
-      <h2 className="text-lg font-semibold">Emcee</h2>
+      <h2 className="text-lg font-semibold">Emcee interface</h2>
       <PhaseStepper onGo={(phase) => send({ phase, type: 'phase' })} phase={snapshot.phase} />
       <Count snapshot={snapshot} />
       <NumberField

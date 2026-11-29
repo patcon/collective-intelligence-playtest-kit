@@ -11,14 +11,14 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
 
 - `/` redirects to `/demo`.
 - `/demo`: the host.
-  - **Reset demo**, at the top, over Emcee and Simulate arrivals: back to Arriving, with any simulation cancelled. Phones stay in the room.
-  - **Emcee**: running the room: a stepper through Arriving → Activity (Back and Next arrows either side of
+  - **Reset demo**, at the top, over Emcee interface and Simulate participants: back to Arriving, with any simulation cancelled. Phones stay in the room.
+  - **Emcee interface**: running the room: a stepper through Arriving → Activity (Back and Next arrows either side of
     the steps; tap a step to jump to it), the count against the threshold, and the threshold.
     Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
-  - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
+  - **Simulate participants**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Cancel removes every simulated person.
-  - **Admin**, across the bottom: setting up the room, in columns (counting, audio, visual, haptics). **Count source** picks which phones count: **Participants: Connected** (every
+  - **Configuration**, across the bottom: setting up the room, in columns (counting, audio, visual, haptics). **Count source** picks which phones count: **Participants: Connected** (every
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way.
     **Audio** picks what phones play: **THX Deep Note** (the default) or **Jungle** (**Orchestra Tuning** is listed, disabled, as still to come).
@@ -30,8 +30,8 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
     lightning just ahead of the thunderclap, and back to the dark). Either visual plays with either audio.
     **Show numbers** (on by default) puts the count over the threshold on every screen, phones and `/present` alike; off, they fade out, leaving only the colour.
     **Haptic** shows **None**; **Strength increasing** and **Rate increasing** are listed, disabled, as still to come.
-  - **Join**: a QR code for `/participate`.
-  - **Presentation view**, under Join: a link to `/present`.
+  - **Participant interface**: a QR code for `/participate`.
+  - **Presentation view**, under Participant interface: a link to `/present`.
   - **Footer**: a link to the jungle sound's credits (`scripts/jungle/CREDITS.md` on GitHub).
 - `/participate`: a start screen whose tap unlocks audio and keeps the screen awake, then the canvas.
   The phone connects as the page loads (counted under Connected), so the count is already there when you tap

@@ -20,7 +20,7 @@ const VISUAL_ITEMS: Record<Visual, string> = {
   sundownLightning: 'Sundown Lightning',
 };
 
-interface AdminPanelProps {
+interface ConfigurationPanelProps {
   snapshot: RoomSnapshot;
   send: (msg: HostMessage) => void;
 }
@@ -35,10 +35,10 @@ interface AdminPanelProps {
  * Sound dispersal and Haptic are still to come (see TODO.md): they show what phones do today, with the rest disabled.
  * Show numbers puts the count over the threshold on every screen (phones and `/present`); off, they show only the colour.
  */
-export function AdminPanel({ snapshot, send }: AdminPanelProps) {
+export function ConfigurationPanel({ snapshot, send }: ConfigurationPanelProps) {
   return (
     <Surface className="flex flex-col gap-4 rounded-lg p-5">
-      <h2 className="text-lg font-semibold">Admin</h2>
+      <h2 className="text-lg font-semibold">Configuration</h2>
       {/* Across the page, in columns: counting, then what phones play, show, and do. */}
       <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <Select

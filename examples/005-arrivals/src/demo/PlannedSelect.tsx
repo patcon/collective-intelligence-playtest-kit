@@ -9,7 +9,7 @@ interface PlannedSelectProps {
 }
 
 /**
- * An Admin setting that isn't built yet: it shows what phones do today, and lists what's still to
+ * A Configuration setting that isn't built yet: it shows what phones do today, and lists what's still to
  * come (see TODO.md), disabled. Picking the one option there is changes nothing, so it sends nothing.
  */
 export function PlannedSelect({ label, current, planned }: PlannedSelectProps) {
