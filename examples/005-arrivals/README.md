@@ -9,12 +9,11 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
 
 - `/` redirects to `/demo`.
 - `/demo`: the host.
-  - **Emcee**: a stepper through Arriving → Arrived → Activity (Back and Next arrows either side of
+  - **Emcee**: a stepper through Arriving → Activity (Back and Next arrows either side of
     the steps; tap a step to jump to it), the count against the threshold, the count source, and the threshold. The count source picks which phones count: **Participants: Connected** (every
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
-    count either way. Reaching the threshold moves the room to Arrived by itself; the stepper gets there early.
-    Arrived lasts through the finale's hold and into its fade (`ARRIVED_MS`), then the room moves on to
-    Activity by itself.
+    count either way. Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
+    A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Cancel removes every simulated person.
   - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
@@ -22,7 +21,8 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
 - `/participate`: a start screen whose tap unlocks audio and keeps the screen awake, then the canvas.
   The phone connects as the page loads (counted under Connected), so the count is already there when you tap
   Ready for Demo, which counts it under Ready.
-  The finale plays each time the room reaches Arrived. The numbers fade into the white screen first;
+  The finale plays each time the room moves on from Arriving (the room's `finales` count goes up). It's the
+  phone's own, not a step of the room's: it shows for `FINALE_MS`, then the activity. The numbers fade into the white screen first;
   then the activity (a placeholder card) comes in with a short fade while the chord is still fading, and the chord rings out under it.
 
 ## Layout
@@ -32,8 +32,9 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
 | `src/room/arrivalRoom.ts` | The room as a pure reducer: join, ready, leave, threshold, data source, phase, reset demo, and the simulation's start, tick and cancel |
 | `src/room/protocol.ts` | Socket messages, validated at the boundary by `parse*` functions |
 | `src/simulation/arrivalSchedule.ts` | When each simulated person arrives, from a seed, a count, a window and a shape |
-| `src/participant/` | `ArrivalCanvas`, `DeepNote` (the Web Audio graph) and the activity placeholder |
-| `src/hooks/effects/useDeepNote.ts` | Drives `DeepNote` from the phase and fill |
+| `src/participant/` | `ArrivalCanvas`, `DeepNote` (the Web Audio graph), the finale's timings (`finale.ts`) and the activity placeholder |
+| `src/hooks/effects/useStage.ts` | What the phone shows (arriving, finale, activity), from the room's phase and `finales` |
+| `src/hooks/effects/useDeepNote.ts` | Drives `DeepNote` from the stage and fill |
 | `src/demo/` | `/demo`'s panels |
 | `worker/ArrivalRoom.ts` | Thin `Agent`: socket events in, `setState`, views and snapshots out, and one timer for the next simulated arrival |
 

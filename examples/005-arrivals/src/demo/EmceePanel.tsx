@@ -29,9 +29,9 @@ function Count({ snapshot }: { snapshot: RoomSnapshot }) {
 }
 
 /**
- * Running the room: the emcee's steps through Arriving, Arrived and Activity (see `PhaseStepper`),
- * then how many have arrived against the threshold. Reaching the threshold moves the room to Arrived
- * by itself, and the finale moves it on to Activity; the stepper gets to either early, or back. The
+ * Running the room: the emcee's steps, Arriving then Activity (see `PhaseStepper`), then how many have
+ * arrived against the threshold. Reaching the threshold moves the room on to Activity by itself, and
+ * so does Back onto a full room, which plays the finale again on every phone. The
  * count source picks which phones count: every one with the page open, or only those that tapped Ready.
  */
 export function EmceePanel({ snapshot, send }: EmceePanelProps) {
@@ -48,7 +48,7 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
         value={snapshot.source}
       />
       <NumberField
-        description="Reaching it moves the room on to Arrived."
+        description="Reaching it moves the room on to Activity."
         label="Threshold"
         max={LIMITS.threshold.max}
         min={LIMITS.threshold.min}

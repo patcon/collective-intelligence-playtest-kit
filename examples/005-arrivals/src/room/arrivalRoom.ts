@@ -1,26 +1,13 @@
 import { arrivalOffsets, arrivedBy, seededRng } from '../simulation/arrivalSchedule.ts';
 import type { ArrivalShape } from '../simulation/arrivalSchedule.ts';
 
-/** The emcee's steps, in order: people arriving, everyone here (the canvas's finale), then the activity. */
-export type Phase = 'arriving' | 'arrived' | 'activity';
-
-export const PHASES: ReadonlyArray<Phase> = ['arriving', 'arrived', 'activity'];
-
-/** The finale: the full chord held for `SUSTAIN_MS`, then faded over `FADE_OUT_S`. */
-export const SUSTAIN_MS = 2000;
-export const FADE_OUT_S = 7;
-
 /**
- * How long `arrived` lasts before the room moves on to the activity by itself: the hold, and the
- * start of the fade. The rest of the fade rings out under the activity as it comes in.
+ * The emcee's steps, in order: people arriving, then the activity. Moving between them is the
+ * phones' to play (the finale; see `src/participant/finale.ts`), so the room has no step for it.
  */
-export const ARRIVED_MS = SUSTAIN_MS + 1500;
+export type Phase = 'arriving' | 'activity';
 
-/** How long the numbers take to fade into the white screen: gone a moment before the activity comes in. */
-export const NUMBERS_FADE_MS = ARRIVED_MS - 500;
-
-/** How long the activity takes to fade in over the blank white screen: just enough to soften the cut. */
-export const ACTIVITY_FADE_IN_MS = 300;
+export const PHASES: ReadonlyArray<Phase> = ['arriving', 'activity'];
 
 /** What the host asks the simulation for: this many people, over this long, in this shape. */
 export interface SimPlan {
@@ -44,7 +31,9 @@ export const DATA_SOURCES: ReadonlyArray<DataSource> = ['connected', 'ready'];
 /** The whole room. Plain data, so the Agent can keep it with `setState` and it outlasts hibernation. */
 export interface RoomState {
   phase: Phase;
-  /** How many arrivals fill the room, and move it on to `arrived` by itself. */
+  /** How many times the room has moved on from Arriving. Phones play the finale each time it goes up. */
+  finales: number;
+  /** How many arrivals fill the room, and move it on to the activity by itself. */
   threshold: number;
   /** Connection ids of the phones with `/participate` open. */
   connected: Array<string>;
@@ -64,7 +53,7 @@ export type RoomEvent =
   | { type: 'simTick'; now: number }
   | { type: 'simCancel' };
 
-export const INITIAL_ROOM_STATE: RoomState = { connected: [], phase: 'arriving', ready: [], sim: null, source: 'ready', threshold: 20 };
+export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, source: 'ready', threshold: 20 };
 
 /** Everyone who's arrived: the phones the data source counts, and simulated people. */
 export function arrivalCount(state: RoomState): number {
@@ -137,19 +126,26 @@ function run(state: RoomState, event: Exclude<RoomEvent, SimEvent | PhoneEvent>)
     case 'threshold':
       return { ...state, threshold: event.threshold };
     case 'phase':
-      return event.phase === state.phase ? state : { ...state, phase: event.phase };
+      if (event.phase === state.phase) {
+        return state;
+      }
+      return event.phase === 'activity' ? movedOn(state) : { ...state, phase: event.phase };
     case 'resetDemo':
       return { ...state, phase: 'arriving', sim: null };
   }
 }
 
+/** The room moved on from Arriving to the activity, by itself or by the emcee: one more finale. */
+function movedOn(state: RoomState): RoomState {
+  return { ...state, finales: state.finales + 1, phase: 'activity' };
+}
+
 /**
- * The room after `event`. While people are arriving, the change that first brings the count up to
- * the threshold moves the room on to `arrived`. Only that crossing does, so Back onto a full room
- * stays put until the emcee moves on.
+ * The room after `event`. A full room never stays on Arriving: whatever leaves it there with the
+ * count at the threshold (people arriving, the threshold dropping, Back onto a full room) moves it
+ * straight on to the activity, so the finale plays, or plays again.
  */
 export function reduce(state: RoomState, event: RoomEvent): RoomState {
   const next = isSimEvent(event) ? simulate(state, event) : isPhoneEvent(event) ? phones(state, event) : run(state, event);
-  const crossed = arrivalCount(state) < state.threshold && arrivalCount(next) >= next.threshold;
-  return next.phase === 'arriving' && state.phase === 'arriving' && crossed ? { ...next, phase: 'arrived' } : next;
+  return next.phase === 'arriving' && arrivalCount(next) >= next.threshold ? movedOn(next) : next;
 }

@@ -5,7 +5,7 @@ const plan = { durationMs: 30_000, people: 40, shape: 'bell' };
 
 describe('parseHostMessage', () => {
   it.each([
-    [{ phase: 'arrived', type: 'phase' }, { phase: 'arrived', type: 'phase' }],
+    [{ phase: 'activity', type: 'phase' }, { phase: 'activity', type: 'phase' }],
     [{ type: 'simCancel' }, { type: 'simCancel' }],
     [{ type: 'resetDemo' }, { type: 'resetDemo' }],
     [{ source: 'connected', type: 'source' }, { source: 'connected', type: 'source' }],
@@ -41,7 +41,7 @@ describe('parseParticipantMessage', () => {
 
 describe('room messages', () => {
   it('reads a participant view, and rejects an unknown phase', () => {
-    const view = { count: 3, phase: 'arrived', threshold: 10, type: 'view' };
+    const view = { count: 3, finales: 1, phase: 'activity', threshold: 10, type: 'view' };
     expect(parseToParticipant(JSON.stringify(view))).toEqual(view);
     expect(parseToParticipant(JSON.stringify({ ...view, phase: 'lobby' }))).toBeNull();
   });

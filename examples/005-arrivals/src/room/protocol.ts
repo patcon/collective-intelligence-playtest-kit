@@ -35,6 +35,8 @@ export interface ToParticipant {
   phase: Phase;
   count: number;
   threshold: number;
+  /** How many times the room has moved on from Arriving: the phone plays the finale each time it goes up. */
+  finales: number;
 }
 
 /** What the host sees of the room. */
@@ -86,6 +88,7 @@ interface RawMessage {
   plan?: unknown;
   phase?: unknown;
   count?: unknown;
+  finales?: unknown;
   snapshot?: unknown;
   source?: unknown;
 }
@@ -188,8 +191,8 @@ export function parseHostMessage(raw: string): HostMessage | null {
 /** The room's message to a participant, from raw socket text, or null if it isn't one. */
 export function parseToParticipant(raw: string): ToParticipant | null {
   const msg: RawMessage = parseJsonObject(raw) ?? {};
-  return msg.type === 'view' && isPhase(msg.phase) && isCount(msg.count) && isCount(msg.threshold)
-    ? { count: msg.count, phase: msg.phase, threshold: msg.threshold, type: 'view' }
+  return msg.type === 'view' && isPhase(msg.phase) && isCount(msg.count) && isCount(msg.threshold) && isCount(msg.finales)
+    ? { count: msg.count, finales: msg.finales, phase: msg.phase, threshold: msg.threshold, type: 'view' }
     : null;
 }
 

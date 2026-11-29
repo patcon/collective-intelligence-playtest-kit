@@ -1,7 +1,7 @@
 // Adapted from polislike-partykit-reaction-canvas's arrival canvas, itself after
 // https://patcon.github.io/thx-deep-note/thx-2021-js1024.html (Joe Maffei, JS1024 2021).
 
-import { FADE_OUT_S, SUSTAIN_MS } from '../room/arrivalRoom.ts';
+import { FADE_OUT_S, SUSTAIN_MS } from './finale.ts';
 
 /** Partial levels from a cello sample (divided by 1000 when used). */
 const PARTIAL_LEVELS = Float32Array.of(0, 500, 331, 52, 83, 8, 4, 30, 28, 23, 9, 4, 3, 8, 5, 6);

@@ -2,6 +2,7 @@ import { sessionId, unlockAudio, useWakeLock } from '@playtest-kit/common';
 import { RoomStatusBadge, StartScreen } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { useDeepNote } from '../hooks/effects/useDeepNote.ts';
+import { useStage } from '../hooks/effects/useStage.ts';
 import { ActivityCard } from '../participant/ActivityCard.tsx';
 import { ArrivalCanvas, fillOf } from '../participant/ArrivalCanvas.tsx';
 import { participantRoom } from '../room/client.ts';
@@ -14,16 +15,16 @@ const READY = { type: 'ready' } as const;
 /** The canvas, or the activity over it, with a badge only if the connection drops. */
 function ArrivalView({ view }: { view: ToParticipant | null }) {
   const status = useRoomStatus();
-  const phase = view?.phase ?? 'arriving';
+  const stage = useStage(view);
   const count = view?.count ?? 0;
   const threshold = view?.threshold ?? 0;
-  useDeepNote(phase, fillOf(count, threshold, phase !== 'arriving'));
+  useDeepNote(stage, fillOf(count, threshold, stage !== 'arriving'));
 
   return (
     <>
       {/* Still there under the activity, so the activity fades in over the white screen. */}
-      <ArrivalCanvas arrived={phase !== 'arriving'} count={count} threshold={threshold} />
-      {phase === 'activity' && <ActivityCard />}
+      <ArrivalCanvas arrived={stage !== 'arriving'} count={count} threshold={threshold} />
+      {stage === 'activity' && <ActivityCard />}
       {status === 'closed' && (
         <div className="fixed top-4 right-4">
           <RoomStatusBadge status={status} />

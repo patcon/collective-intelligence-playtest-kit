@@ -3,7 +3,7 @@ import { CaretLeftIcon, CaretRightIcon, CheckIcon } from '@phosphor-icons/react'
 import { PHASES } from '../room/arrivalRoom.ts';
 import type { Phase } from '../room/protocol.ts';
 
-const LABELS: Record<Phase, string> = { activity: 'Activity', arrived: 'Arrived', arriving: 'Arriving' };
+const LABELS: Record<Phase, string> = { activity: 'Activity', arriving: 'Arriving' };
 
 type StepState = 'done' | 'current' | 'upcoming';
 

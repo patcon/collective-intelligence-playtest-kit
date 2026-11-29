@@ -1,4 +1,4 @@
-import { NUMBERS_FADE_MS } from '../room/arrivalRoom.ts';
+import { NUMBERS_FADE_MS } from './finale.ts';
 
 interface ArrivalCanvasProps {
   count: number;

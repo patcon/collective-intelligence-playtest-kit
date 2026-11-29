@@ -34,25 +34,32 @@ describe('reduce', () => {
     expect(arrivalCount(reduce(joined, { source: 'connected', type: 'source' }))).toBe(2);
   });
 
-  it('moves on to arrived when arrivals reach the threshold', () => {
+  it('moves on to the activity, with a finale, when arrivals reach the threshold', () => {
     const state = run([{ threshold: 2, type: 'threshold' }, ready('a'), ready('b')]);
-    expect(state.phase).toBe('arrived');
-  });
-
-  it('moves on to arrived when the threshold drops to the count', () => {
-    const state = run([ready('a'), ready('b'), { threshold: 2, type: 'threshold' }]);
-    expect(state.phase).toBe('arrived');
-  });
-
-  it('stays arriving after back onto a full room, until the emcee moves on', () => {
-    const full = run([{ threshold: 1, type: 'threshold' }, ready('a')]);
-    const state = run([{ phase: 'arriving', type: 'phase' }, ready('b')], full);
-    expect(state.phase).toBe('arriving');
-  });
-
-  it('only moves on by itself from arriving', () => {
-    const state = run([{ threshold: 1, type: 'threshold' }, { phase: 'activity', type: 'phase' }, ready('a')]);
     expect(state.phase).toBe('activity');
+    expect(state.finales).toBe(1);
+  });
+
+  it('moves on to the activity when the threshold drops to the count', () => {
+    const state = run([ready('a'), ready('b'), { threshold: 2, type: 'threshold' }]);
+    expect(state.phase).toBe('activity');
+  });
+
+  it('counts a finale when the emcee moves on early, too', () => {
+    expect(run([{ phase: 'activity', type: 'phase' }]).finales).toBe(1);
+  });
+
+  it('plays the finale again, rather than staying, after back onto a full room', () => {
+    const full = run([{ threshold: 1, type: 'threshold' }, ready('a')]);
+    const state = reduce(full, { phase: 'arriving', type: 'phase' });
+    expect(state.phase).toBe('activity');
+    expect(state.finales).toBe(full.finales + 1);
+  });
+
+  it('counts no finale while the room stays on the activity', () => {
+    const state = run([{ phase: 'activity', type: 'phase' }, { threshold: 1, type: 'threshold' }, ready('a')]);
+    expect(state.phase).toBe('activity');
+    expect(state.finales).toBe(1);
   });
 });
 
@@ -73,7 +80,7 @@ describe('simulation', () => {
       { now: plan.durationMs, type: 'simTick' },
     ]);
     expect(state.sim?.arrived).toBe(5);
-    expect(state.phase).toBe('arrived');
+    expect(state.phase).toBe('activity');
   });
 
   it('clears simulated people on cancel, leaving phones and the phase alone', () => {

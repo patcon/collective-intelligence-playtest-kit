@@ -1,7 +1,7 @@
 import { roleFromUrl, roleOf, sendToRole } from '@playtest-kit/common/server';
 import { Agent } from 'agents';
 import type { Connection, ConnectionContext, WSMessage } from 'agents';
-import { ARRIVED_MS, arrivalCount, INITIAL_ROOM_STATE, reduce, simOffsets } from '../src/room/arrivalRoom.ts';
+import { arrivalCount, INITIAL_ROOM_STATE, PHASES, reduce, simOffsets } from '../src/room/arrivalRoom.ts';
 import type { RoomEvent, RoomState } from '../src/room/arrivalRoom.ts';
 import { isRole, parseHostMessage, parseParticipantMessage } from '../src/room/protocol.ts';
 import type { Role, ToHost, ToParticipant } from '../src/room/protocol.ts';
@@ -14,12 +14,10 @@ type RoomEnv = object;
  * turns socket events into reducer events, keeps the result with `setState`, and sends everyone
  * the count after every change. A simulation's arrivals are fixed by its seed and start time, so
  * the room only needs a timer for the next one, and can pick up where it was after a restart.
- * `arrived` lasts through the finale's hold and into its fade, then the room moves on to the activity.
  */
 export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   initialState: RoomState = INITIAL_ROOM_STATE;
   #timer: ReturnType<typeof setTimeout> | null = null;
-  #finale: ReturnType<typeof setTimeout> | null = null;
 
   getConnectionTags(_connection: Connection, ctx: ConnectionContext): Array<string> {
     return [roleFromUrl(ctx.request.url, isRole, 'participant')];
@@ -32,10 +30,10 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
 
   /**
    * After a restart the sockets are gone without a close, so anyone counted who isn't here has left.
-   * State an older build kept, without the phone lists, starts over.
+   * State an older build kept (without the phone lists or `finales`, or in a phase since dropped) starts over.
    */
   onStart(): void {
-    if (!Array.isArray(this.state.connected) || !Array.isArray(this.state.ready)) {
+    if (!isCurrent(this.state)) {
       this.setState(INITIAL_ROOM_STATE);
     }
     const live = new Set(this.participantIds());
@@ -45,7 +43,6 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
       }
     }
     this.tick();
-    this.scheduleFinale();
   }
 
   onConnect(connection: Connection): void {
@@ -99,26 +96,8 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   private apply(event: RoomEvent): void {
     const next = reduce(this.state, event);
     if (next !== this.state) {
-      const entered = next.phase !== this.state.phase;
       this.setState(next);
       this.publish();
-      if (entered) {
-        this.scheduleFinale();
-      }
-    }
-  }
-
-  /** While `arrived`, moves on to the activity after `ARRIVED_MS`; any other phase cancels that. */
-  private scheduleFinale(): void {
-    if (this.#finale !== null) {
-      clearTimeout(this.#finale);
-      this.#finale = null;
-    }
-    if (this.state.phase === 'arrived') {
-      this.#finale = setTimeout(() => {
-        this.#finale = null;
-        this.apply({ phase: 'activity', type: 'phase' });
-      }, ARRIVED_MS);
     }
   }
 
@@ -135,8 +114,8 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   }
 
   private sendTo(connection: Connection): void {
-    const { phase, threshold } = this.state;
-    const view: ToParticipant = { count: arrivalCount(this.state), phase, threshold, type: 'view' };
+    const { finales, phase, threshold } = this.state;
+    const view: ToParticipant = { count: arrivalCount(this.state), finales, phase, threshold, type: 'view' };
     connection.send(JSON.stringify(roleOfConnection(connection) === 'participant' ? view : this.snapshot()));
   }
 
@@ -144,6 +123,11 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   private participantIds(): Array<string> {
     return [...this.getConnections('participant')].flatMap((c) => (c.readyState === WebSocket.OPEN ? [c.id] : []));
   }
+}
+
+/** Whether `state` has the shape this build keeps. */
+function isCurrent(state: RoomState): boolean {
+  return Array.isArray(state.connected) && Array.isArray(state.ready) && typeof state.finales === 'number' && PHASES.includes(state.phase);
 }
 
 function roleOfConnection(connection: Connection): Role {
