@@ -9,6 +9,7 @@ describe('parseHostMessage', () => {
     [{ type: 'simCancel' }, { type: 'simCancel' }],
     [{ type: 'resetDemo' }, { type: 'resetDemo' }],
     [{ source: 'connected', type: 'source' }, { source: 'connected', type: 'source' }],
+    [{ soundBeforeJoin: false, type: 'soundBeforeJoin' }, { soundBeforeJoin: false, type: 'soundBeforeJoin' }],
     [{ threshold: 30, type: 'threshold' }, { threshold: 30, type: 'threshold' }],
     [{ plan, type: 'simStart' }, { plan, type: 'simStart' }],
   ])('reads %j', (raw, parsed) => {
@@ -26,6 +27,7 @@ describe('parseHostMessage', () => {
     { type: 'next' },
     { phase: 'lobby', type: 'phase' },
     { source: 'everyone', type: 'source' },
+    { soundBeforeJoin: 'yes', type: 'soundBeforeJoin' },
   ])('rejects %j', (raw) => {
     expect(parseHostMessage(JSON.stringify(raw))).toBeNull();
   });
@@ -41,13 +43,13 @@ describe('parseParticipantMessage', () => {
 
 describe('room messages', () => {
   it('reads a participant view, and rejects an unknown phase', () => {
-    const view = { count: 3, finales: 1, phase: 'activity', threshold: 10, type: 'view' };
+    const view = { count: 3, finales: 1, phase: 'activity', soundBeforeJoin: true, threshold: 10, type: 'view' };
     expect(parseToParticipant(JSON.stringify(view))).toEqual(view);
     expect(parseToParticipant(JSON.stringify({ ...view, phase: 'lobby' }))).toBeNull();
   });
 
   it('reads a host snapshot with or without a simulation', () => {
-    const snapshot = { connected: 3, phase: 'arriving', ready: 2, sim: null, source: 'ready', threshold: 10 };
+    const snapshot = { connected: 3, phase: 'arriving', ready: 2, sim: null, soundBeforeJoin: false, source: 'ready', threshold: 10 };
     const sim = { ...plan, arrived: 4, seed: 9, startedAt: 1000 };
     expect(parseToHost(JSON.stringify({ snapshot, type: 'snapshot' }))?.snapshot).toEqual(snapshot);
     expect(parseToHost(JSON.stringify({ snapshot: { ...snapshot, sim }, type: 'snapshot' }))?.snapshot.sim).toEqual(sim);

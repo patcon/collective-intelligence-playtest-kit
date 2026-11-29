@@ -17,7 +17,8 @@ export function ArrivalView({ view }: { view: ToParticipant | null }) {
   const { stage, count } = usePlayback(view);
   const threshold = view?.threshold ?? 0;
   const arrived = stage === 'finale' || stage === 'activity';
-  useDeepNote(stage, fillOf(count, threshold, arrived));
+  // Silent until the room says otherwise, so a phone never starts out loud.
+  useDeepNote(stage, fillOf(count, threshold, arrived), view?.soundBeforeJoin ?? false);
 
   return (
     <>

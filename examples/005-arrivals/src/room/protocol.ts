@@ -30,6 +30,7 @@ export type HostMessage =
   | { type: 'phase'; phase: Phase }
   | { type: 'threshold'; threshold: number }
   | { type: 'source'; source: DataSource }
+  | { type: 'soundBeforeJoin'; soundBeforeJoin: boolean }
   | { type: 'simStart'; plan: SimPlan };
 
 /** The room → each participant, on joining and after every change. */
@@ -40,6 +41,7 @@ export interface ToParticipant {
   threshold: number;
   /** How many times the room has moved on from Arriving: the phone plays the finale each time it goes up. */
   finales: number;
+  soundBeforeJoin: boolean;
 }
 
 /** What the host sees of the room. */
@@ -47,6 +49,7 @@ export interface RoomSnapshot {
   phase: Phase;
   threshold: number;
   source: DataSource;
+  soundBeforeJoin: boolean;
   /** Phones with `/participate` open. */
   connected: number;
   /** Phones that tapped Ready. */
@@ -92,6 +95,7 @@ interface RawMessage {
   phase?: unknown;
   count?: unknown;
   finales?: unknown;
+  soundBeforeJoin?: unknown;
   snapshot?: unknown;
   source?: unknown;
 }
@@ -146,7 +150,9 @@ function isRoomSnapshot(value: unknown): value is RoomSnapshot {
     'threshold' in value &&
     isCount(value.threshold) &&
     'sim' in value &&
-    (value.sim === null || isSimRun(value.sim))
+    (value.sim === null || isSimRun(value.sim)) &&
+    'soundBeforeJoin' in value &&
+    typeof value.soundBeforeJoin === 'boolean'
   );
 }
 
@@ -168,8 +174,11 @@ export function parseParticipantMessage(raw: string): ParticipantMessage | null 
   return type === 'ready' ? { type: 'ready' } : null;
 }
 
-/** One of the emcee's settings (the phase, the threshold, the count source), or null if `msg` isn't a valid one. */
+/** One of the emcee's settings (the phase, the threshold, the count source, sound before the first join), or null if `msg` isn't a valid one. */
 function parseSetting(msg: RawMessage): HostMessage | null {
+  if (msg.type === 'soundBeforeJoin') {
+    return typeof msg.soundBeforeJoin === 'boolean' ? { soundBeforeJoin: msg.soundBeforeJoin, type: 'soundBeforeJoin' } : null;
+  }
   if (msg.type === 'phase') {
     return isPhase(msg.phase) ? { phase: msg.phase, type: 'phase' } : null;
   }
@@ -194,8 +203,13 @@ export function parseHostMessage(raw: string): HostMessage | null {
 /** The room's message to a participant, from raw socket text, or null if it isn't one. */
 export function parseToParticipant(raw: string): ToParticipant | null {
   const msg: RawMessage = parseJsonObject(raw) ?? {};
-  return msg.type === 'view' && isPhase(msg.phase) && isCount(msg.count) && isCount(msg.threshold) && isCount(msg.finales)
-    ? { count: msg.count, finales: msg.finales, phase: msg.phase, threshold: msg.threshold, type: 'view' }
+  return msg.type === 'view' &&
+    isPhase(msg.phase) &&
+    isCount(msg.count) &&
+    isCount(msg.threshold) &&
+    isCount(msg.finales) &&
+    typeof msg.soundBeforeJoin === 'boolean'
+    ? { count: msg.count, finales: msg.finales, phase: msg.phase, soundBeforeJoin: msg.soundBeforeJoin, threshold: msg.threshold, type: 'view' }
     : null;
 }
 

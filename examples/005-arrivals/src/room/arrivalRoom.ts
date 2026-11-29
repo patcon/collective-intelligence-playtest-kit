@@ -40,6 +40,8 @@ export interface RoomState {
   /** Connection ids of the phones that tapped Ready. */
   ready: Array<string>;
   source: DataSource;
+  /** Whether phones play the deep note's opening cluster, quietly, before anyone has arrived; off, they start silent. */
+  soundBeforeJoin: boolean;
   sim: SimRun | null;
 }
 
@@ -47,13 +49,14 @@ export type RoomEvent =
   | { type: 'join' | 'ready' | 'leave'; id: string }
   | { type: 'threshold'; threshold: number }
   | { type: 'source'; source: DataSource }
+  | { type: 'soundBeforeJoin'; soundBeforeJoin: boolean }
   | { type: 'phase'; phase: Phase }
   | { type: 'resetDemo' }
   | { type: 'simStart'; plan: SimPlan; seed: number; now: number }
   | { type: 'simTick'; now: number }
   | { type: 'simCancel' };
 
-export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, source: 'ready', threshold: 20 };
+export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, soundBeforeJoin: true, source: 'ready', threshold: 20 };
 
 /** Everyone who's arrived: the phones the data source counts, and simulated people. */
 export function arrivalCount(state: RoomState): number {
@@ -123,6 +126,8 @@ function run(state: RoomState, event: Exclude<RoomEvent, SimEvent | PhoneEvent>)
   switch (event.type) {
     case 'source':
       return { ...state, source: event.source };
+    case 'soundBeforeJoin':
+      return { ...state, soundBeforeJoin: event.soundBeforeJoin };
     case 'threshold':
       return { ...state, threshold: event.threshold };
     case 'phase':

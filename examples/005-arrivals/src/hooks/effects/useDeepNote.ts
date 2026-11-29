@@ -7,9 +7,10 @@ import type { Stage } from '../../participant/finale.ts';
  * Plays the deep note on the AudioContext the start tap unlocked: following `fill` while people
  * arrive and as the count climbs, and the finale each time the phone plays it. The finale is left to ring out
  * into the activity, which starts before its fade ends; any other change of stage silences it.
- * Silent where no tap has unlocked audio.
+ * With `soundBeforeJoin`, it follows from a quiet opening rather than from silence. Silent where no
+ * tap has unlocked audio.
  */
-export function useDeepNote(stage: Stage, fill: number): void {
+export function useDeepNote(stage: Stage, fill: number, soundBeforeJoin: boolean): void {
   const note = useRef<DeepNote | null>(null);
   const lastStage = useRef<Stage | null>(null);
 
@@ -40,11 +41,11 @@ export function useDeepNote(stage: Stage, fill: number): void {
       current.restart();
     }
     if (cue === 'follow' || cue === 'restart') {
-      current.follow(fill);
+      current.follow(fill, soundBeforeJoin);
     } else if (cue === 'finale') {
       current.finale();
     } else if (cue === 'silence') {
       current.silence();
     }
-  }, [stage, fill]);
+  }, [stage, fill, soundBeforeJoin]);
 }

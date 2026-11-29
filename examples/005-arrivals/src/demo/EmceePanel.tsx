@@ -1,4 +1,4 @@
-import { Meter, Select, Surface } from '@cloudflare/kumo';
+import { Meter, Select, Surface, Switch } from '@cloudflare/kumo';
 import { isDataSource, LIMITS } from '../room/protocol.ts';
 import type { DataSource, HostMessage, RoomSnapshot } from '../room/protocol.ts';
 import { NumberField } from './NumberField.tsx';
@@ -33,6 +33,7 @@ function Count({ snapshot }: { snapshot: RoomSnapshot }) {
  * arrived against the threshold. Reaching the threshold moves the room on to Activity by itself, and
  * so does Back onto a full room, which plays the finale again on every phone. The
  * count source picks which phones count: every one with the page open, or only those that tapped Ready.
+ * Sound before first join has phones play the deep note's opening cluster, quietly, while the room is empty.
  */
 export function EmceePanel({ snapshot, send }: EmceePanelProps) {
   return (
@@ -54,6 +55,11 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
         min={LIMITS.threshold.min}
         onChange={(threshold) => send({ threshold, type: 'threshold' })}
         value={snapshot.threshold}
+      />
+      <Switch
+        checked={snapshot.soundBeforeJoin}
+        label="Sound before first join"
+        onCheckedChange={(soundBeforeJoin) => send({ soundBeforeJoin, type: 'soundBeforeJoin' })}
       />
     </Surface>
   );

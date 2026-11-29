@@ -10,6 +10,8 @@ const PARTIAL_LEVELS = Float32Array.of(0, 500, 331, 52, 83, 8, 4, 30, 28, 23, 9,
 const MULTIPLIERS = Float32Array.of(1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 6, 6, 8, 8, 8, 12, 12, 12, 16, 16, 16, 24, 24, 24, 32, 32, 40);
 const BASE_FREQ = 37.5;
 const MAX_GAIN = 0.75;
+/** How loud the opening cluster plays before anyone has arrived, when sound before the first join is on. */
+const OPENING_GAIN = 0.15;
 /** Where the fade ends before cutting to silence: about 60 dB down, and an exponential ramp can't reach 0. */
 const FADE_FLOOR = 0.001;
 /** How long `restart` takes to fade out before the voices jump back: short, but long enough not to click. */
@@ -25,6 +27,15 @@ interface Voice {
 /** A voice's pitch at `fill` (0 to 1): from its random start to its note in the chord. */
 export function voiceFrequency(initFreq: number, finalFreq: number, fill: number): number {
   return initFreq + (finalFreq - initFreq) * fill;
+}
+
+/**
+ * How loud the note is at `fill`. With sound before the first join, it swells from a quiet opening
+ * rather than from silence, so the first arrival doesn't dip below it.
+ */
+export function followGain(fill: number, soundBeforeJoin: boolean): number {
+  const floor = soundBeforeJoin ? OPENING_GAIN : 0;
+  return floor + fill * (MAX_GAIN - floor);
 }
 
 /** What the note does on reaching `stage` from `previous` (null on the first): `restart` also follows. */
@@ -70,10 +81,10 @@ export class DeepNote {
     this.#voices = Array.from(MULTIPLIERS, (multiplier) => this.#voice(multiplier));
   }
 
-  /** Pitches and volume follow how full the room is. */
-  follow(fill: number): void {
+  /** Pitches and volume follow how full the room is; the volume from a quiet opening, with `soundBeforeJoin`. */
+  follow(fill: number, soundBeforeJoin: boolean): void {
     this.#cancelFade();
-    this.#glide(fill, fill * MAX_GAIN);
+    this.#glide(fill, followGain(fill, soundBeforeJoin));
   }
 
   /**

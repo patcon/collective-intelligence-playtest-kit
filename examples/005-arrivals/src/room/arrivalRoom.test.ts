@@ -28,6 +28,11 @@ describe('reduce', () => {
     expect(arrivalCount(state)).toBe(1);
   });
 
+  it('has sound before the first join on, until the emcee turns it off', () => {
+    expect(INITIAL_ROOM_STATE.soundBeforeJoin).toBe(true);
+    expect(reduce(INITIAL_ROOM_STATE, { soundBeforeJoin: false, type: 'soundBeforeJoin' }).soundBeforeJoin).toBe(false);
+  });
+
   it('counts connected phones or only ready ones, by the data source', () => {
     const joined = run([{ id: 'a', type: 'join' }, { id: 'b', type: 'join' }, ready('b')]);
     expect(arrivalCount(joined)).toBe(1);

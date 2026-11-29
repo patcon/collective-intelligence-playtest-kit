@@ -14,6 +14,8 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way. Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
+    **Sound before first join** (on by default) has phones play the deep note's opening cluster quietly while the
+    room is empty, swelling from there as people arrive; off, they start silent.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Cancel removes every simulated person.
   - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.

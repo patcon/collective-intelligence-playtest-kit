@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { noteCue } from './deepNote.ts';
+import { followGain, noteCue } from './deepNote.ts';
 
 describe('noteCue', () => {
   it('follows while people arrive, and carries on into a climb from Arriving', () => {
@@ -23,5 +23,17 @@ describe('noteCue', () => {
   it('stays silent for a phone that starts on the activity', () => {
     expect(noteCue('activity', null)).toBe('silence');
     expect(noteCue('activity', 'activity')).toBe('none');
+  });
+});
+
+describe('followGain', () => {
+  it('is silent in an empty room without sound before the first join', () => {
+    expect(followGain(0, false)).toBe(0);
+  });
+
+  it('plays the opening quietly with it, and swells from there to the same full volume', () => {
+    expect(followGain(0, true)).toBeGreaterThan(0);
+    expect(followGain(0.05, true)).toBeGreaterThan(followGain(0, true));
+    expect(followGain(1, true)).toBe(followGain(1, false));
   });
 });
