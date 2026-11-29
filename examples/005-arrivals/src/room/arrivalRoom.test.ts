@@ -16,14 +16,13 @@ describe('reduce', () => {
     expect(state.connected).toEqual(['b']);
   });
 
-  it('steps through the phases with next and back, stopping at either end', () => {
-    expect(run([{ type: 'back' }]).phase).toBe('arriving');
-    expect(run([{ type: 'next' }, { type: 'next' }, { type: 'next' }]).phase).toBe('activity');
-    expect(run([{ type: 'next' }, { type: 'next' }, { type: 'back' }]).phase).toBe('arrived');
+  it('goes to any phase the emcee picks', () => {
+    expect(run([{ phase: 'activity', type: 'phase' }]).phase).toBe('activity');
+    expect(run([{ phase: 'activity', type: 'phase' }, { phase: 'arriving', type: 'phase' }]).phase).toBe('arriving');
   });
 
   it('goes back to arriving on reset demo, with the simulation cancelled and phones still counted', () => {
-    const state = run([ready('a'), { now: 0, plan, seed: 1, type: 'simStart' }, { type: 'next' }, { type: 'next' }, { type: 'resetDemo' }]);
+    const state = run([ready('a'), { now: 0, plan, seed: 1, type: 'simStart' }, { phase: 'activity', type: 'phase' }, { type: 'resetDemo' }]);
     expect(state.phase).toBe('arriving');
     expect(state.sim).toBeNull();
     expect(arrivalCount(state)).toBe(1);
@@ -47,12 +46,12 @@ describe('reduce', () => {
 
   it('stays arriving after back onto a full room, until the emcee moves on', () => {
     const full = run([{ threshold: 1, type: 'threshold' }, ready('a')]);
-    const state = run([{ type: 'back' }, ready('b')], full);
+    const state = run([{ phase: 'arriving', type: 'phase' }, ready('b')], full);
     expect(state.phase).toBe('arriving');
   });
 
   it('only moves on by itself from arriving', () => {
-    const state = run([{ threshold: 1, type: 'threshold' }, { type: 'next' }, { type: 'next' }, ready('a')]);
+    const state = run([{ threshold: 1, type: 'threshold' }, { phase: 'activity', type: 'phase' }, ready('a')]);
     expect(state.phase).toBe('activity');
   });
 });

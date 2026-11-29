@@ -9,10 +9,10 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
 
 - `/` redirects to `/demo`.
 - `/demo`: the host.
-  - **Emcee**: the count against the threshold, the threshold itself, the count source, and Back / Next
-    through Arriving → Arrived → Activity. The count source picks which phones count: **Participants: Connected** (every
+  - **Emcee**: a stepper through Arriving → Arrived → Activity (Back and Next arrows either side of
+    the steps; tap a step to jump to it), the count against the threshold, the count source, and the threshold. The count source picks which phones count: **Participants: Connected** (every
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
-    count either way. Reaching the threshold moves the room to Arrived by itself; Next gets there early.
+    count either way. Reaching the threshold moves the room to Arrived by itself; the stepper gets there early.
     Arrived lasts through the finale's hold and into its fade (`ARRIVED_MS`), then the room moves on to
     Activity by itself.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
@@ -29,7 +29,7 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
 
 | Path | What it is |
 | --- | --- |
-| `src/room/arrivalRoom.ts` | The room as a pure reducer: join, ready, leave, threshold, data source, next, back, reset demo, and the simulation's start, tick and cancel |
+| `src/room/arrivalRoom.ts` | The room as a pure reducer: join, ready, leave, threshold, data source, phase, reset demo, and the simulation's start, tick and cancel |
 | `src/room/protocol.ts` | Socket messages, validated at the boundary by `parse*` functions |
 | `src/simulation/arrivalSchedule.ts` | When each simulated person arrives, from a seed, a count, a window and a shape |
 | `src/participant/` | `ArrivalCanvas`, `DeepNote` (the Web Audio graph) and the activity placeholder |

@@ -5,7 +5,7 @@ const plan = { durationMs: 30_000, people: 40, shape: 'bell' };
 
 describe('parseHostMessage', () => {
   it.each([
-    [{ type: 'next' }, { type: 'next' }],
+    [{ phase: 'arrived', type: 'phase' }, { phase: 'arrived', type: 'phase' }],
     [{ type: 'simCancel' }, { type: 'simCancel' }],
     [{ type: 'resetDemo' }, { type: 'resetDemo' }],
     [{ source: 'connected', type: 'source' }, { source: 'connected', type: 'source' }],
@@ -23,6 +23,8 @@ describe('parseHostMessage', () => {
     { plan: { ...plan, people: 5000 }, type: 'simStart' },
     { type: 'ready' },
     { type: 'restart' },
+    { type: 'next' },
+    { phase: 'lobby', type: 'phase' },
     { source: 'everyone', type: 'source' },
   ])('rejects %j', (raw) => {
     expect(parseHostMessage(JSON.stringify(raw))).toBeNull();

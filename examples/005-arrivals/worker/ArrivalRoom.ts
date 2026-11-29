@@ -117,7 +117,7 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
     if (this.state.phase === 'arrived') {
       this.#finale = setTimeout(() => {
         this.#finale = null;
-        this.apply({ type: 'next' });
+        this.apply({ phase: 'activity', type: 'phase' });
       }, ARRIVED_MS);
     }
   }

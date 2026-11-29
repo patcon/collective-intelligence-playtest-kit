@@ -23,7 +23,8 @@ export type ParticipantMessage = { type: 'ready' };
 
 /** The host → the room: the emcee's steps and settings, the simulation, and resetting the whole demo. */
 export type HostMessage =
-  | { type: 'next' | 'back' | 'resetDemo' | 'simCancel' }
+  | { type: 'resetDemo' | 'simCancel' }
+  | { type: 'phase'; phase: Phase }
   | { type: 'threshold'; threshold: number }
   | { type: 'source'; source: DataSource }
   | { type: 'simStart'; plan: SimPlan };
@@ -148,11 +149,11 @@ function planOf({ people, durationMs, shape }: SimPlan): SimPlan {
   return { durationMs, people, shape };
 }
 
-type Step = 'next' | 'back' | 'resetDemo' | 'simCancel';
-const STEPS: ReadonlySet<unknown> = new Set<Step>(['next', 'back', 'resetDemo', 'simCancel']);
+type Command = 'resetDemo' | 'simCancel';
+const COMMANDS: ReadonlySet<unknown> = new Set<Command>(['resetDemo', 'simCancel']);
 
-function isStep(value: unknown): value is Step {
-  return STEPS.has(value);
+function isCommand(value: unknown): value is Command {
+  return COMMANDS.has(value);
 }
 
 /** A participant's message from raw socket text, or null if it isn't one. */
@@ -161,19 +162,27 @@ export function parseParticipantMessage(raw: string): ParticipantMessage | null 
   return type === 'ready' ? { type: 'ready' } : null;
 }
 
-/** The host's message from raw socket text, or null if it isn't one. */
-export function parseHostMessage(raw: string): HostMessage | null {
-  const msg: RawMessage = parseJsonObject(raw) ?? {};
-  if (isStep(msg.type)) {
-    return { type: msg.type };
+/** One of the emcee's settings (the phase, the threshold, the count source), or null if `msg` isn't a valid one. */
+function parseSetting(msg: RawMessage): HostMessage | null {
+  if (msg.type === 'phase') {
+    return isPhase(msg.phase) ? { phase: msg.phase, type: 'phase' } : null;
   }
   if (msg.type === 'threshold') {
     return isWholeIn(msg.threshold, LIMITS.threshold) ? { threshold: msg.threshold, type: 'threshold' } : null;
   }
-  if (msg.type === 'source') {
-    return isDataSource(msg.source) ? { source: msg.source, type: 'source' } : null;
+  return msg.type === 'source' && isDataSource(msg.source) ? { source: msg.source, type: 'source' } : null;
+}
+
+/** The host's message from raw socket text, or null if it isn't one. */
+export function parseHostMessage(raw: string): HostMessage | null {
+  const msg: RawMessage = parseJsonObject(raw) ?? {};
+  if (isCommand(msg.type)) {
+    return { type: msg.type };
   }
-  return msg.type === 'simStart' && isSimPlan(msg.plan) ? { plan: planOf(msg.plan), type: 'simStart' } : null;
+  if (msg.type === 'simStart') {
+    return isSimPlan(msg.plan) ? { plan: planOf(msg.plan), type: 'simStart' } : null;
+  }
+  return parseSetting(msg);
 }
 
 /** The room's message to a participant, from raw socket text, or null if it isn't one. */

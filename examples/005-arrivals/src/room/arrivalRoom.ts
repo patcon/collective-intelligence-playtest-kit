@@ -58,7 +58,8 @@ export type RoomEvent =
   | { type: 'join' | 'ready' | 'leave'; id: string }
   | { type: 'threshold'; threshold: number }
   | { type: 'source'; source: DataSource }
-  | { type: 'next' | 'back' | 'resetDemo' }
+  | { type: 'phase'; phase: Phase }
+  | { type: 'resetDemo' }
   | { type: 'simStart'; plan: SimPlan; seed: number; now: number }
   | { type: 'simTick'; now: number }
   | { type: 'simCancel' };
@@ -81,11 +82,6 @@ function tick(state: RoomState, now: number): RoomState {
   }
   const arrived = arrivedBy(simOffsets(state.sim), now - state.sim.startedAt);
   return arrived === state.sim.arrived ? state : { ...state, sim: { ...state.sim, arrived } };
-}
-
-function step(phase: Phase, by: 1 | -1): Phase {
-  const index = Math.max(0, Math.min(PHASES.length - 1, PHASES.indexOf(phase) + by));
-  return PHASES[index] ?? phase;
 }
 
 type SimEvent = Extract<RoomEvent, { type: 'simStart' | 'simTick' | 'simCancel' }>;
@@ -140,9 +136,8 @@ function run(state: RoomState, event: Exclude<RoomEvent, SimEvent | PhoneEvent>)
       return { ...state, source: event.source };
     case 'threshold':
       return { ...state, threshold: event.threshold };
-    case 'next':
-    case 'back':
-      return { ...state, phase: step(state.phase, event.type === 'next' ? 1 : -1) };
+    case 'phase':
+      return event.phase === state.phase ? state : { ...state, phase: event.phase };
     case 'resetDemo':
       return { ...state, phase: 'arriving', sim: null };
   }
