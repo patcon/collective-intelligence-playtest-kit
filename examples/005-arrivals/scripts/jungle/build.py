@@ -10,9 +10,11 @@ Run with uv, which installs the packages in this script's header (from the repo 
 Commons rate-limits downloads, so any recording it won't hand over is listed with its page: download
 it by hand into --downloads (default ~/Downloads) under the name shown, and run this again. Fetched
 and converted recordings are kept in --work (default scripts/jungle/.work), so a rerun only fetches
-what's missing. Needs curl and ffmpeg (with libmp3lame).
+what's missing, and it does nothing at all when the files it last built are all there and nothing
+they're made from (these scripts, the recordings) has changed. Needs curl and ffmpeg (with libmp3lame).
 """
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -125,13 +127,47 @@ def convert(raw_dir, wav_dir):
             subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1", "-ar", "48000", str(dest)], check=True)
 
 
+def fingerprint(raw_dir):
+    """What the built files are made from: these scripts, and each recording's name and size."""
+    digest = hashlib.sha256()
+    for script in sorted(HERE.glob("*.py")):
+        digest.update(script.read_bytes())
+    for recording in sorted(raw_dir.iterdir()):
+        digest.update(f"{recording.name}:{recording.stat().st_size}".encode())
+    return digest.hexdigest()
+
+
+def up_to_date(stamp, made_from):
+    """Whether the last build was made from `made_from`, and every file it built is still there."""
+    if not stamp.exists():
+        return False
+    last = json.loads(stamp.read_text())
+    return last.get("made_from") == made_from and all((OUT_DIR / f).exists() for f in last.get("files", []))
+
+
+def build(work, made_from):
+    print("Converting")
+    convert(work / "raw", work / "wav")
+    print("Cutting calls")
+    calls_dir = work / "calls"
+    shutil.rmtree(calls_dir, ignore_errors=True)
+    for prefix, spec in CALLS.items():
+        extract_calls(work / "wav" / f"{prefix}.wav", calls_dir, prefix, *spec)
+    print(f"Building {OUT_DIR}")
+    for stale in OUT_DIR.glob("*.mp3"):
+        stale.unlink()
+    build_assets(work / "wav", calls_dir, OUT_DIR)
+    files = sorted(f.name for f in OUT_DIR.glob("*.mp3"))
+    (work / "built.json").write_text(json.dumps({"files": files, "made_from": made_from}, indent=1))
+    print(f"Done: {len(files)} files")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--downloads", type=Path, default=Path.home() / "Downloads")
     parser.add_argument("--work", type=Path, default=HERE / ".work")
     args = parser.parse_args()
 
-    print("Fetching recordings")
     failed = fetch(args.work / "raw", args.downloads)
     if failed:
         print(f"\nCouldn't fetch {len(failed)} recording(s). Download each by hand into {args.downloads}, then run this again:")
@@ -140,16 +176,11 @@ def main():
             print(f"    save as {commons_name(title)}" + (f"  (file: {url})" if url else ""))
         sys.exit(1)
 
-    print("Converting")
-    convert(args.work / "raw", args.work / "wav")
-    print("Cutting calls")
-    calls_dir = args.work / "calls"
-    shutil.rmtree(calls_dir, ignore_errors=True)
-    for prefix, spec in CALLS.items():
-        extract_calls(args.work / "wav" / f"{prefix}.wav", calls_dir, prefix, *spec)
-    print(f"Building {OUT_DIR}")
-    build_assets(args.work / "wav", calls_dir, OUT_DIR)
-    print(f"Done: {len(list(OUT_DIR.glob('*.mp3')))} files")
+    made_from = fingerprint(args.work / "raw")
+    if up_to_date(args.work / "built.json", made_from):
+        print(f"Jungle sounds are up to date in {OUT_DIR}")
+        return
+    build(args.work, made_from)
 
 
 if __name__ == "__main__":
