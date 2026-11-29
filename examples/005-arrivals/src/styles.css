@@ -2,3 +2,13 @@
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
 @import "@cloudflare/kumo/styles/tailwind";
 @import "tailwindcss";
+
+@theme {
+  --animate-fade-in: fade-in 1s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { FADE_OUT_S } from '../room/arrivalRoom.ts';
+import { NUMBERS_FADE_MS } from '../room/arrivalRoom.ts';
 
 interface ArrivalCanvasProps {
   count: number;
@@ -16,7 +16,7 @@ export function fillOf(count: number, threshold: number, arrived: boolean): numb
 export function ArrivalCanvas({ count, threshold, arrived }: ArrivalCanvasProps) {
   const level = Math.round(fillOf(count, threshold, arrived) * 255);
   const ink = arrived ? '#ffffff' : level >= 128 ? '#000000' : '#ffffff';
-  const inkTransition = arrived ? `color ${FADE_OUT_S}s ease` : 'color 0.4s';
+  const inkTransition = arrived ? `color ${NUMBERS_FADE_MS}ms ease` : 'color 0.4s';
 
   return (
     <main

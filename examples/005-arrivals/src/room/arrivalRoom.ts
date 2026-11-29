@@ -10,8 +10,17 @@ export const PHASES: ReadonlyArray<Phase> = ['arriving', 'arrived', 'activity'];
 export const SUSTAIN_MS = 2000;
 export const FADE_OUT_S = 7;
 
-/** How long `arrived` lasts before the room moves on to the activity by itself: just the finale. */
-export const FINALE_MS = SUSTAIN_MS + FADE_OUT_S * 1000;
+/**
+ * How long `arrived` lasts before the room moves on to the activity by itself: the hold, and the
+ * start of the fade. The rest of the fade rings out under the activity as it comes in.
+ */
+export const ARRIVED_MS = SUSTAIN_MS + 1500;
+
+/** How long the numbers take to fade into the white screen: gone a moment before the activity comes in. */
+export const NUMBERS_FADE_MS = ARRIVED_MS - 500;
+
+/** How long the activity takes to fade in over the blank white screen: just enough to soften the cut. */
+export const ACTIVITY_FADE_IN_MS = 300;
 
 /** What the host asks the simulation for: this many people, over this long, in this shape. */
 export interface SimPlan {

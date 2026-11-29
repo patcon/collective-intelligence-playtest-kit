@@ -1,7 +1,7 @@
 import { roleFromUrl, roleOf, sendToRole } from '@playtest-kit/common/server';
 import { Agent } from 'agents';
 import type { Connection, ConnectionContext, WSMessage } from 'agents';
-import { arrivalCount, FINALE_MS, INITIAL_ROOM_STATE, reduce, simOffsets } from '../src/room/arrivalRoom.ts';
+import { ARRIVED_MS, arrivalCount, INITIAL_ROOM_STATE, reduce, simOffsets } from '../src/room/arrivalRoom.ts';
 import type { RoomEvent, RoomState } from '../src/room/arrivalRoom.ts';
 import { isRole, parseHostMessage, parseParticipantMessage } from '../src/room/protocol.ts';
 import type { Role, ToHost, ToParticipant } from '../src/room/protocol.ts';
@@ -14,7 +14,7 @@ type RoomEnv = object;
  * turns socket events into reducer events, keeps the result with `setState`, and sends everyone
  * the count after every change. A simulation's arrivals are fixed by its seed and start time, so
  * the room only needs a timer for the next one, and can pick up where it was after a restart.
- * `arrived` lasts as long as the finale phones play, then the room moves on to the activity.
+ * `arrived` lasts through the finale's hold and into its fade, then the room moves on to the activity.
  */
 export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   initialState: RoomState = INITIAL_ROOM_STATE;
@@ -99,7 +99,7 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
     }
   }
 
-  /** While `arrived`, moves on to the activity once the finale is over; any other phase cancels that. */
+  /** While `arrived`, moves on to the activity after `ARRIVED_MS`; any other phase cancels that. */
   private scheduleFinale(): void {
     if (this.#finale !== null) {
       clearTimeout(this.#finale);
@@ -109,7 +109,7 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
       this.#finale = setTimeout(() => {
         this.#finale = null;
         this.apply({ type: 'next' });
-      }, FINALE_MS);
+      }, ARRIVED_MS);
     }
   }
 

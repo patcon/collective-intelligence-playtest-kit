@@ -5,8 +5,9 @@ import type { Phase } from '../../room/protocol.ts';
 
 /**
  * Plays the deep note on the AudioContext the start tap unlocked: following `fill` while people
- * arrive, the finale each time the room reaches `arrived`, and silence otherwise. Silent where no
- * tap has unlocked audio.
+ * arrive, and the finale each time the room reaches `arrived`. The finale is left to ring out
+ * into the activity, which starts before its fade ends; any other change of phase silences it.
+ * Silent where no tap has unlocked audio.
  */
 export function useDeepNote(phase: Phase, fill: number): void {
   const note = useRef<DeepNote | null>(null);
@@ -38,7 +39,7 @@ export function useDeepNote(phase: Phase, fill: number): void {
       current.follow(fill);
     } else if (phase === 'arrived' && previous !== 'arrived') {
       current.finale();
-    } else if (phase !== previous) {
+    } else if (phase !== previous && !(phase === 'activity' && previous === 'arrived')) {
       current.silence();
     }
   }, [phase, fill]);

@@ -24,7 +24,9 @@ function ArrivalView() {
 
   return (
     <>
-      {phase === 'activity' ? <ActivityCard /> : <ArrivalCanvas arrived={phase === 'arrived'} count={count} threshold={threshold} />}
+      {/* Still there under the activity, so the activity fades in over the white screen. */}
+      <ArrivalCanvas arrived={phase !== 'arriving'} count={count} threshold={threshold} />
+      {phase === 'activity' && <ActivityCard />}
       {status === 'open' ? null : (
         <div className="fixed top-4 right-4">
           <RoomStatusBadge status={status} />

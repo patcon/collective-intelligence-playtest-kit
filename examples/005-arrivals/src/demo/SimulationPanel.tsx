@@ -8,7 +8,7 @@ import { NumberField } from './NumberField.tsx';
 
 const SHAPE_ITEMS = ARRIVAL_SHAPES.map((shape) => ({ label: SHAPE_LABELS[shape], value: shape }));
 
-const DEFAULT_PLAN: SimPlan = { durationMs: 20_000, people: 30, shape: 'bell' };
+const DEFAULT_PLAN: SimPlan = { durationMs: 20_000, people: 20, shape: 'bell' };
 
 interface SimulationPanelProps {
   sim: SimRun | null;
