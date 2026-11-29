@@ -2,12 +2,12 @@
 
 ## Distribute the soundscape across phones
 
-Today every phone plays the whole sound program (every layer, call, cue and the finale). Instead, give
-**Admin** a **Phone sound** setting:
+Today every phone plays the whole sound program (every layer, call, cue and the finale). Admin's
+**Sound dispersal** select lists the options, with all but the first disabled until they're built:
 
-- **All**: every phone plays everything, as now.
-- **None**: phones stay silent (say, when only `/present` plays sound in the room).
-- **Distributed** (new): each phone plays only some of the soundscape, so different sounds come from
+- **All phones**: every phone plays everything, as now.
+- **No phones**: phones stay silent (say, when only `/present` plays sound in the room).
+- **Distributed**: each phone plays only some of the soundscape, so different sounds come from
   different places in the room, building a rich soundscape that surrounds people.
 
 Distributed means teasing the program apart into parts a phone can be given on its own. Some ways to try:
@@ -21,3 +21,10 @@ Distributed means teasing the program apart into parts a phone can be given on i
 Open questions: whether the room hands out parts (it knows how many phones there are) or each phone picks
 its own at random; how levels change when fewer phones play each part; and what Distributed means for the
 deep note, which isn't split into parts yet.
+
+## Haptics
+
+Admin's **Haptic** select lists **None** (today) and, disabled until they're built, two ways for phones to
+vibrate as the room fills: **Strength increasing** (stronger pulses) and **Rate increasing** (more often).
+Phones vibrate with `navigator.vibrate`, which iOS Safari doesn't support; strength would have to come from
+the pulse pattern, since the API has no intensity.

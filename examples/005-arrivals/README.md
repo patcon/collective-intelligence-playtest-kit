@@ -16,13 +16,15 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way. Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
-    **Audio** picks what phones play: **Deep Note** (the default) or **Jungle** (**Orchestra Tuning** is listed, disabled, as still to come).
+    **Audio** picks what phones play: **THX Deep Note** (the default) or **Jungle** (**Orchestra Tuning** is listed, disabled, as still to come).
+    **Sound before first join** (on by default) has phones play the sound's opening quietly while the
+    room is empty (the deep note's cluster, or the jungle's crickets), swelling from there as people arrive; off, they start silent.
+    **Sound dispersal** shows **All phones** (every phone plays all of it); **No phones** and **Distributed** are listed, disabled, as still to come (see `TODO.md`).
     **Visual** picks what their screens do: **Dark to Light** (the default; black to white) or **Sundown Lightning**
     (to go with the jungle: a sky from mid-sunset down into night, then, as the finale starts, a flash of
     lightning just ahead of the thunderclap, and back to the dark). Either visual plays with either audio.
-    **Sound before first join** (on by default) has phones play the sound's opening quietly while the
-    room is empty (the deep note's cluster, or the jungle's crickets), swelling from there as people arrive; off, they start silent.
     **Show numbers** (on by default) puts the count over the threshold on every screen, phones and `/present` alike; off, they fade out, leaving only the colour.
+    **Haptic** shows **None**; **Strength increasing** and **Rate increasing** are listed, disabled, as still to come.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Cancel removes every simulated person.
   - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.

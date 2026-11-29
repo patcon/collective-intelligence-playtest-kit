@@ -3,6 +3,7 @@ import { isDataSource, isSound, isVisual, LIMITS } from '../room/protocol.ts';
 import type { DataSource, HostMessage, RoomSnapshot, Sound, Visual } from '../room/protocol.ts';
 import { NumberField } from './NumberField.tsx';
 import { PhaseStepper } from './PhaseStepper.tsx';
+import { PlannedSelect } from './PlannedSelect.tsx';
 
 const SOURCE_ITEMS: ReadonlyArray<{ label: string; value: DataSource }> = [
   { label: 'Participants: Connected', value: 'connected' },
@@ -11,7 +12,7 @@ const SOURCE_ITEMS: ReadonlyArray<{ label: string; value: DataSource }> = [
 
 /** A map rather than a list, since only a map lets an item be disabled: Orchestra Tuning is still to come. */
 const SOUND_ITEMS: Record<Sound | 'orchestraTuning', string | { label: string; disabled: true }> = {
-  deepNote: 'Deep Note',
+  deepNote: 'THX Deep Note',
   jungle: 'Jungle',
   orchestraTuning: { disabled: true, label: 'Orchestra Tuning' },
 };
@@ -49,6 +50,7 @@ function Count({ snapshot }: { snapshot: RoomSnapshot }) {
  * The visual is what their screens do: black to white, or sundown into night, struck by lightning at the
  * thunderclap (it goes with the jungle, but either visual plays with either audio).
  * Sound before first join has phones play its opening, quietly, while the room is empty.
+ * Sound dispersal and Haptic are still to come (see TODO.md): they show what phones do today, with the rest disabled.
  * Show numbers puts the count over the threshold on every screen (phones and `/present`); off, they show only the colour.
  */
 export function EmceePanel({ snapshot, send }: EmceePanelProps) {
@@ -79,6 +81,12 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
         onValueChange={(sound) => isSound(sound) && send({ sound, type: 'sound' })}
         value={snapshot.sound}
       />
+      <Switch
+        checked={snapshot.soundBeforeJoin}
+        label="Sound before first join"
+        onCheckedChange={(soundBeforeJoin) => send({ soundBeforeJoin, type: 'soundBeforeJoin' })}
+      />
+      <PlannedSelect current="All phones" label="Sound dispersal" planned={['No phones', 'Distributed']} />
       <Select
         className="w-full"
         items={VISUAL_ITEMS}
@@ -87,15 +95,11 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
         value={snapshot.visual}
       />
       <Switch
-        checked={snapshot.soundBeforeJoin}
-        label="Sound before first join"
-        onCheckedChange={(soundBeforeJoin) => send({ soundBeforeJoin, type: 'soundBeforeJoin' })}
-      />
-      <Switch
         checked={snapshot.showNumbers}
         label="Show numbers"
         onCheckedChange={(showNumbers) => send({ showNumbers, type: 'showNumbers' })}
       />
+      <PlannedSelect current="None" label="Haptic" planned={['Strength increasing', 'Rate increasing']} />
     </Surface>
   );
 }
