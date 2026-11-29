@@ -315,7 +315,7 @@ importers:
         specifier: 0.34.0
         version: 0.34.0(@babel/core@7.29.13)(@babel/runtime@8.1.3)(@modelcontextprotocol/client@2.4.0)(react@19.3.1)(rolldown@1.2.16)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(zod@4.6.7)
       ngraph.graph:
-        specifier: ^20.1.2
+        specifier: 20.1.2
         version: 20.1.2
       ngraph.leiden:
         specifier: 0.3.0
