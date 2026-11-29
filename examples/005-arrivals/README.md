@@ -70,10 +70,12 @@ A sound program (see `src/participant/soundscape/soundProgram.ts`) keys everythi
 - the **finale** plays its hit, silences everything but the layers marked `outlastsFinale`, and starts
   its tail, which hold for `SUSTAIN_MS` and fade over `FADE_OUT_S` with them, as the deep note does.
 
-The jungle's files are in `public/sounds/jungle/` (gitignored: build them before running or deploying), cut from Wikimedia Commons recordings
+The jungle's files are in `public/sounds/jungle/` (gitignored), cut from Wikimedia Commons recordings
 (CC0, CC BY and CC BY-SA). To rebuild them, run `uv run examples/005-arrivals/scripts/jungle/build.py`
 from the repo root: it fetches the recordings, cuts the calls and builds the MP3s, and prints the page
-of any recording Commons won't hand over, to download by hand.
+of any recording Commons won't hand over, to download by hand. It does nothing when they're already up to date. Every production
+build (`pnpm build`, `pnpm preview`, deploys) runs it first (see `buildSounds.ts` and `jungleSounds.ts`), and fails if it
+can't, so a deploy never ships a silent jungle; `pnpm dev` doesn't, so run it once before trying the jungle in dev.
 [`scripts/jungle/CREDITS.md`](scripts/jungle/CREDITS.md) credits each recording, its license, and the
 changes made; `/demo` links to it in its footer. They load only when a phone plays the jungle, and the offline cache leaves them out.
 

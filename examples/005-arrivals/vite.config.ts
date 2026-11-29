@@ -4,6 +4,8 @@ import shared from '@playtest-kit/config/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { defineConfig, mergeConfig } from 'vite';
 import type { PluginOption } from 'vite';
+import { buildSounds } from './buildSounds.ts';
+import { jungleSounds } from './jungleSounds.ts';
 import { offline } from './offline.ts';
 import { PORT } from './port.ts';
 
@@ -40,7 +42,7 @@ const https = { ALPNCallback: () => 'http/1.1' };
 export default mergeConfig(
   shared,
   defineConfig({
-    plugins: [offline(), lan && basicSsl(), preview && previewWorker()],
+    plugins: [buildSounds([jungleSounds]), offline(), lan && basicSsl(), preview && previewWorker()],
     server: lan ? { https } : {},
     preview: lan ? { https, host: '0.0.0.0', port: PORT } : { port: PORT },
   }),

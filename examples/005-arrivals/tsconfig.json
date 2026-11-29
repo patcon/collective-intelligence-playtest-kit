@@ -6,6 +6,8 @@
     "oxlint.config.ts",
     "alchemy.run.ts",
     "port.ts",
-    "offline.ts"
+    "offline.ts",
+    "buildSounds.ts",
+    "jungleSounds.ts"
   ]
 }
