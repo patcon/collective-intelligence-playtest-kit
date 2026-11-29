@@ -11,13 +11,13 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
 
 - `/` redirects to `/demo`.
 - `/demo`: the host.
+  - **Reset demo**, at the top, over Emcee and Simulate arrivals: back to Arriving, with any simulation cancelled. Phones stay in the room.
   - **Emcee**: running the room: a stepper through Arriving → Activity (Back and Next arrows either side of
     the steps; tap a step to jump to it), the count against the threshold, and the threshold.
     Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Cancel removes every simulated person.
-  - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
   - **Admin**, across the bottom: setting up the room, in columns (counting, audio, visual, haptics). **Count source** picks which phones count: **Participants: Connected** (every
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way.
