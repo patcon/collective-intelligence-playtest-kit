@@ -70,7 +70,7 @@ A sound program (see `src/participant/soundscape/soundProgram.ts`) keys everythi
 - the **finale** plays its hit, silences everything but the layers marked `outlastsFinale`, and starts
   its tail, which hold for `SUSTAIN_MS` and fade over `FADE_OUT_S` with them, as the deep note does.
 
-The jungle's files are in `public/sounds/jungle/`, cut from Wikimedia Commons recordings
+The jungle's files are in `public/sounds/jungle/` (gitignored: build them before running or deploying), cut from Wikimedia Commons recordings
 (CC0, CC BY and CC BY-SA). To rebuild them, run `uv run examples/005-arrivals/scripts/jungle/build.py`
 from the repo root: it fetches the recordings, cuts the calls and builds the MP3s, and prints the page
 of any recording Commons won't hand over, to download by hand.

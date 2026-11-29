@@ -1,0 +1,5 @@
+# The jungle's audio files. Every one is fetched from Wikimedia Commons and built by
+# scripts/jungle/build.py (`uv run examples/005-arrivals/scripts/jungle/build.py` from the repo
+# root), so add or change a sound there, in sources.py and build_assets.py, not by hand here.
+public/sounds/jungle/*
+!public/sounds/jungle/.gitkeep
