@@ -11,6 +11,7 @@ describe('parseHostMessage', () => {
     [{ source: 'connected', type: 'source' }, { source: 'connected', type: 'source' }],
     [{ soundBeforeJoin: false, type: 'soundBeforeJoin' }, { soundBeforeJoin: false, type: 'soundBeforeJoin' }],
     [{ sound: 'jungle', type: 'sound' }, { sound: 'jungle', type: 'sound' }],
+    [{ type: 'visual', visual: 'sundownLightning' }, { type: 'visual', visual: 'sundownLightning' }],
     [{ threshold: 30, type: 'threshold' }, { threshold: 30, type: 'threshold' }],
     [{ plan, type: 'simStart' }, { plan, type: 'simStart' }],
   ])('reads %j', (raw, parsed) => {
@@ -30,6 +31,8 @@ describe('parseHostMessage', () => {
     { source: 'everyone', type: 'source' },
     { soundBeforeJoin: 'yes', type: 'soundBeforeJoin' },
     { sound: 'rainforest', type: 'sound' },
+    { sound: 'orchestraTuning', type: 'sound' },
+    { type: 'visual', visual: 'strobe' },
   ])('rejects %j', (raw) => {
     expect(parseHostMessage(JSON.stringify(raw))).toBeNull();
   });
@@ -45,13 +48,13 @@ describe('parseParticipantMessage', () => {
 
 describe('room messages', () => {
   it('reads a participant view, and rejects an unknown phase', () => {
-    const view = { count: 3, finales: 1, phase: 'activity', sound: 'jungle', soundBeforeJoin: true, threshold: 10, type: 'view' };
+    const view = { count: 3, finales: 1, phase: 'activity', sound: 'jungle', soundBeforeJoin: true, threshold: 10, type: 'view', visual: 'sundownLightning' };
     expect(parseToParticipant(JSON.stringify(view))).toEqual(view);
     expect(parseToParticipant(JSON.stringify({ ...view, phase: 'lobby' }))).toBeNull();
   });
 
   it('reads a host snapshot with or without a simulation', () => {
-    const snapshot = { connected: 3, phase: 'arriving', ready: 2, sim: null, sound: 'deepNote', soundBeforeJoin: false, source: 'ready', threshold: 10 };
+    const snapshot = { connected: 3, phase: 'arriving', ready: 2, sim: null, sound: 'deepNote', soundBeforeJoin: false, source: 'ready', threshold: 10, visual: 'darkToLight' };
     const sim = { ...plan, arrived: 4, seed: 9, startedAt: 1000 };
     expect(parseToHost(JSON.stringify({ snapshot, type: 'snapshot' }))?.snapshot).toEqual(snapshot);
     expect(parseToHost(JSON.stringify({ snapshot: { ...snapshot, sim }, type: 'snapshot' }))?.snapshot.sim).toEqual(sim);

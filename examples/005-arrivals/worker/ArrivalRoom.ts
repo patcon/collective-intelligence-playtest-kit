@@ -1,7 +1,7 @@
 import { roleFromUrl, roleOf, sendToRole } from '@playtest-kit/common/server';
 import { Agent } from 'agents';
 import type { Connection, ConnectionContext, WSMessage } from 'agents';
-import { arrivalCount, INITIAL_ROOM_STATE, PHASES, reduce, simOffsets, SOUNDS } from '../src/room/arrivalRoom.ts';
+import { arrivalCount, INITIAL_ROOM_STATE, PHASES, reduce, simOffsets, SOUNDS, VISUALS } from '../src/room/arrivalRoom.ts';
 import type { RoomEvent, RoomState } from '../src/room/arrivalRoom.ts';
 import { isRole, parseHostMessage, parseParticipantMessage } from '../src/room/protocol.ts';
 import type { Role, ToHost, ToParticipant } from '../src/room/protocol.ts';
@@ -115,13 +115,13 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   }
 
   private snapshot(): ToHost {
-    const { connected, phase, ready, sim, sound, soundBeforeJoin, source, threshold } = this.state;
-    return { snapshot: { connected: connected.length, phase, ready: ready.length, sim, sound, soundBeforeJoin, source, threshold }, type: 'snapshot' };
+    const { connected, phase, ready, sim, sound, soundBeforeJoin, source, threshold, visual } = this.state;
+    return { snapshot: { connected: connected.length, phase, ready: ready.length, sim, sound, soundBeforeJoin, source, threshold, visual }, type: 'snapshot' };
   }
 
   private sendTo(connection: Connection): void {
-    const { finales, phase, sound, soundBeforeJoin, threshold } = this.state;
-    const view: ToParticipant = { count: arrivalCount(this.state), finales, phase, sound, soundBeforeJoin, threshold, type: 'view' };
+    const { finales, phase, sound, soundBeforeJoin, threshold, visual } = this.state;
+    const view: ToParticipant = { count: arrivalCount(this.state), finales, phase, sound, soundBeforeJoin, threshold, type: 'view', visual };
     connection.send(JSON.stringify(roleOfConnection(connection) === 'host' ? this.snapshot() : view));
   }
 
@@ -133,7 +133,7 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
 
 /** Whether `state` has the shape this build keeps. */
 function isCurrent(state: RoomState): boolean {
-  return Array.isArray(state.connected) && Array.isArray(state.ready) && typeof state.finales === 'number' && typeof state.soundBeforeJoin === 'boolean' && SOUNDS.includes(state.sound) && PHASES.includes(state.phase);
+  return Array.isArray(state.connected) && Array.isArray(state.ready) && typeof state.finales === 'number' && typeof state.soundBeforeJoin === 'boolean' && SOUNDS.includes(state.sound) && VISUALS.includes(state.visual) && PHASES.includes(state.phase);
 }
 
 function roleOfConnection(connection: Connection): Role {

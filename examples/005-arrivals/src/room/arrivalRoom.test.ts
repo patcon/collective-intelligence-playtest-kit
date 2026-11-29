@@ -38,6 +38,11 @@ describe('reduce', () => {
     expect(reduce(INITIAL_ROOM_STATE, { sound: 'jungle', type: 'sound' }).sound).toBe('jungle');
   });
 
+  it('goes dark to light until the emcee picks another visual', () => {
+    expect(INITIAL_ROOM_STATE.visual).toBe('darkToLight');
+    expect(reduce(INITIAL_ROOM_STATE, { type: 'visual', visual: 'sundownLightning' }).visual).toBe('sundownLightning');
+  });
+
   it('counts connected phones or only ready ones, by the data source', () => {
     const joined = run([{ id: 'a', type: 'join' }, { id: 'b', type: 'join' }, ready('b')]);
     expect(arrivalCount(joined)).toBe(1);

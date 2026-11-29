@@ -18,10 +18,10 @@ export const FADE_OUT_S = 7;
  */
 export const FINALE_MS = SUSTAIN_MS + 1500;
 
-/** How long the numbers take to fade into the white screen: gone a moment before the activity comes in. */
+/** How long the numbers take to fade into the full screen (white, or night): gone a moment before the activity comes in. */
 export const NUMBERS_FADE_MS = FINALE_MS - 500;
 
-/** How long the activity takes to fade in over the blank white screen: just enough to soften the cut. */
+/** How long the activity takes to fade in over the blank full screen: just enough to soften the cut. */
 export const ACTIVITY_FADE_IN_MS = 300;
 
 /** What a phone shows: its stage, and the count on screen. */

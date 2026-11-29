@@ -1,6 +1,6 @@
 # 005-arrivals
 
-A room-fill canvas: every phone's screen goes from black to white, and thirty tones glide from a
+A room-fill canvas: every phone's screen goes from black to white (or, with **Sundown Lightning**, down through sunset into night), and thirty tones glide from a
 random cluster into one chord (after the THX deep note), as people arrive. When the count reaches
 the threshold, the chord lands, holds, and fades. Or, with the **Jungle** sound, a night of crickets fills
 into a dense rainforest and a far-off storm, and the threshold lands a thunderclap that silences it. Adapted from the arrival canvas in
@@ -10,12 +10,15 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
 
 - `/` redirects to `/demo`.
 - `/demo`: the host.
-  - **Emcee**: a stepper through Arriving → Activity (Back and Next arrows either side of
+  - **Admin**: the emcee's controls: a stepper through Arriving → Activity (Back and Next arrows either side of
     the steps; tap a step to jump to it), the count against the threshold, the count source, and the threshold. The count source picks which phones count: **Participants: Connected** (every
     phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way. Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
-    **Sound** picks what phones play: **Deep Note** (the default) or **Jungle**.
+    **Audio** picks what phones play: **Deep Note** (the default) or **Jungle** (**Orchestra Tuning** is listed, disabled, as still to come).
+    **Visual** picks what their screens do: **Dark to Light** (the default; black to white) or **Sundown Lightning**
+    (to go with the jungle: an afternoon sky down through sunset into night, then, as the finale starts, a flash of
+    lightning just ahead of the thunderclap, and back to the dark). Either visual plays with either audio.
     **Sound before first join** (on by default) has phones play the sound's opening quietly while the
     room is empty (the deep note's cluster, or the jungle's crickets), swelling from there as people arrive; off, they start silent.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
@@ -30,7 +33,7 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
   Each time the room moves on from Arriving (the room's `finales` count goes up), the phone's count climbs
   quickly to the threshold, with the deep note following, then the finale plays. The climb starts from the
   count the phone last showed on Arriving, or from 0 after Back onto a full room. Both are the phone's own,
-  not steps of the room's: the finale shows for `FINALE_MS`, then the activity. The numbers fade into the white screen first;
+  not steps of the room's: the finale shows for `FINALE_MS`, then the activity. The numbers fade into the full screen (white, or night) first;
   then the activity (a placeholder card) comes in with a short fade while the chord is still fading, and the chord rings out under it.
 
 - `/present`: the presentation view, for the big screen. Exactly what `/participate` shows, start screen
@@ -44,7 +47,7 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
 | `src/room/arrivalRoom.ts` | The room as a pure reducer: join, ready, leave, threshold, data source, phase, reset demo, and the simulation's start, tick and cancel |
 | `src/room/protocol.ts` | Socket messages, validated at the boundary by `parse*` functions |
 | `src/simulation/arrivalSchedule.ts` | When each simulated person arrives, from a seed, a count, a window and a shape |
-| `src/participant/` | `ArrivalCanvas`, the `ArrivalSound` interface (and `noteCue`, what it does at each stage), `DeepNote` (the Web Audio graph), the finale's timings (`finale.ts`) and the activity placeholder |
+| `src/participant/` | `ArrivalCanvas` and its visuals (`visualLook.ts`), the `ArrivalSound` interface (and `noteCue`, what it does at each stage), `DeepNote` (the Web Audio graph), the finale's timings (`finale.ts`) and the activity placeholder |
 | `src/participant/soundscape/` | Sound programs: recordings layered by fill, authored as JSON (`jungle.json`), and `Soundscape`, which plays one |
 | `src/hooks/effects/usePlayback.ts` | What the phone shows (arriving, climb, finale, activity) and the count on screen, from the room's phase and `finales` |
 | `src/hooks/effects/useArrivalSound.ts` | Drives the room's sound (`DeepNote` or a `Soundscape`) from the stage and fill |

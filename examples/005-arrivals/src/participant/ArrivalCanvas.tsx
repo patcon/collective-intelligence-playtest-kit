@@ -1,10 +1,15 @@
+import type { Visual } from '../room/protocol.ts';
 import { NUMBERS_FADE_MS } from './finale.ts';
+import { backgroundAt, cssColor, inkOn } from './visualLook.ts';
 
 interface ArrivalCanvasProps {
   count: number;
   threshold: number;
-  /** Everyone's here: the screen goes white and the numbers fade into it, as the finale plays. */
+  /** Everyone's here: the screen goes full (white, or night) and the numbers fade into it, as the finale plays. */
   arrived: boolean;
+  visual: Visual;
+  /** The finale playing now, rather than already played: when Sundown Lightning's lightning strikes. */
+  inFinale: boolean;
 }
 
 /**
@@ -18,18 +23,23 @@ export function fillOf(count: number, threshold: number, arrived: boolean): numb
   return threshold > 0 ? Math.min(count / threshold, 1) : 0;
 }
 
-/** The whole screen, black to white as people arrive, with the count over the threshold. */
-export function ArrivalCanvas({ count, threshold, arrived }: ArrivalCanvasProps) {
-  const level = Math.round(fillOf(count, threshold, arrived) * 255);
-  const ink = arrived ? '#ffffff' : level >= 128 ? '#000000' : '#ffffff';
+/**
+ * The whole screen as people arrive, in the room's visual (black to white, or sundown into night), with
+ * the count over the threshold. Sundown Lightning flashes as the finale starts, just ahead of the
+ * thunderclap's crack (about 80 ms into its recording).
+ */
+export function ArrivalCanvas({ count, threshold, arrived, visual, inFinale }: ArrivalCanvasProps) {
+  const background = backgroundAt(visual, fillOf(count, threshold, arrived));
+  const ink = arrived ? background : inkOn(background);
   const inkTransition = arrived ? `color ${NUMBERS_FADE_MS}ms ease` : 'color 0.4s';
 
   return (
     <main
       aria-live="polite"
       className="fixed inset-0 flex flex-col items-center justify-center"
-      style={{ background: `rgb(${level} ${level} ${level})`, color: ink, transition: `background 0.8s ease, ${inkTransition}` }}
+      style={{ background: cssColor(background), color: cssColor(ink), transition: `background 0.8s ease, ${inkTransition}` }}
     >
+      {visual === 'sundownLightning' && inFinale && <div aria-hidden className="pointer-events-none fixed inset-0 animate-lightning bg-white" />}
       <p className="text-[clamp(3rem,20vw,10rem)] leading-none font-bold tracking-tighter tabular-nums">{count}</p>
       <p className="mt-[0.4em] text-[clamp(1rem,5vw,2.5rem)] opacity-50 tabular-nums">/ {threshold}</p>
     </main>

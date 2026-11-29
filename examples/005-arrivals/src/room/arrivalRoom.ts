@@ -33,6 +33,14 @@ export type Sound = 'deepNote' | 'jungle';
 
 export const SOUNDS: ReadonlyArray<Sound> = ['deepNote', 'jungle'];
 
+/**
+ * What phones' screens do as the room fills: black to white, or (to go with the jungle) a sky going
+ * down through sunset into night, lit by a flash of lightning just before the thunderclap.
+ */
+export type Visual = 'darkToLight' | 'sundownLightning';
+
+export const VISUALS: ReadonlyArray<Visual> = ['darkToLight', 'sundownLightning'];
+
 /** The whole room. Plain data, so the Agent can keep it with `setState` and it outlasts hibernation. */
 export interface RoomState {
   phase: Phase;
@@ -48,6 +56,7 @@ export interface RoomState {
   /** Whether phones play the sound's opening, quietly, before anyone has arrived; off, they start silent. */
   soundBeforeJoin: boolean;
   sound: Sound;
+  visual: Visual;
   sim: SimRun | null;
 }
 
@@ -57,13 +66,14 @@ export type RoomEvent =
   | { type: 'source'; source: DataSource }
   | { type: 'soundBeforeJoin'; soundBeforeJoin: boolean }
   | { type: 'sound'; sound: Sound }
+  | { type: 'visual'; visual: Visual }
   | { type: 'phase'; phase: Phase }
   | { type: 'resetDemo' }
   | { type: 'simStart'; plan: SimPlan; seed: number; now: number }
   | { type: 'simTick'; now: number }
   | { type: 'simCancel' };
 
-export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, sound: 'deepNote', soundBeforeJoin: true, source: 'ready', threshold: 20 };
+export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, sound: 'deepNote', soundBeforeJoin: true, source: 'ready', threshold: 20, visual: 'darkToLight' };
 
 /** Everyone who's arrived: the phones the data source counts, and simulated people. */
 export function arrivalCount(state: RoomState): number {
@@ -137,6 +147,8 @@ function run(state: RoomState, event: Exclude<RoomEvent, SimEvent | PhoneEvent>)
       return { ...state, soundBeforeJoin: event.soundBeforeJoin };
     case 'sound':
       return { ...state, sound: event.sound };
+    case 'visual':
+      return { ...state, visual: event.visual };
     case 'threshold':
       return { ...state, threshold: event.threshold };
     case 'phase':

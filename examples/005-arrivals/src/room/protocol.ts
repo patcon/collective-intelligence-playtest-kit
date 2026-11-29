@@ -1,10 +1,10 @@
 // From `/server`, which has nothing that needs a browser, since the Worker reads messages with this too.
 import { parseJsonObject } from '@playtest-kit/common/server';
 import { isArrivalShape } from '../simulation/arrivalSchedule.ts';
-import { DATA_SOURCES, PHASES, SOUNDS } from './arrivalRoom.ts';
-import type { DataSource, Phase, SimPlan, SimRun, Sound } from './arrivalRoom.ts';
+import { DATA_SOURCES, PHASES, SOUNDS, VISUALS } from './arrivalRoom.ts';
+import type { DataSource, Phase, SimPlan, SimRun, Sound, Visual } from './arrivalRoom.ts';
 
-export type { DataSource, Phase, SimPlan, SimRun, Sound } from './arrivalRoom.ts';
+export type { DataSource, Phase, SimPlan, SimRun, Sound, Visual } from './arrivalRoom.ts';
 
 /** The room's Agent class, as the Worker exports it and clients name it. */
 export const AGENT = 'ArrivalRoom';
@@ -32,6 +32,7 @@ export type HostMessage =
   | { type: 'source'; source: DataSource }
   | { type: 'soundBeforeJoin'; soundBeforeJoin: boolean }
   | { type: 'sound'; sound: Sound }
+  | { type: 'visual'; visual: Visual }
   | { type: 'simStart'; plan: SimPlan };
 
 /** The room → each participant, on joining and after every change. */
@@ -44,6 +45,7 @@ export interface ToParticipant {
   finales: number;
   soundBeforeJoin: boolean;
   sound: Sound;
+  visual: Visual;
 }
 
 /** What the host sees of the room. */
@@ -53,6 +55,7 @@ export interface RoomSnapshot {
   source: DataSource;
   soundBeforeJoin: boolean;
   sound: Sound;
+  visual: Visual;
   /** Phones with `/participate` open. */
   connected: number;
   /** Phones that tapped Ready. */
@@ -88,6 +91,12 @@ export function isSound(value: unknown): value is Sound {
   return SOUND_SET.has(value);
 }
 
+const VISUAL_SET: ReadonlySet<unknown> = new Set<Visual>(VISUALS);
+
+export function isVisual(value: unknown): value is Visual {
+  return VISUAL_SET.has(value);
+}
+
 function isWholeIn(value: unknown, { min, max }: { min: number; max: number }): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 }
@@ -106,6 +115,7 @@ interface RawMessage {
   finales?: unknown;
   soundBeforeJoin?: unknown;
   sound?: unknown;
+  visual?: unknown;
   snapshot?: unknown;
   source?: unknown;
 }
@@ -152,14 +162,22 @@ function hasPhones(value: unknown): value is Pick<RoomSnapshot, 'source' | 'conn
   );
 }
 
-function hasSoundSettings(value: unknown): value is Pick<RoomSnapshot, 'sound' | 'soundBeforeJoin'> {
-  return isObject(value) && 'soundBeforeJoin' in value && typeof value.soundBeforeJoin === 'boolean' && 'sound' in value && isSound(value.sound);
+function hasLookAndSound(value: unknown): value is Pick<RoomSnapshot, 'sound' | 'soundBeforeJoin' | 'visual'> {
+  return (
+    isObject(value) &&
+    'soundBeforeJoin' in value &&
+    typeof value.soundBeforeJoin === 'boolean' &&
+    'sound' in value &&
+    isSound(value.sound) &&
+    'visual' in value &&
+    isVisual(value.visual)
+  );
 }
 
 function isRoomSnapshot(value: unknown): value is RoomSnapshot {
   return (
     hasPhones(value) &&
-    hasSoundSettings(value) &&
+    hasLookAndSound(value) &&
     'phase' in value &&
     isPhase(value.phase) &&
     'threshold' in value &&
@@ -187,18 +205,21 @@ export function parseParticipantMessage(raw: string): ParticipantMessage | null 
   return type === 'ready' ? { type: 'ready' } : null;
 }
 
-/** One of the emcee's sound settings (the sound, sound before the first join), or null if `msg` isn't a valid one. */
-function parseSoundSetting(msg: RawMessage): HostMessage | null {
+/** One of the emcee's look and sound settings (the sound, sound before the first join, the visual), or null if `msg` isn't a valid one. */
+function parseLookAndSound(msg: RawMessage): HostMessage | null {
   if (msg.type === 'sound') {
     return isSound(msg.sound) ? { sound: msg.sound, type: 'sound' } : null;
+  }
+  if (msg.type === 'visual') {
+    return isVisual(msg.visual) ? { type: 'visual', visual: msg.visual } : null;
   }
   return msg.type === 'soundBeforeJoin' && typeof msg.soundBeforeJoin === 'boolean' ? { soundBeforeJoin: msg.soundBeforeJoin, type: 'soundBeforeJoin' } : null;
 }
 
-/** One of the emcee's settings (the phase, the threshold, the count source, or a sound setting), or null if `msg` isn't a valid one. */
+/** One of the emcee's settings (the phase, the threshold, the count source, or a look or sound setting), or null if `msg` isn't a valid one. */
 function parseSetting(msg: RawMessage): HostMessage | null {
-  if (msg.type === 'sound' || msg.type === 'soundBeforeJoin') {
-    return parseSoundSetting(msg);
+  if (msg.type === 'sound' || msg.type === 'soundBeforeJoin' || msg.type === 'visual') {
+    return parseLookAndSound(msg);
   }
   if (msg.type === 'phase') {
     return isPhase(msg.phase) ? { phase: msg.phase, type: 'phase' } : null;
@@ -230,8 +251,9 @@ export function parseToParticipant(raw: string): ToParticipant | null {
     isCount(msg.threshold) &&
     isCount(msg.finales) &&
     typeof msg.soundBeforeJoin === 'boolean' &&
-    isSound(msg.sound)
-    ? { count: msg.count, finales: msg.finales, phase: msg.phase, sound: msg.sound, soundBeforeJoin: msg.soundBeforeJoin, threshold: msg.threshold, type: 'view' }
+    isSound(msg.sound) &&
+    isVisual(msg.visual)
+    ? { count: msg.count, finales: msg.finales, phase: msg.phase, sound: msg.sound, soundBeforeJoin: msg.soundBeforeJoin, threshold: msg.threshold, type: 'view', visual: msg.visual }
     : null;
 }
 
