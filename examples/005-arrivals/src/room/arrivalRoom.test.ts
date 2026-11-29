@@ -12,7 +12,8 @@ const plan = { durationMs: 10_000, people: 5, shape: 'steady' } as const;
 describe('reduce', () => {
   it('counts each phone once, until it leaves', () => {
     const state = run([ready('a'), ready('a'), ready('b'), { id: 'a', type: 'leave' }]);
-    expect(state.present).toEqual(['b']);
+    expect(state.ready).toEqual(['b']);
+    expect(state.connected).toEqual(['b']);
   });
 
   it('steps through the phases with next and back, stopping at either end', () => {
@@ -21,8 +22,17 @@ describe('reduce', () => {
     expect(run([{ type: 'next' }, { type: 'next' }, { type: 'back' }]).phase).toBe('arrived');
   });
 
-  it('goes back to arriving on restart', () => {
-    expect(run([{ type: 'next' }, { type: 'next' }, { type: 'restart' }]).phase).toBe('arriving');
+  it('goes back to arriving on reset demo, with the simulation cancelled and phones still counted', () => {
+    const state = run([ready('a'), { now: 0, plan, seed: 1, type: 'simStart' }, { type: 'next' }, { type: 'next' }, { type: 'resetDemo' }]);
+    expect(state.phase).toBe('arriving');
+    expect(state.sim).toBeNull();
+    expect(arrivalCount(state)).toBe(1);
+  });
+
+  it('counts connected phones or only ready ones, by the data source', () => {
+    const joined = run([{ id: 'a', type: 'join' }, { id: 'b', type: 'join' }, ready('b')]);
+    expect(arrivalCount(joined)).toBe(1);
+    expect(arrivalCount(reduce(joined, { source: 'connected', type: 'source' }))).toBe(2);
   });
 
   it('moves on to arrived when arrivals reach the threshold', () => {
@@ -67,8 +77,8 @@ describe('simulation', () => {
     expect(state.phase).toBe('arrived');
   });
 
-  it('clears simulated people on reset, leaving phones and the phase alone', () => {
-    const state = run([ready('phone'), { now: 0, plan, seed: 1, type: 'simStart' }, { now: 20_000, type: 'simTick' }, { type: 'simReset' }]);
+  it('clears simulated people on cancel, leaving phones and the phase alone', () => {
+    const state = run([ready('phone'), { now: 0, plan, seed: 1, type: 'simStart' }, { now: 20_000, type: 'simTick' }, { type: 'simCancel' }]);
     expect(state.sim).toBeNull();
     expect(arrivalCount(state)).toBe(1);
   });

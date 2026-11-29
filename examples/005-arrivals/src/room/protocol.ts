@@ -1,10 +1,10 @@
 // From `/server`, which has nothing that needs a browser, since the Worker reads messages with this too.
 import { parseJsonObject } from '@playtest-kit/common/server';
 import { isArrivalShape } from '../simulation/arrivalSchedule.ts';
-import { PHASES } from './arrivalRoom.ts';
-import type { Phase, SimPlan, SimRun } from './arrivalRoom.ts';
+import { DATA_SOURCES, PHASES } from './arrivalRoom.ts';
+import type { DataSource, Phase, SimPlan, SimRun } from './arrivalRoom.ts';
 
-export type { Phase, SimPlan, SimRun } from './arrivalRoom.ts';
+export type { DataSource, Phase, SimPlan, SimRun } from './arrivalRoom.ts';
 
 /** The room's Agent class, as the Worker exports it and clients name it. */
 export const AGENT = 'ArrivalRoom';
@@ -21,10 +21,11 @@ export const LIMITS = {
 /** A participant → the room: past the start screen, so count me in. */
 export type ParticipantMessage = { type: 'ready' };
 
-/** The host → the room: the emcee's steps, the threshold, and the simulation. */
+/** The host → the room: the emcee's steps and settings, the simulation, and resetting the whole demo. */
 export type HostMessage =
-  | { type: 'next' | 'back' | 'restart' | 'simReset' }
+  | { type: 'next' | 'back' | 'resetDemo' | 'simCancel' }
   | { type: 'threshold'; threshold: number }
+  | { type: 'source'; source: DataSource }
   | { type: 'simStart'; plan: SimPlan };
 
 /** The room → each participant, on joining and after every change. */
@@ -39,8 +40,11 @@ export interface ToParticipant {
 export interface RoomSnapshot {
   phase: Phase;
   threshold: number;
-  /** Phones past the start screen. */
-  phones: number;
+  source: DataSource;
+  /** Phones with `/participate` open. */
+  connected: number;
+  /** Phones that tapped Ready. */
+  ready: number;
   sim: SimRun | null;
 }
 
@@ -60,6 +64,12 @@ function isPhase(value: unknown): value is Phase {
   return PHASE_SET.has(value);
 }
 
+const SOURCE_SET: ReadonlySet<unknown> = new Set<DataSource>(DATA_SOURCES);
+
+export function isDataSource(value: unknown): value is DataSource {
+  return SOURCE_SET.has(value);
+}
+
 function isWholeIn(value: unknown, { min, max }: { min: number; max: number }): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 }
@@ -76,6 +86,7 @@ interface RawMessage {
   phase?: unknown;
   count?: unknown;
   snapshot?: unknown;
+  source?: unknown;
 }
 
 function isObject(value: unknown): value is object {
@@ -108,15 +119,25 @@ function isSimRun(value: unknown): value is SimRun {
   );
 }
 
-function isRoomSnapshot(value: unknown): value is RoomSnapshot {
+function hasPhones(value: unknown): value is Pick<RoomSnapshot, 'source' | 'connected' | 'ready'> {
   return (
     isObject(value) &&
+    'source' in value &&
+    isDataSource(value.source) &&
+    'connected' in value &&
+    isCount(value.connected) &&
+    'ready' in value &&
+    isCount(value.ready)
+  );
+}
+
+function isRoomSnapshot(value: unknown): value is RoomSnapshot {
+  return (
+    hasPhones(value) &&
     'phase' in value &&
     isPhase(value.phase) &&
     'threshold' in value &&
     isCount(value.threshold) &&
-    'phones' in value &&
-    isCount(value.phones) &&
     'sim' in value &&
     (value.sim === null || isSimRun(value.sim))
   );
@@ -127,8 +148,8 @@ function planOf({ people, durationMs, shape }: SimPlan): SimPlan {
   return { durationMs, people, shape };
 }
 
-type Step = 'next' | 'back' | 'restart' | 'simReset';
-const STEPS: ReadonlySet<unknown> = new Set<Step>(['next', 'back', 'restart', 'simReset']);
+type Step = 'next' | 'back' | 'resetDemo' | 'simCancel';
+const STEPS: ReadonlySet<unknown> = new Set<Step>(['next', 'back', 'resetDemo', 'simCancel']);
 
 function isStep(value: unknown): value is Step {
   return STEPS.has(value);
@@ -148,6 +169,9 @@ export function parseHostMessage(raw: string): HostMessage | null {
   }
   if (msg.type === 'threshold') {
     return isWholeIn(msg.threshold, LIMITS.threshold) ? { threshold: msg.threshold, type: 'threshold' } : null;
+  }
+  if (msg.type === 'source') {
+    return isDataSource(msg.source) ? { source: msg.source, type: 'source' } : null;
   }
   return msg.type === 'simStart' && isSimPlan(msg.plan) ? { plan: planOf(msg.plan), type: 'simStart' } : null;
 }

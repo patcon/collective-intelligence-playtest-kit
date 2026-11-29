@@ -17,7 +17,7 @@ interface SimulationPanelProps {
 
 /**
  * Simulated people arriving: how many, over how long, and in what shape. The room times each
- * arrival, so they keep coming with this page closed. Start begins a fresh run; Reset takes them all away.
+ * arrival, so they keep coming with this page closed. Start begins a fresh run; Cancel takes them all away.
  */
 export function SimulationPanel({ sim, send }: SimulationPanelProps) {
   const [plan, setPlan] = useState<SimPlan>(DEFAULT_PLAN);
@@ -48,12 +48,12 @@ export function SimulationPanel({ sim, send }: SimulationPanelProps) {
         value={plan.shape}
       />
       {sim && <Meter customValue={`${sim.arrived} of ${sim.people}`} label="Simulated arrivals" max={sim.people} value={sim.arrived} />}
-      <div className="flex gap-2">
+      <div className="mt-auto flex gap-2">
         <Button className="flex-1" icon={PlayIcon} onClick={() => send({ plan, type: 'simStart' })} variant="primary">
-          {sim ? 'Start again' : 'Start'}
+          Start
         </Button>
-        <Button disabled={!sim} onClick={() => send({ type: 'simReset' })} variant="secondary">
-          Reset
+        <Button disabled={!sim} onClick={() => send({ type: 'simCancel' })} variant="secondary">
+          Cancel
         </Button>
       </div>
     </Surface>

@@ -1,6 +1,6 @@
-import { Badge, Button, Meter, Surface } from '@cloudflare/kumo';
-import { ArrowCounterClockwiseIcon, CaretLeftIcon } from '@phosphor-icons/react';
-import { LIMITS } from '../room/protocol.ts';
+import { Badge, Button, Meter, Radio, Surface } from '@cloudflare/kumo';
+import { CaretLeftIcon } from '@phosphor-icons/react';
+import { isDataSource, LIMITS } from '../room/protocol.ts';
 import type { HostMessage, Phase, RoomSnapshot } from '../room/protocol.ts';
 import { NumberField } from './NumberField.tsx';
 
@@ -18,11 +18,12 @@ interface EmceePanelProps {
 
 function Count({ snapshot }: { snapshot: RoomSnapshot }) {
   const simulated = snapshot.sim?.arrived ?? 0;
-  const count = snapshot.phones + simulated;
+  const phones = snapshot[snapshot.source];
+  const count = phones + simulated;
   return (
     <Meter
       customValue={`${count} of ${snapshot.threshold}`}
-      label={`${snapshot.phones} ${snapshot.phones === 1 ? 'phone' : 'phones'} · ${simulated} simulated`}
+      label={`${phones} ${snapshot.source} ${phones === 1 ? 'phone' : 'phones'} · ${simulated} simulated`}
       max={snapshot.threshold}
       value={Math.min(count, snapshot.threshold)}
     />
@@ -32,7 +33,8 @@ function Count({ snapshot }: { snapshot: RoomSnapshot }) {
 /**
  * Running the room: how many have arrived against the threshold, and the emcee's steps through
  * Arriving, Arrived and Activity. Reaching the threshold moves the room to Arrived by itself, and
- * the end of the finale moves it on to Activity; Next gets to either early. Restart goes back to the start without touching the simulation.
+ * the end of the finale moves it on to Activity; Next gets to either early. The data source picks
+ * which phones count: every one with the page open, or only those that tapped Ready.
  */
 export function EmceePanel({ snapshot, send }: EmceePanelProps) {
   const step = STEPS[snapshot.phase];
@@ -41,11 +43,18 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
       <div className="flex items-center gap-3">
         <h2 className="text-lg font-semibold">Emcee</h2>
         <Badge variant={step.variant}>{step.badge}</Badge>
-        <Button className="ml-auto" icon={ArrowCounterClockwiseIcon} onClick={() => send({ type: 'restart' })} size="xs" variant="secondary">
-          Restart
-        </Button>
       </div>
       <Count snapshot={snapshot} />
+      <Radio.Group
+        appearance="segmented"
+        legend="Data source"
+        onValueChange={(source) => isDataSource(source) && send({ source, type: 'source' })}
+        orientation="horizontal"
+        value={snapshot.source}
+      >
+        <Radio.Item label={`Connected (${snapshot.connected})`} value="connected" />
+        <Radio.Item label={`Ready (${snapshot.ready})`} value="ready" />
+      </Radio.Group>
       <NumberField
         description="Reaching it moves the room on to Arrived."
         label="Threshold"
@@ -54,7 +63,7 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
         onChange={(threshold) => send({ threshold, type: 'threshold' })}
         value={snapshot.threshold}
       />
-      <div className="flex gap-2">
+      <div className="mt-auto flex gap-2">
         <Button
           aria-label={step.back}
           disabled={snapshot.phase === 'arriving'}

@@ -30,10 +30,16 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
     return false;
   }
 
-  /** After a restart the sockets are gone without a close, so anyone counted who isn't here has left. */
+  /**
+   * After a restart the sockets are gone without a close, so anyone counted who isn't here has left.
+   * State an older build kept, without the phone lists, starts over.
+   */
   onStart(): void {
+    if (!Array.isArray(this.state.connected) || !Array.isArray(this.state.ready)) {
+      this.setState(INITIAL_ROOM_STATE);
+    }
     const live = new Set(this.participantIds());
-    for (const id of this.state.present) {
+    for (const id of this.state.connected) {
       if (!live.has(id)) {
         this.apply({ id, type: 'leave' });
       }
@@ -43,6 +49,9 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   }
 
   onConnect(connection: Connection): void {
+    if (roleOfConnection(connection) === 'participant') {
+      this.apply({ id: connection.id, type: 'join' });
+    }
     this.sendTo(connection);
   }
 
@@ -121,8 +130,8 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   }
 
   private snapshot(): ToHost {
-    const { phase, present, sim, threshold } = this.state;
-    return { snapshot: { phase, phones: present.length, sim, threshold }, type: 'snapshot' };
+    const { connected, phase, ready, sim, source, threshold } = this.state;
+    return { snapshot: { connected: connected.length, phase, ready: ready.length, sim, source, threshold }, type: 'snapshot' };
   }
 
   private sendTo(connection: Connection): void {

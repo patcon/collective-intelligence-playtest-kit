@@ -49,6 +49,7 @@ function ParticipantFlow() {
           unlockAudio();
           setStarted(true);
         }}
+        startLabel="Ready for Demo"
         title="Arrivals"
         warning={wakeLock.supported ? null : "This browser can't keep the screen awake, so tap it now and then."}
       />

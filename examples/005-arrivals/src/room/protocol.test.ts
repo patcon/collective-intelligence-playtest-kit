@@ -6,7 +6,9 @@ const plan = { durationMs: 30_000, people: 40, shape: 'bell' };
 describe('parseHostMessage', () => {
   it.each([
     [{ type: 'next' }, { type: 'next' }],
-    [{ type: 'simReset' }, { type: 'simReset' }],
+    [{ type: 'simCancel' }, { type: 'simCancel' }],
+    [{ type: 'resetDemo' }, { type: 'resetDemo' }],
+    [{ source: 'connected', type: 'source' }, { source: 'connected', type: 'source' }],
     [{ threshold: 30, type: 'threshold' }, { threshold: 30, type: 'threshold' }],
     [{ plan, type: 'simStart' }, { plan, type: 'simStart' }],
   ])('reads %j', (raw, parsed) => {
@@ -20,6 +22,8 @@ describe('parseHostMessage', () => {
     { plan: { ...plan, durationMs: 0 }, type: 'simStart' },
     { plan: { ...plan, people: 5000 }, type: 'simStart' },
     { type: 'ready' },
+    { type: 'restart' },
+    { source: 'everyone', type: 'source' },
   ])('rejects %j', (raw) => {
     expect(parseHostMessage(JSON.stringify(raw))).toBeNull();
   });
@@ -41,7 +45,7 @@ describe('room messages', () => {
   });
 
   it('reads a host snapshot with or without a simulation', () => {
-    const snapshot = { phase: 'arriving', phones: 2, sim: null, threshold: 10 };
+    const snapshot = { connected: 3, phase: 'arriving', ready: 2, sim: null, source: 'ready', threshold: 10 };
     const sim = { ...plan, arrived: 4, seed: 9, startedAt: 1000 };
     expect(parseToHost(JSON.stringify({ snapshot, type: 'snapshot' }))?.snapshot).toEqual(snapshot);
     expect(parseToHost(JSON.stringify({ snapshot: { ...snapshot, sim }, type: 'snapshot' }))?.snapshot.sim).toEqual(sim);

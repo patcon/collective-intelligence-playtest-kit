@@ -36,29 +36,38 @@ export interface SimRun extends SimPlan {
   arrived: number;
 }
 
+/** Which phones the count includes: every one with the page open, or only those that tapped Ready. */
+export type DataSource = 'connected' | 'ready';
+
+export const DATA_SOURCES: ReadonlyArray<DataSource> = ['connected', 'ready'];
+
 /** The whole room. Plain data, so the Agent can keep it with `setState` and it outlasts hibernation. */
 export interface RoomState {
   phase: Phase;
   /** How many arrivals fill the room, and move it on to `arrived` by itself. */
   threshold: number;
-  /** Connection ids of the phones past the start screen. */
-  present: Array<string>;
+  /** Connection ids of the phones with `/participate` open. */
+  connected: Array<string>;
+  /** Connection ids of the phones that tapped Ready. */
+  ready: Array<string>;
+  source: DataSource;
   sim: SimRun | null;
 }
 
 export type RoomEvent =
-  | { type: 'ready' | 'leave'; id: string }
+  | { type: 'join' | 'ready' | 'leave'; id: string }
   | { type: 'threshold'; threshold: number }
-  | { type: 'next' | 'back' | 'restart' }
+  | { type: 'source'; source: DataSource }
+  | { type: 'next' | 'back' | 'resetDemo' }
   | { type: 'simStart'; plan: SimPlan; seed: number; now: number }
   | { type: 'simTick'; now: number }
-  | { type: 'simReset' };
+  | { type: 'simCancel' };
 
-export const INITIAL_ROOM_STATE: RoomState = { phase: 'arriving', present: [], sim: null, threshold: 20 };
+export const INITIAL_ROOM_STATE: RoomState = { connected: [], phase: 'arriving', ready: [], sim: null, source: 'ready', threshold: 20 };
 
-/** Everyone who's arrived: phones that tapped in, and simulated people. */
+/** Everyone who's arrived: the phones the data source counts, and simulated people. */
 export function arrivalCount(state: RoomState): number {
-  return state.present.length + (state.sim?.arrived ?? 0);
+  return state[state.source].length + (state.sim?.arrived ?? 0);
 }
 
 /** The ms offsets of a run's arrivals from its start, earliest first. */
@@ -79,10 +88,39 @@ function step(phase: Phase, by: 1 | -1): Phase {
   return PHASES[index] ?? phase;
 }
 
-type SimEvent = Extract<RoomEvent, { type: 'simStart' | 'simTick' | 'simReset' }>;
+type SimEvent = Extract<RoomEvent, { type: 'simStart' | 'simTick' | 'simCancel' }>;
+type PhoneEvent = Extract<RoomEvent, { type: 'join' | 'ready' | 'leave' }>;
 
 function isSimEvent(event: RoomEvent): event is SimEvent {
-  return event.type === 'simStart' || event.type === 'simTick' || event.type === 'simReset';
+  return event.type === 'simStart' || event.type === 'simTick' || event.type === 'simCancel';
+}
+
+function isPhoneEvent(event: RoomEvent): event is PhoneEvent {
+  return event.type === 'join' || event.type === 'ready' || event.type === 'leave';
+}
+
+function adding(ids: Array<string>, id: string): Array<string> {
+  return ids.includes(id) ? ids : [...ids, id];
+}
+
+function removing(ids: Array<string>, id: string): Array<string> {
+  return ids.includes(id) ? ids.filter((other) => other !== id) : ids;
+}
+
+/** Keeps `state` itself when nothing changed, so the room doesn't resend the same count. */
+function withPhones(state: RoomState, connected: Array<string>, ready: Array<string>): RoomState {
+  return connected === state.connected && ready === state.ready ? state : { ...state, connected, ready };
+}
+
+function phones(state: RoomState, { type, id }: PhoneEvent): RoomState {
+  switch (type) {
+    case 'join':
+      return withPhones(state, adding(state.connected, id), state.ready);
+    case 'ready':
+      return withPhones(state, adding(state.connected, id), adding(state.ready, id));
+    case 'leave':
+      return withPhones(state, removing(state.connected, id), removing(state.ready, id));
+  }
 }
 
 function simulate(state: RoomState, event: SimEvent): RoomState {
@@ -91,34 +129,32 @@ function simulate(state: RoomState, event: SimEvent): RoomState {
       return tick({ ...state, sim: { ...event.plan, arrived: 0, seed: event.seed, startedAt: event.now } }, event.now);
     case 'simTick':
       return tick(state, event.now);
-    case 'simReset':
+    case 'simCancel':
       return state.sim ? { ...state, sim: null } : state;
   }
 }
 
-function run(state: RoomState, event: Exclude<RoomEvent, SimEvent>): RoomState {
+function run(state: RoomState, event: Exclude<RoomEvent, SimEvent | PhoneEvent>): RoomState {
   switch (event.type) {
-    case 'ready':
-      return state.present.includes(event.id) ? state : { ...state, present: [...state.present, event.id] };
-    case 'leave':
-      return state.present.includes(event.id) ? { ...state, present: state.present.filter((id) => id !== event.id) } : state;
+    case 'source':
+      return { ...state, source: event.source };
     case 'threshold':
       return { ...state, threshold: event.threshold };
     case 'next':
     case 'back':
       return { ...state, phase: step(state.phase, event.type === 'next' ? 1 : -1) };
-    case 'restart':
-      return { ...state, phase: 'arriving' };
+    case 'resetDemo':
+      return { ...state, phase: 'arriving', sim: null };
   }
 }
 
 /**
  * The room after `event`. While people are arriving, the change that first brings the count up to
- * the threshold moves the room on to `arrived`. Only that crossing does, so Back or Restart onto a
- * full room stays put until the emcee moves on.
+ * the threshold moves the room on to `arrived`. Only that crossing does, so Back onto a full room
+ * stays put until the emcee moves on.
  */
 export function reduce(state: RoomState, event: RoomEvent): RoomState {
-  const next = isSimEvent(event) ? simulate(state, event) : run(state, event);
+  const next = isSimEvent(event) ? simulate(state, event) : isPhoneEvent(event) ? phones(state, event) : run(state, event);
   const crossed = arrivalCount(state) < state.threshold && arrivalCount(next) >= next.threshold;
   return next.phase === 'arriving' && state.phase === 'arriving' && crossed ? { ...next, phase: 'arrived' } : next;
 }
