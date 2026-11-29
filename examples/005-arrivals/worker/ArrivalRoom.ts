@@ -1,0 +1,121 @@
+import { roleFromUrl, roleOf, sendToRole } from '@playtest-kit/common/server';
+import { Agent } from 'agents';
+import type { Connection, ConnectionContext, WSMessage } from 'agents';
+import { arrivalCount, INITIAL_ROOM_STATE, reduce, simOffsets } from '../src/room/arrivalRoom.ts';
+import type { RoomEvent, RoomState } from '../src/room/arrivalRoom.ts';
+import { isRole, parseHostMessage, parseParticipantMessage } from '../src/room/protocol.ts';
+import type { Role, ToHost, ToParticipant } from '../src/room/protocol.ts';
+
+/** The room reads no bindings from its env. */
+type RoomEnv = object;
+
+/**
+ * One arrivals room. All its logic is the pure `reduce` in `src/room/arrivalRoom.ts`; this class
+ * turns socket events into reducer events, keeps the result with `setState`, and sends everyone
+ * the count after every change. A simulation's arrivals are fixed by its seed and start time, so
+ * the room only needs a timer for the next one, and can pick up where it was after a restart.
+ */
+export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
+  initialState: RoomState = INITIAL_ROOM_STATE;
+  #timer: ReturnType<typeof setTimeout> | null = null;
+
+  getConnectionTags(_connection: Connection, ctx: ConnectionContext): Array<string> {
+    return [roleFromUrl(ctx.request.url, isRole, 'participant')];
+  }
+
+  /** Also keeps `setState` from broadcasting the state: the room sends views and snapshots itself. */
+  shouldSendProtocolMessages(): boolean {
+    return false;
+  }
+
+  /** After a restart the sockets are gone without a close, so anyone counted who isn't here has left. */
+  onStart(): void {
+    const live = new Set(this.participantIds());
+    for (const id of this.state.present) {
+      if (!live.has(id)) {
+        this.apply({ id, type: 'leave' });
+      }
+    }
+    this.tick();
+  }
+
+  onConnect(connection: Connection): void {
+    this.sendTo(connection);
+  }
+
+  /** A reload can open the new socket before the old one closes; only the last to go counts as leaving. */
+  onClose(connection: Connection): void {
+    if (roleOfConnection(connection) === 'participant' && !this.participantIds().includes(connection.id)) {
+      this.apply({ id: connection.id, type: 'leave' });
+    }
+  }
+
+  onMessage(connection: Connection, message: WSMessage): void {
+    if (typeof message !== 'string') {
+      return;
+    }
+    if (roleOfConnection(connection) === 'participant') {
+      const msg = parseParticipantMessage(message);
+      if (msg) {
+        this.apply({ id: connection.id, type: msg.type });
+      }
+      return;
+    }
+    const msg = parseHostMessage(message);
+    if (msg?.type === 'simStart') {
+      this.apply({ now: Date.now(), plan: msg.plan, seed: Math.floor(Math.random() * 2 ** 32), type: 'simStart' });
+      this.tick();
+    } else if (msg) {
+      this.apply(msg);
+    }
+  }
+
+  /** Counts in whoever's time has come, then waits for the next arrival, if there is one. */
+  private tick(): void {
+    if (this.#timer !== null) {
+      clearTimeout(this.#timer);
+      this.#timer = null;
+    }
+    this.apply({ now: Date.now(), type: 'simTick' });
+    const { sim } = this.state;
+    const next = sim ? simOffsets(sim)[sim.arrived] : undefined;
+    if (sim && next !== undefined) {
+      this.#timer = setTimeout(() => this.tick(), Math.max(0, sim.startedAt + next - Date.now()));
+    }
+  }
+
+  private apply(event: RoomEvent): void {
+    const next = reduce(this.state, event);
+    if (next !== this.state) {
+      this.setState(next);
+      this.publish();
+    }
+  }
+
+  private publish(): void {
+    sendToRole(this, 'host', this.snapshot());
+    for (const connection of this.getConnections('participant')) {
+      this.sendTo(connection);
+    }
+  }
+
+  private snapshot(): ToHost {
+    const { phase, present, sim, threshold } = this.state;
+    return { snapshot: { phase, phones: present.length, sim, threshold }, type: 'snapshot' };
+  }
+
+  private sendTo(connection: Connection): void {
+    const { phase, threshold } = this.state;
+    const view: ToParticipant = { count: arrivalCount(this.state), phase, threshold, type: 'view' };
+    connection.send(JSON.stringify(roleOfConnection(connection) === 'participant' ? view : this.snapshot()));
+  }
+
+  /** The ids of participant sockets that are open now. */
+  private participantIds(): Array<string> {
+    return [...this.getConnections('participant')].flatMap((c) => (c.readyState === WebSocket.OPEN ? [c.id] : []));
+  }
+}
+
+function roleOfConnection(connection: Connection): Role {
+  return roleOf(connection, isRole, 'participant');
+}

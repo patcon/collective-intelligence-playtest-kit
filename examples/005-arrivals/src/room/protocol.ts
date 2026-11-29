@@ -1,0 +1,167 @@
+// From `/server`, which has nothing that needs a browser, since the Worker reads messages with this too.
+import { parseJsonObject } from '@playtest-kit/common/server';
+import { isArrivalShape } from '../simulation/arrivalSchedule.ts';
+import { PHASES } from './arrivalRoom.ts';
+import type { Phase, SimPlan, SimRun } from './arrivalRoom.ts';
+
+export type { Phase, SimPlan, SimRun } from './arrivalRoom.ts';
+
+/** The room's Agent class, as the Worker exports it and clients name it. */
+export const AGENT = 'ArrivalRoom';
+
+/** Who a connection is: a phone arriving, or the demo page running the room. */
+export type Role = 'participant' | 'host';
+
+export const LIMITS = {
+  durationS: { max: 600, min: 1 },
+  people: { max: 1000, min: 1 },
+  threshold: { max: 1000, min: 1 },
+} as const;
+
+/** A participant → the room: past the start screen, so count me in. */
+export type ParticipantMessage = { type: 'ready' };
+
+/** The host → the room: the emcee's steps, the threshold, and the simulation. */
+export type HostMessage =
+  | { type: 'next' | 'back' | 'restart' | 'simReset' }
+  | { type: 'threshold'; threshold: number }
+  | { type: 'simStart'; plan: SimPlan };
+
+/** The room → each participant, on joining and after every change. */
+export interface ToParticipant {
+  type: 'view';
+  phase: Phase;
+  count: number;
+  threshold: number;
+}
+
+/** What the host sees of the room. */
+export interface RoomSnapshot {
+  phase: Phase;
+  threshold: number;
+  /** Phones past the start screen. */
+  phones: number;
+  sim: SimRun | null;
+}
+
+/** The room → the host, on joining and after every change. */
+export interface ToHost {
+  type: 'snapshot';
+  snapshot: RoomSnapshot;
+}
+
+export function isRole(value: unknown): value is Role {
+  return value === 'participant' || value === 'host';
+}
+
+const PHASE_SET: ReadonlySet<unknown> = new Set<Phase>(PHASES);
+
+function isPhase(value: unknown): value is Phase {
+  return PHASE_SET.has(value);
+}
+
+function isWholeIn(value: unknown, { min, max }: { min: number; max: number }): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+}
+
+function isCount(value: unknown): value is number {
+  return isWholeIn(value, { max: Number.MAX_SAFE_INTEGER, min: 0 });
+}
+
+/** The fields a message might carry, before they're checked. */
+interface RawMessage {
+  type?: unknown;
+  threshold?: unknown;
+  plan?: unknown;
+  phase?: unknown;
+  count?: unknown;
+  snapshot?: unknown;
+}
+
+function isObject(value: unknown): value is object {
+  return typeof value === 'object' && value !== null;
+}
+
+const DURATION_MS = { max: LIMITS.durationS.max * 1000, min: LIMITS.durationS.min * 1000 };
+
+function isSimPlan(value: unknown): value is SimPlan {
+  return (
+    isObject(value) &&
+    'people' in value &&
+    isWholeIn(value.people, LIMITS.people) &&
+    'durationMs' in value &&
+    isWholeIn(value.durationMs, DURATION_MS) &&
+    'shape' in value &&
+    isArrivalShape(value.shape)
+  );
+}
+
+function isSimRun(value: unknown): value is SimRun {
+  return (
+    isSimPlan(value) &&
+    'seed' in value &&
+    typeof value.seed === 'number' &&
+    'startedAt' in value &&
+    typeof value.startedAt === 'number' &&
+    'arrived' in value &&
+    isCount(value.arrived)
+  );
+}
+
+function isRoomSnapshot(value: unknown): value is RoomSnapshot {
+  return (
+    isObject(value) &&
+    'phase' in value &&
+    isPhase(value.phase) &&
+    'threshold' in value &&
+    isCount(value.threshold) &&
+    'phones' in value &&
+    isCount(value.phones) &&
+    'sim' in value &&
+    (value.sim === null || isSimRun(value.sim))
+  );
+}
+
+/** Just a plan's own fields, so nothing else a message carried goes into the room's state. */
+function planOf({ people, durationMs, shape }: SimPlan): SimPlan {
+  return { durationMs, people, shape };
+}
+
+type Step = 'next' | 'back' | 'restart' | 'simReset';
+const STEPS: ReadonlySet<unknown> = new Set<Step>(['next', 'back', 'restart', 'simReset']);
+
+function isStep(value: unknown): value is Step {
+  return STEPS.has(value);
+}
+
+/** A participant's message from raw socket text, or null if it isn't one. */
+export function parseParticipantMessage(raw: string): ParticipantMessage | null {
+  const { type }: RawMessage = parseJsonObject(raw) ?? {};
+  return type === 'ready' ? { type: 'ready' } : null;
+}
+
+/** The host's message from raw socket text, or null if it isn't one. */
+export function parseHostMessage(raw: string): HostMessage | null {
+  const msg: RawMessage = parseJsonObject(raw) ?? {};
+  if (isStep(msg.type)) {
+    return { type: msg.type };
+  }
+  if (msg.type === 'threshold') {
+    return isWholeIn(msg.threshold, LIMITS.threshold) ? { threshold: msg.threshold, type: 'threshold' } : null;
+  }
+  return msg.type === 'simStart' && isSimPlan(msg.plan) ? { plan: planOf(msg.plan), type: 'simStart' } : null;
+}
+
+/** The room's message to a participant, from raw socket text, or null if it isn't one. */
+export function parseToParticipant(raw: string): ToParticipant | null {
+  const msg: RawMessage = parseJsonObject(raw) ?? {};
+  return msg.type === 'view' && isPhase(msg.phase) && isCount(msg.count) && isCount(msg.threshold)
+    ? { count: msg.count, phase: msg.phase, threshold: msg.threshold, type: 'view' }
+    : null;
+}
+
+/** The room's message to the host, from raw socket text, or null if it isn't one. */
+export function parseToHost(raw: string): ToHost | null {
+  const msg: RawMessage = parseJsonObject(raw) ?? {};
+  return msg.type === 'snapshot' && isRoomSnapshot(msg.snapshot) ? { snapshot: msg.snapshot, type: 'snapshot' } : null;
+}

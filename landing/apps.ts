@@ -22,4 +22,9 @@ export const APPS: ReadonlyArray<ListedApp> = [
     title: '003 · Conversation card service',
     blurb: 'Draw conversation cards at random from a deck, by card type or a short list, without repeats.',
   },
+  {
+    stack: '005-arrivals',
+    title: '005 · Arrivals',
+    blurb: 'Every phone brightens, and a chord swells into place, as the room fills to its threshold.',
+  },
 ];

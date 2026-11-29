@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { parseHostMessage, parseParticipantMessage, parseToHost, parseToParticipant } from './protocol.ts';
+
+const plan = { durationMs: 30_000, people: 40, shape: 'bell' };
+
+describe('parseHostMessage', () => {
+  it.each([
+    [{ type: 'next' }, { type: 'next' }],
+    [{ type: 'simReset' }, { type: 'simReset' }],
+    [{ threshold: 30, type: 'threshold' }, { threshold: 30, type: 'threshold' }],
+    [{ plan, type: 'simStart' }, { plan, type: 'simStart' }],
+  ])('reads %j', (raw, parsed) => {
+    expect(parseHostMessage(JSON.stringify(raw))).toEqual(parsed);
+  });
+
+  it.each([
+    { threshold: 0, type: 'threshold' },
+    { threshold: 2.5, type: 'threshold' },
+    { plan: { ...plan, shape: 'wobbly' }, type: 'simStart' },
+    { plan: { ...plan, durationMs: 0 }, type: 'simStart' },
+    { plan: { ...plan, people: 5000 }, type: 'simStart' },
+    { type: 'ready' },
+  ])('rejects %j', (raw) => {
+    expect(parseHostMessage(JSON.stringify(raw))).toBeNull();
+  });
+});
+
+describe('parseParticipantMessage', () => {
+  it('reads ready, and nothing else', () => {
+    expect(parseParticipantMessage('{"type":"ready"}')).toEqual({ type: 'ready' });
+    expect(parseParticipantMessage('{"type":"next"}')).toBeNull();
+    expect(parseParticipantMessage('not json')).toBeNull();
+  });
+});
+
+describe('room messages', () => {
+  it('reads a participant view, and rejects an unknown phase', () => {
+    const view = { count: 3, phase: 'arrived', threshold: 10, type: 'view' };
+    expect(parseToParticipant(JSON.stringify(view))).toEqual(view);
+    expect(parseToParticipant(JSON.stringify({ ...view, phase: 'lobby' }))).toBeNull();
+  });
+
+  it('reads a host snapshot with or without a simulation', () => {
+    const snapshot = { phase: 'arriving', phones: 2, sim: null, threshold: 10 };
+    const sim = { ...plan, arrived: 4, seed: 9, startedAt: 1000 };
+    expect(parseToHost(JSON.stringify({ snapshot, type: 'snapshot' }))?.snapshot).toEqual(snapshot);
+    expect(parseToHost(JSON.stringify({ snapshot: { ...snapshot, sim }, type: 'snapshot' }))?.snapshot.sim).toEqual(sim);
+    expect(parseToHost(JSON.stringify({ snapshot: { ...snapshot, sim: { arrived: 1 } }, type: 'snapshot' }))).toBeNull();
+  });
+});
