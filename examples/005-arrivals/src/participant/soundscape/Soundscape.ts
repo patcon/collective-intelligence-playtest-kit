@@ -1,7 +1,7 @@
 import type { ArrivalSound } from '../arrivalSound.ts';
 import { FADE_OUT_S, SUSTAIN_MS } from '../finale.ts';
 import { CallScatter } from './CallScatter.ts';
-import { fadeOut, glide } from './automation.ts';
+import { fadeOut, glide, jump } from './automation.ts';
 import { loadSounds } from './loadSounds.ts';
 import { playOneShot } from './oneShot.ts';
 import { crossedCues, curveDb, dbToGain } from './soundProgram.ts';
@@ -28,12 +28,16 @@ export class Soundscape implements ArrivalSound {
   #lingering: GainNode;
   #layerGains: Array<GainNode> = [];
   #tail: Array<AudioBufferSourceNode> = [];
+  /** One-shots still sounding (the finale's hit, cues), so a restart can cut them off. */
+  #playing = new Set<AudioBufferSourceNode>();
   #sounds: Map<string, AudioBuffer> | null = null;
   #calls: CallScatter | null = null;
   #following: { fill: number; soundBeforeJoin: boolean } | null = null;
   /** The fill cues last saw; null until the first follow, so joining late doesn't fire every cue at once. */
   #cueFill: number | null = null;
   #quietUntil = 0;
+  /** Just restarted: the next follow puts every level straight where it belongs, while it can't be heard. */
+  #fresh = false;
   #disposed = false;
 
   constructor(ctx: AudioContext, program: SoundProgram) {
@@ -63,8 +67,11 @@ export class Soundscape implements ArrivalSound {
     glide(this.#master.gain, 1, start, 0.05);
     glide(this.#animals.gain, 1, start, 0.05);
     glide(this.#lingering.gain, 1, start, 0.05);
-    glide(this.#bus.gain, audible ? dbToGain(outputGainDb + curveDb(busGain, fill)) : 0, start, 0.5);
-    layers.forEach((layer, i) => this.#layerGains[i] && glide(this.#layerGains[i].gain, dbToGain(curveDb(layer.gain, fill)), start, 1));
+    // Gliding down from the finale's full room instead plays the whole jungle again on the way.
+    const move = this.#fresh ? jump : glide;
+    this.#fresh = false;
+    move(this.#bus.gain, audible ? dbToGain(outputGainDb + curveDb(busGain, fill)) : 0, start, 0.5);
+    layers.forEach((layer, i) => this.#layerGains[i] && move(this.#layerGains[i].gain, dbToGain(curveDb(layer.gain, fill)), start, 1));
     for (const cue of this.#cueFill === null ? [] : crossedCues(cues, this.#cueFill, fill)) {
       this.#oneShot(cue.file, this.#animals, cue);
     }
@@ -96,15 +103,19 @@ export class Soundscape implements ArrivalSound {
     });
   }
 
+  /** Back to the start, as if the room were empty: a quick fade out, then everything resets while silent. */
   restart(): void {
     const now = this.#ctx.currentTime;
     this.#quietUntil = now + RESTART_S;
     fadeOut(this.#master.gain, now, RESTART_S);
-    for (const source of this.#tail) {
+    this.#calls?.stop();
+    for (const source of [...this.#tail, ...this.#playing]) {
       source.stop(this.#quietUntil);
     }
     this.#tail = [];
+    this.#playing.clear();
     this.#cueFill = null;
+    this.#fresh = true;
   }
 
   silence(): void {
@@ -152,7 +163,9 @@ export class Soundscape implements ArrivalSound {
   #oneShot(file: string, destination: AudioNode, shot: { gainDb: number; pan: number; distance: number }): void {
     const buffer = this.#sounds?.get(file);
     if (buffer) {
-      playOneShot(this.#ctx, destination, { ...shot, buffer });
+      const source = playOneShot(this.#ctx, destination, { ...shot, buffer });
+      this.#playing.add(source);
+      source.addEventListener('ended', () => this.#playing.delete(source));
     }
   }
 }
