@@ -31,6 +31,7 @@ export type HostMessage =
   | { type: 'threshold'; threshold: number }
   | { type: 'source'; source: DataSource }
   | { type: 'soundBeforeJoin'; soundBeforeJoin: boolean }
+  | { type: 'showNumbers'; showNumbers: boolean }
   | { type: 'sound'; sound: Sound }
   | { type: 'visual'; visual: Visual }
   | { type: 'simStart'; plan: SimPlan };
@@ -46,6 +47,7 @@ export interface ToParticipant {
   soundBeforeJoin: boolean;
   sound: Sound;
   visual: Visual;
+  showNumbers: boolean;
 }
 
 /** What the host sees of the room. */
@@ -56,6 +58,7 @@ export interface RoomSnapshot {
   soundBeforeJoin: boolean;
   sound: Sound;
   visual: Visual;
+  showNumbers: boolean;
   /** Phones with `/participate` open. */
   connected: number;
   /** Phones that tapped Ready. */
@@ -114,6 +117,7 @@ interface RawMessage {
   count?: unknown;
   finales?: unknown;
   soundBeforeJoin?: unknown;
+  showNumbers?: unknown;
   sound?: unknown;
   visual?: unknown;
   snapshot?: unknown;
@@ -162,9 +166,11 @@ function hasPhones(value: unknown): value is Pick<RoomSnapshot, 'source' | 'conn
   );
 }
 
-function hasLookAndSound(value: unknown): value is Pick<RoomSnapshot, 'sound' | 'soundBeforeJoin' | 'visual'> {
+function hasLookAndSound(value: unknown): value is Pick<RoomSnapshot, 'sound' | 'soundBeforeJoin' | 'visual' | 'showNumbers'> {
   return (
     isObject(value) &&
+    'showNumbers' in value &&
+    typeof value.showNumbers === 'boolean' &&
     'soundBeforeJoin' in value &&
     typeof value.soundBeforeJoin === 'boolean' &&
     'sound' in value &&
@@ -205,7 +211,18 @@ export function parseParticipantMessage(raw: string): ParticipantMessage | null 
   return type === 'ready' ? { type: 'ready' } : null;
 }
 
-/** One of the emcee's look and sound settings (the sound, sound before the first join, the visual), or null if `msg` isn't a valid one. */
+/** One of the emcee's switches (sound before the first join, showing the numbers), or null if `msg` isn't a valid one. */
+function parseSwitch(msg: RawMessage): HostMessage | null {
+  if (msg.type === 'showNumbers') {
+    return typeof msg.showNumbers === 'boolean' ? { showNumbers: msg.showNumbers, type: 'showNumbers' } : null;
+  }
+  return msg.type === 'soundBeforeJoin' && typeof msg.soundBeforeJoin === 'boolean' ? { soundBeforeJoin: msg.soundBeforeJoin, type: 'soundBeforeJoin' } : null;
+}
+
+type LookAndSoundType = 'sound' | 'soundBeforeJoin' | 'visual' | 'showNumbers';
+const LOOK_AND_SOUND_TYPES: ReadonlySet<unknown> = new Set<LookAndSoundType>(['sound', 'soundBeforeJoin', 'visual', 'showNumbers']);
+
+/** One of the emcee's look and sound settings (the sound, the visual, or a switch), or null if `msg` isn't a valid one. */
 function parseLookAndSound(msg: RawMessage): HostMessage | null {
   if (msg.type === 'sound') {
     return isSound(msg.sound) ? { sound: msg.sound, type: 'sound' } : null;
@@ -213,12 +230,12 @@ function parseLookAndSound(msg: RawMessage): HostMessage | null {
   if (msg.type === 'visual') {
     return isVisual(msg.visual) ? { type: 'visual', visual: msg.visual } : null;
   }
-  return msg.type === 'soundBeforeJoin' && typeof msg.soundBeforeJoin === 'boolean' ? { soundBeforeJoin: msg.soundBeforeJoin, type: 'soundBeforeJoin' } : null;
+  return parseSwitch(msg);
 }
 
 /** One of the emcee's settings (the phase, the threshold, the count source, or a look or sound setting), or null if `msg` isn't a valid one. */
 function parseSetting(msg: RawMessage): HostMessage | null {
-  if (msg.type === 'sound' || msg.type === 'soundBeforeJoin' || msg.type === 'visual') {
+  if (LOOK_AND_SOUND_TYPES.has(msg.type)) {
     return parseLookAndSound(msg);
   }
   if (msg.type === 'phase') {
@@ -242,18 +259,21 @@ export function parseHostMessage(raw: string): HostMessage | null {
   return parseSetting(msg);
 }
 
+type LookAndSound = Pick<ToParticipant, 'showNumbers' | 'sound' | 'soundBeforeJoin' | 'visual'>;
+
+/** Just a message's look and sound settings, or null if any is missing or invalid. */
+function lookAndSoundOf({ showNumbers, sound, soundBeforeJoin, visual }: RawMessage): LookAndSound | null {
+  return typeof showNumbers === 'boolean' && typeof soundBeforeJoin === 'boolean' && isSound(sound) && isVisual(visual)
+    ? { showNumbers, sound, soundBeforeJoin, visual }
+    : null;
+}
+
 /** The room's message to a participant, from raw socket text, or null if it isn't one. */
 export function parseToParticipant(raw: string): ToParticipant | null {
   const msg: RawMessage = parseJsonObject(raw) ?? {};
-  return msg.type === 'view' &&
-    isPhase(msg.phase) &&
-    isCount(msg.count) &&
-    isCount(msg.threshold) &&
-    isCount(msg.finales) &&
-    typeof msg.soundBeforeJoin === 'boolean' &&
-    isSound(msg.sound) &&
-    isVisual(msg.visual)
-    ? { count: msg.count, finales: msg.finales, phase: msg.phase, sound: msg.sound, soundBeforeJoin: msg.soundBeforeJoin, threshold: msg.threshold, type: 'view', visual: msg.visual }
+  const look = lookAndSoundOf(msg);
+  return msg.type === 'view' && look && isPhase(msg.phase) && isCount(msg.count) && isCount(msg.threshold) && isCount(msg.finales)
+    ? { ...look, count: msg.count, finales: msg.finales, phase: msg.phase, threshold: msg.threshold, type: 'view' }
     : null;
 }
 

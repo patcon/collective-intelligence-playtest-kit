@@ -12,7 +12,8 @@ const { useRoomStatus } = participantRoom;
  * The room's settings until its first view arrives: no threshold yet, so the canvas is empty, and
  * silent until the room says otherwise, so a phone never starts out loud.
  */
-const BEFORE_FIRST_VIEW: Pick<ToParticipant, 'threshold' | 'sound' | 'soundBeforeJoin' | 'visual'> = {
+const BEFORE_FIRST_VIEW: Pick<ToParticipant, 'threshold' | 'sound' | 'soundBeforeJoin' | 'visual' | 'showNumbers'> = {
+  showNumbers: true,
   sound: 'deepNote',
   soundBeforeJoin: false,
   threshold: 0,
@@ -26,14 +27,14 @@ const BEFORE_FIRST_VIEW: Pick<ToParticipant, 'threshold' | 'sound' | 'soundBefor
 export function ArrivalView({ view }: { view: ToParticipant | null }) {
   const status = useRoomStatus();
   const { stage, count } = usePlayback(view);
-  const { threshold, sound, soundBeforeJoin, visual } = view ?? BEFORE_FIRST_VIEW;
+  const { threshold, sound, soundBeforeJoin, visual, showNumbers } = view ?? BEFORE_FIRST_VIEW;
   const arrived = stage === 'finale' || stage === 'activity';
   useArrivalSound(sound, stage, fillOf(count, threshold, arrived), soundBeforeJoin);
 
   return (
     <>
       {/* Still there under the activity, so the activity fades in over the full screen. */}
-      <ArrivalCanvas arrived={arrived} count={count} inFinale={stage === 'finale'} threshold={threshold} visual={visual} />
+      <ArrivalCanvas arrived={arrived} count={count} inFinale={stage === 'finale'} showNumbers={showNumbers} threshold={threshold} visual={visual} />
       {stage === 'activity' && <ActivityCard />}
       {status === 'closed' && (
         <div className="fixed top-4 right-4">

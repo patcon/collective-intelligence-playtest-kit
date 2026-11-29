@@ -49,6 +49,7 @@ function Count({ snapshot }: { snapshot: RoomSnapshot }) {
  * The visual is what their screens do: black to white, or sundown into night, struck by lightning at the
  * thunderclap (it goes with the jungle, but either visual plays with either audio).
  * Sound before first join has phones play its opening, quietly, while the room is empty.
+ * Show numbers puts the count over the threshold on every screen (phones and `/present`); off, they show only the colour.
  */
 export function EmceePanel({ snapshot, send }: EmceePanelProps) {
   return (
@@ -89,6 +90,11 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
         checked={snapshot.soundBeforeJoin}
         label="Sound before first join"
         onCheckedChange={(soundBeforeJoin) => send({ soundBeforeJoin, type: 'soundBeforeJoin' })}
+      />
+      <Switch
+        checked={snapshot.showNumbers}
+        label="Show numbers"
+        onCheckedChange={(showNumbers) => send({ showNumbers, type: 'showNumbers' })}
       />
     </Surface>
   );

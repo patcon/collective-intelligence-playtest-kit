@@ -8,6 +8,8 @@ interface ArrivalCanvasProps {
   /** Everyone's here: the screen goes full (white, or night) and the numbers fade into it, as the finale plays. */
   arrived: boolean;
   visual: Visual;
+  /** Off, the count and threshold fade out, leaving only the colour. */
+  showNumbers: boolean;
   /** The finale playing now, rather than already played: when Sundown Lightning's lightning strikes. */
   inFinale: boolean;
 }
@@ -28,7 +30,7 @@ export function fillOf(count: number, threshold: number, arrived: boolean): numb
  * the count over the threshold. Sundown Lightning flashes as the finale starts, just ahead of the
  * thunderclap's crack (about 80 ms into its recording).
  */
-export function ArrivalCanvas({ count, threshold, arrived, visual, inFinale }: ArrivalCanvasProps) {
+export function ArrivalCanvas({ count, threshold, arrived, visual, inFinale, showNumbers }: ArrivalCanvasProps) {
   const background = backgroundAt(visual, fillOf(count, threshold, arrived));
   const ink = arrived ? background : inkOn(background);
   const inkTransition = arrived ? `color ${NUMBERS_FADE_MS}ms ease` : 'color 0.4s';
@@ -40,8 +42,10 @@ export function ArrivalCanvas({ count, threshold, arrived, visual, inFinale }: A
       style={{ background: cssColor(background), color: cssColor(ink), transition: `background 0.8s ease, ${inkTransition}` }}
     >
       {visual === 'sundownLightning' && inFinale && <div aria-hidden className="pointer-events-none fixed inset-0 animate-lightning bg-white" />}
-      <p className="text-[clamp(3rem,20vw,10rem)] leading-none font-bold tracking-tighter tabular-nums">{count}</p>
-      <p className="mt-[0.4em] text-[clamp(1rem,5vw,2.5rem)] opacity-50 tabular-nums">/ {threshold}</p>
+      <div className={`flex flex-col items-center transition-opacity duration-500 ${showNumbers ? 'opacity-100' : 'opacity-0'}`}>
+        <p className="text-[clamp(3rem,20vw,10rem)] leading-none font-bold tracking-tighter tabular-nums">{count}</p>
+        <p className="mt-[0.4em] text-[clamp(1rem,5vw,2.5rem)] opacity-50 tabular-nums">/ {threshold}</p>
+      </div>
     </main>
   );
 }

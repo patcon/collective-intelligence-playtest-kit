@@ -38,6 +38,11 @@ describe('reduce', () => {
     expect(reduce(INITIAL_ROOM_STATE, { sound: 'jungle', type: 'sound' }).sound).toBe('jungle');
   });
 
+  it('shows the numbers until the emcee hides them', () => {
+    expect(INITIAL_ROOM_STATE.showNumbers).toBe(true);
+    expect(reduce(INITIAL_ROOM_STATE, { showNumbers: false, type: 'showNumbers' }).showNumbers).toBe(false);
+  });
+
   it('goes dark to light until the emcee picks another visual', () => {
     expect(INITIAL_ROOM_STATE.visual).toBe('darkToLight');
     expect(reduce(INITIAL_ROOM_STATE, { type: 'visual', visual: 'sundownLightning' }).visual).toBe('sundownLightning');

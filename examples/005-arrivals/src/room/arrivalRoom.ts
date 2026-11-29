@@ -57,6 +57,8 @@ export interface RoomState {
   soundBeforeJoin: boolean;
   sound: Sound;
   visual: Visual;
+  /** Whether screens show the count over the threshold; off, they show only the colour. */
+  showNumbers: boolean;
   sim: SimRun | null;
 }
 
@@ -65,6 +67,7 @@ export type RoomEvent =
   | { type: 'threshold'; threshold: number }
   | { type: 'source'; source: DataSource }
   | { type: 'soundBeforeJoin'; soundBeforeJoin: boolean }
+  | { type: 'showNumbers'; showNumbers: boolean }
   | { type: 'sound'; sound: Sound }
   | { type: 'visual'; visual: Visual }
   | { type: 'phase'; phase: Phase }
@@ -73,7 +76,7 @@ export type RoomEvent =
   | { type: 'simTick'; now: number }
   | { type: 'simCancel' };
 
-export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], sim: null, sound: 'deepNote', soundBeforeJoin: true, source: 'ready', threshold: 20, visual: 'darkToLight' };
+export const INITIAL_ROOM_STATE: RoomState = { connected: [], finales: 0, phase: 'arriving', ready: [], showNumbers: true, sim: null, sound: 'deepNote', soundBeforeJoin: true, source: 'ready', threshold: 20, visual: 'darkToLight' };
 
 /** Everyone who's arrived: the phones the data source counts, and simulated people. */
 export function arrivalCount(state: RoomState): number {
@@ -139,16 +142,33 @@ function simulate(state: RoomState, event: SimEvent): RoomState {
   }
 }
 
+type LookAndSoundEvent = Extract<RoomEvent, { type: 'sound' | 'soundBeforeJoin' | 'visual' | 'showNumbers' }>;
+
+function isLookAndSoundEvent(event: RoomEvent): event is LookAndSoundEvent {
+  return event.type === 'sound' || event.type === 'soundBeforeJoin' || event.type === 'visual' || event.type === 'showNumbers';
+}
+
+/** What phones play and show: the sound, sound before the first join, the visual, and the numbers. */
+function restyle(state: RoomState, event: LookAndSoundEvent): RoomState {
+  switch (event.type) {
+    case 'sound':
+      return { ...state, sound: event.sound };
+    case 'soundBeforeJoin':
+      return { ...state, soundBeforeJoin: event.soundBeforeJoin };
+    case 'visual':
+      return { ...state, visual: event.visual };
+    case 'showNumbers':
+      return { ...state, showNumbers: event.showNumbers };
+  }
+}
+
 function run(state: RoomState, event: Exclude<RoomEvent, SimEvent | PhoneEvent>): RoomState {
+  if (isLookAndSoundEvent(event)) {
+    return restyle(state, event);
+  }
   switch (event.type) {
     case 'source':
       return { ...state, source: event.source };
-    case 'soundBeforeJoin':
-      return { ...state, soundBeforeJoin: event.soundBeforeJoin };
-    case 'sound':
-      return { ...state, sound: event.sound };
-    case 'visual':
-      return { ...state, visual: event.visual };
     case 'threshold':
       return { ...state, threshold: event.threshold };
     case 'phase':

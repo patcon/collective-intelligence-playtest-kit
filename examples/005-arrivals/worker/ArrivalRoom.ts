@@ -115,13 +115,13 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   }
 
   private snapshot(): ToHost {
-    const { connected, phase, ready, sim, sound, soundBeforeJoin, source, threshold, visual } = this.state;
-    return { snapshot: { connected: connected.length, phase, ready: ready.length, sim, sound, soundBeforeJoin, source, threshold, visual }, type: 'snapshot' };
+    const { connected, phase, ready, showNumbers, sim, sound, soundBeforeJoin, source, threshold, visual } = this.state;
+    return { snapshot: { connected: connected.length, phase, ready: ready.length, showNumbers, sim, sound, soundBeforeJoin, source, threshold, visual }, type: 'snapshot' };
   }
 
   private sendTo(connection: Connection): void {
-    const { finales, phase, sound, soundBeforeJoin, threshold, visual } = this.state;
-    const view: ToParticipant = { count: arrivalCount(this.state), finales, phase, sound, soundBeforeJoin, threshold, type: 'view', visual };
+    const { finales, phase, showNumbers, sound, soundBeforeJoin, threshold, visual } = this.state;
+    const view: ToParticipant = { count: arrivalCount(this.state), finales, phase, showNumbers, sound, soundBeforeJoin, threshold, type: 'view', visual };
     connection.send(JSON.stringify(roleOfConnection(connection) === 'host' ? this.snapshot() : view));
   }
 
@@ -133,7 +133,7 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
 
 /** Whether `state` has the shape this build keeps. */
 function isCurrent(state: RoomState): boolean {
-  return Array.isArray(state.connected) && Array.isArray(state.ready) && typeof state.finales === 'number' && typeof state.soundBeforeJoin === 'boolean' && SOUNDS.includes(state.sound) && VISUALS.includes(state.visual) && PHASES.includes(state.phase);
+  return Array.isArray(state.connected) && Array.isArray(state.ready) && typeof state.finales === 'number' && typeof state.soundBeforeJoin === 'boolean' && typeof state.showNumbers === 'boolean' && SOUNDS.includes(state.sound) && VISUALS.includes(state.visual) && PHASES.includes(state.phase);
 }
 
 function roleOfConnection(connection: Connection): Role {

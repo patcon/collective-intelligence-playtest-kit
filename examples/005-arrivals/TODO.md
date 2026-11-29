@@ -21,8 +21,3 @@ Distributed means teasing the program apart into parts a phone can be given on i
 Open questions: whether the room hands out parts (it knows how many phones there are) or each phone picks
 its own at random; how levels change when fewer phones play each part; and what Distributed means for the
 deep note, which isn't split into parts yet.
-
-## Show or hide the numbers
-
-Add an Admin setting on `/demo` to show or hide the count and threshold on the canvas. For now it applies to
-both `/participate` and `/present`, so the screens can show only the colour.
