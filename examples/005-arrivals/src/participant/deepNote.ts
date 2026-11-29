@@ -9,6 +9,8 @@ const PARTIAL_LEVELS = Float32Array.of(0, 500, 331, 52, 83, 8, 4, 30, 28, 23, 9,
 const MULTIPLIERS = Float32Array.of(1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 6, 6, 8, 8, 8, 12, 12, 12, 16, 16, 16, 24, 24, 24, 32, 32, 40);
 const BASE_FREQ = 37.5;
 const MAX_GAIN = 0.75;
+/** Where the fade ends before cutting to silence: about 60 dB down, and an exponential ramp can't reach 0. */
+const FADE_FLOOR = 0.001;
 
 
 interface Voice {
@@ -46,7 +48,10 @@ export class DeepNote {
     this.#glide(fill, fill * MAX_GAIN);
   }
 
-  /** The full chord, held for `SUSTAIN_MS`, then faded out over `FADE_OUT_S`. */
+  /**
+   * The full chord, held for `SUSTAIN_MS`, then faded out over `FADE_OUT_S`. The fade is exponential, losing
+   * the same decibels each second as a chord ringing out does; a linear one sounds like it drops away at the end.
+   */
   finale(): void {
     this.#cancelFade();
     this.#glide(1, MAX_GAIN);
@@ -54,8 +59,9 @@ export class DeepNote {
       const gain = this.#master.gain;
       const now = this.#ctx.currentTime;
       gain.cancelScheduledValues(now);
-      gain.setValueAtTime(gain.value, now);
-      gain.linearRampToValueAtTime(0, now + FADE_OUT_S);
+      gain.setValueAtTime(Math.max(gain.value, FADE_FLOOR), now);
+      gain.exponentialRampToValueAtTime(FADE_FLOOR, now + FADE_OUT_S);
+      gain.setValueAtTime(0, now + FADE_OUT_S);
     }, SUSTAIN_MS);
   }
 

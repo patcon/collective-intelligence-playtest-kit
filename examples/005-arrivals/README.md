@@ -12,7 +12,7 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
   - **Emcee**: the count against the threshold (phones and simulated people), the threshold itself, and
     Back / Next through Arriving → Arrived → Activity, with Restart to go back to Arriving.
     Reaching the threshold moves the room to Arrived by itself; Next gets there early. Arrived lasts as long
-    as the finale (about 4 s), then the room moves on to Activity by itself.
+    as the finale (about 9 s), then the room moves on to Activity by itself.
   - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
     Start begins a fresh run; Reset removes every simulated person. It's separate from the emcee's
     steps, so a run can be reset and started again without restarting the room.
