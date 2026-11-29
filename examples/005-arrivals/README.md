@@ -9,9 +9,9 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
 
 - `/` redirects to `/demo`.
 - `/demo`: the host.
-  - **Emcee**: the count against the threshold, the threshold itself, the data source, and Back / Next
-    through Arriving → Arrived → Activity. The data source picks which phones count: **Connected** (every
-    phone with `/participate` open) or **Ready** (only those that tapped Ready for Demo). Simulated people
+  - **Emcee**: the count against the threshold, the threshold itself, the count source, and Back / Next
+    through Arriving → Arrived → Activity. The count source picks which phones count: **Participants: Connected** (every
+    phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
     count either way. Reaching the threshold moves the room to Arrived by itself; Next gets there early.
     Arrived lasts through the finale's hold and into its fade (`ARRIVED_MS`), then the room moves on to
     Activity by itself.

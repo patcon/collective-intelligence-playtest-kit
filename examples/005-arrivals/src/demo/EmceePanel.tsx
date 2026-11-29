@@ -1,7 +1,7 @@
-import { Badge, Button, Meter, Radio, Surface } from '@cloudflare/kumo';
+import { Badge, Button, Meter, Select, Surface } from '@cloudflare/kumo';
 import { CaretLeftIcon } from '@phosphor-icons/react';
 import { isDataSource, LIMITS } from '../room/protocol.ts';
-import type { HostMessage, Phase, RoomSnapshot } from '../room/protocol.ts';
+import type { DataSource, HostMessage, Phase, RoomSnapshot } from '../room/protocol.ts';
 import { NumberField } from './NumberField.tsx';
 
 /** Each phase's badge, what Next does from it (null: nowhere further), and what Back goes to. */
@@ -10,6 +10,11 @@ const STEPS: Record<Phase, { badge: string; variant: 'secondary' | 'primary' | '
   arrived: { back: 'Back to arriving', badge: 'Arrived', next: 'Start activity', variant: 'primary' },
   arriving: { back: 'Back', badge: 'Arriving', next: "Everyone's here", variant: 'secondary' },
 };
+
+const SOURCE_ITEMS: ReadonlyArray<{ label: string; value: DataSource }> = [
+  { label: 'Participants: Connected', value: 'connected' },
+  { label: 'Participants: Ready', value: 'ready' },
+];
 
 interface EmceePanelProps {
   snapshot: RoomSnapshot;
@@ -45,16 +50,13 @@ export function EmceePanel({ snapshot, send }: EmceePanelProps) {
         <Badge variant={step.variant}>{step.badge}</Badge>
       </div>
       <Count snapshot={snapshot} />
-      <Radio.Group
-        appearance="segmented"
-        legend="Data source"
+      <Select
+        className="w-full"
+        items={SOURCE_ITEMS}
+        label="Count source"
         onValueChange={(source) => isDataSource(source) && send({ source, type: 'source' })}
-        orientation="horizontal"
         value={snapshot.source}
-      >
-        <Radio.Item label={`Connected (${snapshot.connected})`} value="connected" />
-        <Radio.Item label={`Ready (${snapshot.ready})`} value="ready" />
-      </Radio.Group>
+      />
       <NumberField
         description="Reaching it moves the room on to Arrived."
         label="Threshold"
