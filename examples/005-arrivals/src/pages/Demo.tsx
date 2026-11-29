@@ -34,15 +34,18 @@ function HostView() {
         </p>
       </header>
       {snapshot ? (
-        <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
-          {/* Over both the emcee's and the simulation's panels, since it resets both. */}
-          <div className="md:col-span-2">
-            <ResetDemoPanel send={send} />
+        <div className="grid gap-4 md:grid-cols-3">
+          {/* Its own grid, so a taller Join and Present stack beside it grows the emcee's and simulation's row, not Reset demo's. */}
+          <div className="grid gap-4 md:col-span-2 md:grid-cols-2 md:grid-rows-[auto_1fr]">
+            {/* Over both the emcee's and the simulation's panels, since it resets both. */}
+            <div className="md:col-span-2">
+              <ResetDemoPanel send={send} />
+            </div>
+            <EmceePanel send={send} snapshot={snapshot} />
+            <SimulationPanel send={send} sim={snapshot.sim} />
           </div>
-          <EmceePanel send={send} snapshot={snapshot} />
-          <SimulationPanel send={send} sim={snapshot.sim} />
           {/* Beside them on wide screens; after them on a phone, which runs the room before it shares the link. */}
-          <div className="flex flex-col gap-4 md:col-start-3 md:row-span-2 md:row-start-1 md:self-start">
+          <div className="flex flex-col gap-4 md:self-start">
             <JoinPanel />
             <PresentPanel />
           </div>
