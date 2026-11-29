@@ -11,12 +11,9 @@ const { RoomProvider, useRoomMessages, useRoomStatus, useSendOnOpen } = particip
 
 const READY = { type: 'ready' } as const;
 
-function ArrivalView() {
-  const [view, setView] = useState<ToParticipant | null>(null);
+/** The canvas, or the activity over it, with a badge only if the connection drops. */
+function ArrivalView({ view }: { view: ToParticipant | null }) {
   const status = useRoomStatus();
-  useRoomMessages(setView);
-  // Sent again on every reconnect, so a room that restarted still counts this phone.
-  useSendOnOpen(READY);
   const phase = view?.phase ?? 'arriving';
   const count = view?.count ?? 0;
   const threshold = view?.threshold ?? 0;
@@ -27,7 +24,7 @@ function ArrivalView() {
       {/* Still there under the activity, so the activity fades in over the white screen. */}
       <ArrivalCanvas arrived={phase !== 'arriving'} count={count} threshold={threshold} />
       {phase === 'activity' && <ActivityCard />}
-      {status === 'open' ? null : (
+      {status === 'closed' && (
         <div className="fixed top-4 right-4">
           <RoomStatusBadge status={status} />
         </div>
@@ -36,14 +33,13 @@ function ArrivalView() {
   );
 }
 
-/**
- * `/participate`: this phone as someone arriving. The start screen's tap unlocks audio and keeps
- * the screen awake; only then does it join the room, so the count is only of phones ready to play
- * the deep note. Its connection id is kept per tab, so a reload isn't counted twice.
- */
-export function Participate({ room }: { room: string }) {
+function ParticipantFlow() {
   const [started, setStarted] = useState(false);
+  const [view, setView] = useState<ToParticipant | null>(null);
   const wakeLock = useWakeLock(started);
+  useRoomMessages(setView);
+  // Sent again on every reconnect, so a room that restarted still counts this phone.
+  useSendOnOpen(started ? READY : null);
 
   if (!started) {
     return (
@@ -58,10 +54,18 @@ export function Participate({ room }: { room: string }) {
       />
     );
   }
+  return <ArrivalView view={view} />;
+}
 
+/**
+ * `/participate`: this phone as someone arriving. It connects straight away, so the count is here
+ * by the time the start screen is tapped; the tap unlocks audio, keeps the screen awake, and tells
+ * the room to count this phone in. Its connection id is kept per tab, so a reload isn't counted twice.
+ */
+export function Participate({ room }: { room: string }) {
   return (
     <RoomProvider id={sessionId('participant')} role="participant" room={room}>
-      <ArrivalView />
+      <ParticipantFlow />
     </RoomProvider>
   );
 }

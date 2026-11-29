@@ -7,9 +7,15 @@ interface ArrivalCanvasProps {
   arrived: boolean;
 }
 
-/** How full the room is, from 0 to 1. Full once arrived, even if the emcee moved on early. */
+/**
+ * How full the room is, from 0 to 1. Full once arrived, even if the emcee moved on early; empty while
+ * the threshold isn't known yet (0, before the room's first message), so a phone never starts out loud.
+ */
 export function fillOf(count: number, threshold: number, arrived: boolean): number {
-  return arrived || threshold <= 0 ? 1 : Math.min(count / threshold, 1);
+  if (arrived) {
+    return 1;
+  }
+  return threshold > 0 ? Math.min(count / threshold, 1) : 0;
 }
 
 /** The whole screen, black to white as people arrive, with the count over the threshold. */

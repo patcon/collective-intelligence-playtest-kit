@@ -18,7 +18,7 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
     steps, so a run can be reset and started again without restarting the room.
   - **Join**: a QR code for `/participate`.
 - `/participate`: a start screen whose tap unlocks audio and keeps the screen awake, then the canvas.
-  The phone only joins the room after the tap, so only phones that can play the sound are counted.
+  The phone connects as the page loads, so the count is already there when you tap; the tap is what counts it in.
   The finale plays each time the room reaches Arrived. The numbers fade into the white screen first;
   then the activity (a placeholder card) comes in with a short fade while the chord is still fading, and the chord rings out under it.
 
