@@ -11,11 +11,16 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
 
 - `/` redirects to `/demo`.
 - `/demo`: the host.
-  - **Admin**: the emcee's controls: a stepper through Arriving → Activity (Back and Next arrows either side of
-    the steps; tap a step to jump to it), the count against the threshold, the count source, and the threshold. The count source picks which phones count: **Participants: Connected** (every
-    phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
-    count either way. Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
+  - **Emcee**: running the room: a stepper through Arriving → Activity (Back and Next arrows either side of
+    the steps; tap a step to jump to it), the count against the threshold, and the threshold.
+    Reaching the threshold moves the room on to Activity by itself; the stepper gets there early.
     A full room never stays on Arriving: Back onto one moves straight on again, so every phone replays the finale.
+  - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
+    Start begins a fresh run; Cancel removes every simulated person.
+  - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
+  - **Admin**, under Reset demo: setting up the room. **Count source** picks which phones count: **Participants: Connected** (every
+    phone with `/participate` open) or **Participants: Ready** (only those that tapped Ready for Demo). Simulated people
+    count either way.
     **Audio** picks what phones play: **THX Deep Note** (the default) or **Jungle** (**Orchestra Tuning** is listed, disabled, as still to come).
     **Sound before first join** (on by default) has phones play the sound's opening quietly while the
     room is empty (the deep note's cluster, or the jungle's crickets), swelling from there as people arrive; off, they start silent.
@@ -25,9 +30,6 @@ into a dense rainforest and a far-off storm, and the threshold lands a thundercl
     lightning just ahead of the thunderclap, and back to the dark). Either visual plays with either audio.
     **Show numbers** (on by default) puts the count over the threshold on every screen, phones and `/present` alike; off, they fade out, leaving only the colour.
     **Haptic** shows **None**; **Strength increasing** and **Rate increasing** are listed, disabled, as still to come.
-  - **Simulate arrivals**: how many people, over how many seconds, and in what shape (bell, rush, steady).
-    Start begins a fresh run; Cancel removes every simulated person.
-  - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
   - **Join**: a QR code for `/participate`.
   - **Presentation view**, under Join: a link to `/present`.
   - **Footer**: a link to the jungle sound's credits (`scripts/jungle/CREDITS.md` on GitHub).

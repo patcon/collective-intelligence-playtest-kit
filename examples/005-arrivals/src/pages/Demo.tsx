@@ -1,6 +1,7 @@
 import { Loader } from '@cloudflare/kumo';
 import { NewTabLink, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
+import { AdminPanel } from '../demo/AdminPanel.tsx';
 import { EmceePanel } from '../demo/EmceePanel.tsx';
 import { JoinPanel } from '../demo/JoinPanel.tsx';
 import { PresentPanel } from '../demo/PresentPanel.tsx';
@@ -44,6 +45,7 @@ function HostView() {
           <div className="md:col-span-2">
             <ResetDemoPanel send={send} />
           </div>
+          <AdminPanel send={send} snapshot={snapshot} />
         </div>
       ) : (
         <Loader />
@@ -57,7 +59,7 @@ function HostView() {
 }
 
 /**
- * `/demo`: the room, as the host running it: the emcee's steps, simulated arrivals, a QR code to join,
+ * `/demo`: the room, as the host running it: the emcee's steps, the admin's settings, simulated arrivals, a QR code to join,
  * a link to the presentation view, Reset demo, and the jungle sound's credits.
  */
 export function Demo({ room }: { room: string }) {
