@@ -3,6 +3,7 @@ import { RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { EmceePanel } from '../demo/EmceePanel.tsx';
 import { JoinPanel } from '../demo/JoinPanel.tsx';
+import { PresentPanel } from '../demo/PresentPanel.tsx';
 import { ResetDemoPanel } from '../demo/ResetDemoPanel.tsx';
 import { SimulationPanel } from '../demo/SimulationPanel.tsx';
 import { hostRoom } from '../room/client.ts';
@@ -32,8 +33,9 @@ function HostView() {
         <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
           <EmceePanel send={send} snapshot={snapshot} />
           <SimulationPanel send={send} sim={snapshot.sim} />
-          <div className="md:row-span-2 md:self-start">
+          <div className="flex flex-col gap-4 md:row-span-2 md:self-start">
             <JoinPanel />
+            <PresentPanel />
           </div>
           {/* Under both the emcee's and the simulation's panels, since it resets both. */}
           <div className="md:col-span-2">
@@ -47,7 +49,10 @@ function HostView() {
   );
 }
 
-/** `/demo`: the room, as the host running it: the emcee's steps, simulated arrivals, a QR code to join, and Reset demo. */
+/**
+ * `/demo`: the room, as the host running it: the emcee's steps, simulated arrivals, a QR code to join,
+ * a link to the presentation view, and Reset demo.
+ */
 export function Demo({ room }: { room: string }) {
   return (
     <RoomProvider role="host" room={room}>

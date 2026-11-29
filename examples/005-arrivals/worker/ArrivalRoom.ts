@@ -63,7 +63,11 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
     if (typeof message !== 'string') {
       return;
     }
-    if (roleOfConnection(connection) === 'participant') {
+    const role = roleOfConnection(connection);
+    if (role === 'viewer') {
+      return;
+    }
+    if (role === 'participant') {
       const msg = parseParticipantMessage(message);
       if (msg) {
         this.apply({ id: connection.id, type: msg.type });
@@ -103,8 +107,10 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
 
   private publish(): void {
     sendToRole(this, 'host', this.snapshot());
-    for (const connection of this.getConnections('participant')) {
-      this.sendTo(connection);
+    for (const role of ['participant', 'viewer'] as const) {
+      for (const connection of this.getConnections(role)) {
+        this.sendTo(connection);
+      }
     }
   }
 
@@ -116,7 +122,7 @@ export class ArrivalRoom extends Agent<RoomEnv, RoomState> {
   private sendTo(connection: Connection): void {
     const { finales, phase, threshold } = this.state;
     const view: ToParticipant = { count: arrivalCount(this.state), finales, phase, threshold, type: 'view' };
-    connection.send(JSON.stringify(roleOfConnection(connection) === 'participant' ? view : this.snapshot()));
+    connection.send(JSON.stringify(roleOfConnection(connection) === 'host' ? this.snapshot() : view));
   }
 
   /** The ids of participant sockets that are open now. */

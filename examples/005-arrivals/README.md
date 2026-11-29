@@ -18,6 +18,7 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
     Start begins a fresh run; Cancel removes every simulated person.
   - **Reset demo**, under both: back to Arriving, with any simulation cancelled. Phones stay in the room.
   - **Join**: a QR code for `/participate`.
+  - **Presentation view**, under Join: a link to `/present`.
 - `/participate`: a start screen whose tap unlocks audio and keeps the screen awake, then the canvas.
   The phone connects as the page loads (counted under Connected), so the count is already there when you tap
   Ready for Demo, which counts it under Ready.
@@ -26,6 +27,10 @@ the threshold, the chord lands, holds, and fades. Adapted from the arrival canva
   count the phone last showed on Arriving, or from 0 after Back onto a full room. Both are the phone's own,
   not steps of the room's: the finale shows for `FINALE_MS`, then the activity. The numbers fade into the white screen first;
   then the activity (a placeholder card) comes in with a short fade while the chord is still fading, and the chord rings out under it.
+
+- `/present`: the presentation view, for the big screen. The same canvas and sound as `/participate`, behind
+  a Start presentation tap (browsers only play sound after one), but connected as a `viewer`: the room sends
+  it views, never counts it under Connected or Ready, and ignores anything it sends.
 
 ## Layout
 

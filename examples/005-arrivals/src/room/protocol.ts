@@ -9,8 +9,11 @@ export type { DataSource, Phase, SimPlan, SimRun } from './arrivalRoom.ts';
 /** The room's Agent class, as the Worker exports it and clients name it. */
 export const AGENT = 'ArrivalRoom';
 
-/** Who a connection is: a phone arriving, or the demo page running the room. */
-export type Role = 'participant' | 'host';
+/**
+ * Who a connection is: a phone arriving, the demo page running the room, or the presentation view
+ * (`/present`), which sees what phones see but isn't counted and can't send anything.
+ */
+export type Role = 'participant' | 'host' | 'viewer';
 
 export const LIMITS = {
   durationS: { max: 600, min: 1 },
@@ -58,7 +61,7 @@ export interface ToHost {
 }
 
 export function isRole(value: unknown): value is Role {
-  return value === 'participant' || value === 'host';
+  return value === 'participant' || value === 'host' || value === 'viewer';
 }
 
 const PHASE_SET: ReadonlySet<unknown> = new Set<Phase>(PHASES);

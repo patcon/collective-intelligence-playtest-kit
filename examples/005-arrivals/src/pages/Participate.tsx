@@ -1,38 +1,13 @@
 import { sessionId, unlockAudio, useWakeLock } from '@playtest-kit/common';
-import { RoomStatusBadge, StartScreen } from '@playtest-kit/ui';
+import { StartScreen } from '@playtest-kit/ui';
 import { useState } from 'react';
-import { useDeepNote } from '../hooks/effects/useDeepNote.ts';
-import { usePlayback } from '../hooks/effects/usePlayback.ts';
-import { ActivityCard } from '../participant/ActivityCard.tsx';
-import { ArrivalCanvas, fillOf } from '../participant/ArrivalCanvas.tsx';
+import { ArrivalView } from '../participant/ArrivalView.tsx';
 import { participantRoom } from '../room/client.ts';
 import type { ToParticipant } from '../room/protocol.ts';
 
-const { RoomProvider, useRoomMessages, useRoomStatus, useSendOnOpen } = participantRoom;
+const { RoomProvider, useRoomMessages, useSendOnOpen } = participantRoom;
 
 const READY = { type: 'ready' } as const;
-
-/** The canvas, or the activity over it, with a badge only if the connection drops. */
-function ArrivalView({ view }: { view: ToParticipant | null }) {
-  const status = useRoomStatus();
-  const { stage, count } = usePlayback(view);
-  const threshold = view?.threshold ?? 0;
-  const arrived = stage === 'finale' || stage === 'activity';
-  useDeepNote(stage, fillOf(count, threshold, arrived));
-
-  return (
-    <>
-      {/* Still there under the activity, so the activity fades in over the white screen. */}
-      <ArrivalCanvas arrived={arrived} count={count} threshold={threshold} />
-      {stage === 'activity' && <ActivityCard />}
-      {status === 'closed' && (
-        <div className="fixed top-4 right-4">
-          <RoomStatusBadge status={status} />
-        </div>
-      )}
-    </>
-  );
-}
 
 function ParticipantFlow() {
   const [started, setStarted] = useState(false);
