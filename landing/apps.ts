@@ -25,6 +25,6 @@ export const APPS: ReadonlyArray<ListedApp> = [
   {
     stack: '005-arrivals',
     title: '005 · Arrivals',
-    blurb: 'Every screen shifts (dark to light, or sundown into night) and the sound swells (a chord, or a jungle storm) as the room fills to its threshold.',
+    blurb: 'An immersive, in-person audiovisual experience, from the moment people first open the page: every phone’s light and sound build together as everyone arrives.',
   },
 ];

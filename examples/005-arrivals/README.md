@@ -1,7 +1,8 @@
 # 005-arrivals
 
-A room-fill canvas: every phone's screen goes from black to white (or, with **Sundown Lightning**, down through sunset into night), and thirty tones glide from a
-random cluster into one chord (after the THX deep note), as people arrive. When the count reaches
+An immersive, in-person audiovisual experience, from the moment people first open `/participate`: every phone
+adds its light and sound to the room's as people arrive. Each phone's screen goes from black to white (or, with **Sundown Lightning**, down through sunset into night), and thirty tones glide from a
+random cluster into one chord (after the THX deep note). When the count reaches
 the threshold, the chord lands, holds, and fades. Or, with the **Jungle** sound, a night of crickets fills
 into a dense rainforest and a far-off storm, and the threshold lands a thunderclap that silences it. Adapted from the arrival canvas in
 `polislike-partykit-reaction-canvas`. Built on the same room pieces as [`002`](../002-matchmaking).

@@ -28,8 +28,8 @@ function HostView() {
           <RoomStatusBadge status={status} />
         </div>
         <p className="max-w-2xl text-sm text-kumo-subtle">
-          Every phone&rsquo;s screen brightens, and a chord swells out of a cluster of tones, as people arrive. When the count reaches the
-          threshold, the chord lands, holds, and fades.
+          An immersive, in-person audiovisual experience, from the moment people first open the page: every phone adds its light and
+          sound to the room&rsquo;s as people arrive, building to a finale when the count reaches the threshold.
         </p>
       </header>
       {snapshot ? (
