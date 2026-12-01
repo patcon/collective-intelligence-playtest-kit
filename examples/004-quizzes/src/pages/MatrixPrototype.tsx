@@ -553,7 +553,7 @@ export function MatrixPrototype() {
             disabled={locked && fill}
             label={`Default cell edge: ${cell}px`}
             max={24}
-            min={4}
+            min={1}
             onValueChange={(v) => typeof v === 'number' && setCell(v)}
             value={cell}
           />
