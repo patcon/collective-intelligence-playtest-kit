@@ -1,9 +1,8 @@
 import { Loader } from '@cloudflare/kumo';
-import { NewTabLink, RoomStatusBadge } from '@playtest-kit/ui';
+import { JoinParticipatePanel, NewTabLink, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { ConfigurationPanel } from '../demo/ConfigurationPanel.tsx';
 import { EmceePanel } from '../demo/EmceePanel.tsx';
-import { JoinPanel } from '../demo/JoinPanel.tsx';
 import { PresentPanel } from '../demo/PresentPanel.tsx';
 import { ResetDemoPanel } from '../demo/ResetDemoPanel.tsx';
 import { SimulationPanel } from '../demo/SimulationPanel.tsx';
@@ -46,7 +45,7 @@ function HostView() {
           </div>
           {/* Beside them on wide screens; after them on a phone, which runs the room before it shares the link. */}
           <div className="flex flex-col gap-4 md:self-start">
-            <JoinPanel />
+            <JoinParticipatePanel panel />
             <PresentPanel />
           </div>
           <div className="md:col-span-3">

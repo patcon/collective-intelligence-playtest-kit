@@ -1,9 +1,8 @@
 import { Button, Loader } from '@cloudflare/kumo';
-import { RoomStatusBadge } from '@playtest-kit/ui';
+import { JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import type { ReactNode } from 'react';
 import { ConfigPanels } from '../demo/ConfigPanels.tsx';
 import { EmceePane } from '../demo/EmceePane.tsx';
-import { JoinPanel } from '../demo/JoinPanel.tsx';
 import { ParticipantCards } from '../demo/ParticipantCards.tsx';
 import { PhoneFrame } from '../demo/PhoneFrame.tsx';
 import { straySimIds } from '../demo/straySimIds.ts';
@@ -28,7 +27,7 @@ function Dashboard({ header, snapshot, simulation }: { header: ReactNode; snapsh
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <ConfigPanels config={snapshot.config} onConfig={(config) => send({ config, type: 'config' })} />
           <div className="flex flex-col gap-4">
-            <JoinPanel />
+            <JoinParticipatePanel />
             <SimControls simulation={simulation} />
           </div>
         </div>
