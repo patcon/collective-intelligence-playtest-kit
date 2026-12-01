@@ -23,6 +23,10 @@ describe('renderPage', () => {
     expect(renderPage([{ ...app, title: '<b>&</b>' }])).toContain('&lt;b&gt;&amp;&lt;/b&gt;');
   });
 
+  it('links to the repo on GitHub', () => {
+    expect(renderPage([app])).toContain('href="https://github.com/patcon/collective-intelligence-playtest-kit"');
+  });
+
   it('says so when an app has no URL', () => {
     expect(renderPage([{ ...app, url: '' }])).toContain('Not deployed yet');
   });
