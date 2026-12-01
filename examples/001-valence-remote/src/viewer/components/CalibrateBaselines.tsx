@@ -17,8 +17,8 @@ export const BASELINE_EXPLANATION = (
 export function CalibrateBaselines({ onCalibrate }: { onCalibrate: (set: Calibration) => void }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label tooltip={BASELINE_EXPLANATION}>Calibrate baselines</Label>
-      <div aria-label="Calibrate baselines" className="flex gap-2" role="group">
+      <Label tooltip={BASELINE_EXPLANATION}>Calibration</Label>
+      <div aria-label="Calibration" className="flex gap-2" role="group">
         {BUTTONS.map(({ label, set }) => (
           <Button className="flex-1" key={set} onClick={() => onCalibrate(set)} variant="secondary">
             {label}

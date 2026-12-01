@@ -77,7 +77,7 @@ export function PhoneTable({ phones, now }: PhoneTableProps) {
           <Table.Head className="w-2/3">Phone and valence</Table.Head>
           <Table.Head>Activity</Table.Head>
           <Table.Head>
-            <Label tooltip={BASELINE_EXPLANATION}>Baseline</Label>
+            <Label tooltip={BASELINE_EXPLANATION}>Calibrated</Label>
           </Table.Head>
           <Table.Head>Msg/s</Table.Head>
         </Table.Row>
