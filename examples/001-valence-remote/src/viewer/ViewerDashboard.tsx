@@ -1,10 +1,11 @@
 import { Surface } from '@cloudflare/kumo';
-import { JoinQrCode, RoomStatusBadge } from '@playtest-kit/ui';
+import { JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { useInterval } from '@playtest-kit/common';
-import { useRoomMessages, useRoomStatus } from '../room/client.ts';
+import { useRoomMessages, useRoomSend, useRoomStatus } from '../room/client.ts';
+import { ConfigurationPanel } from './components/ConfigurationPanel.tsx';
 import { CopyButton } from './components/CopyButton.tsx';
-import { RemoteOptions, remoteUrl } from './components/RemoteOptions.tsx';
+import { EmceePanel } from './components/EmceePanel.tsx';
 import { MessageLog } from './components/MessageLog.tsx';
 import { PhoneTable } from './components/PhoneTable.tsx';
 import { useRemoteSettings } from './hooks/useRemoteSettings.ts';
@@ -14,13 +15,17 @@ import type { Phones } from './lib/phones.ts';
 const LOG_LENGTH = 50;
 const CLOCK_MS = 250;
 
-/** What phones in the room are sending: a row per phone, the raw message log, and a QR code to join. */
+/**
+ * What phones in the room are sending (a row per phone, and the raw message log), beside a QR code to join, the emcee's
+ * live controls, and the settings set up in advance.
+ */
 export function ViewerDashboard({ room }: { room: string }) {
   const [phones, setPhones] = useState<Phones>({});
   const [log, setLog] = useState<Array<string>>([]);
   const [now, setNow] = useState(() => Date.now());
   const remote = useRemoteSettings();
   const status = useRoomStatus();
+  const send = useRoomSend();
 
   useInterval(() => setNow(Date.now()), CLOCK_MS);
 
@@ -41,11 +46,12 @@ export function ViewerDashboard({ room }: { room: string }) {
         <Surface className="rounded-lg p-4">
           <PhoneTable now={now} phones={Object.values(phones)} />
         </Surface>
-        <Surface className="rounded-lg p-4">
-          <JoinQrCode url={remoteUrl(window.location.origin, remote.settings)}>
-            <RemoteOptions {...remote} />
-          </JoinQrCode>
-        </Surface>
+        {/* Joining first, then the live controls, then what's set up in advance. */}
+        <div className="flex flex-col gap-4 md:w-72">
+          <JoinParticipatePanel />
+          <EmceePanel {...remote} onCalibrate={(set) => send({ set, type: 'calibrate' })} />
+          <ConfigurationPanel {...remote} />
+        </div>
       </div>
       <Surface className="flex flex-col gap-2 rounded-lg p-4">
         <div className="flex items-center justify-between gap-2">

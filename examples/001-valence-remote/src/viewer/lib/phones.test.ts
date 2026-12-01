@@ -23,6 +23,12 @@ describe('applyMessage', () => {
     expect(phones).toEqual({});
   });
 
+  it("records a phone's baseline status without counting it as a valence", () => {
+    let phones = applyMessage({}, valence('a', 0.4), 100);
+    phones = applyMessage(phones, { high: true, id: 'a', low: false, type: 'baseline' }, 200);
+    expect(phones.a).toMatchObject({ baseline: { high: true, low: false }, recent: [100], v: 0.4 });
+  });
+
   it("records a phone's activity without counting it as a valence", () => {
     let phones = applyMessage({}, valence('a', 0.4), 100);
     phones = applyMessage(phones, { activity: 'idle', id: 'a', type: 'activity' }, 200);

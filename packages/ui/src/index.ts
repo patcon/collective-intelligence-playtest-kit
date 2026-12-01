@@ -8,6 +8,8 @@ export type {
   ViewerPoint,
   ViewerTrack,
 } from './EmbeddingViewer/types.ts';
+export { JoinParticipatePanel } from './JoinParticipatePanel/JoinParticipatePanel.tsx';
+export type { JoinParticipatePanelProps } from './JoinParticipatePanel/JoinParticipatePanel.tsx';
 export { JoinQrCode } from './JoinQrCode/JoinQrCode.tsx';
 export { NewTabLink } from './NewTabLink/NewTabLink.tsx';
 export { RoomStatusBadge } from './RoomStatusBadge/RoomStatusBadge.tsx';

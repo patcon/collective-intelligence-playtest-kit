@@ -15,12 +15,14 @@ interface RoomState {
 type RoomEnv = object;
 
 /**
- * One room of phones and viewers. Phones send their valence and activity; the room passes them on to every viewer,
+ * One room of phones and viewers. Phones send their valence, activity and baseline status; the room passes them on to every viewer,
  * stamped with the phone's connection id and the time it arrived, and tells viewers who joins and leaves.
  * Each phone's last valence and activity are kept on its connection (see `PhoneState`), so a viewer
  * that joins later hears every phone already here, as it is now.
  * Viewers set the settings every phone runs with; the room keeps them (in its state, so they
  * outlast hibernation), passes them on to everyone, and sends them to each connection as it joins.
+ * Viewers also ask every phone to calibrate; the room passes that on to the phones here now, and
+ * keeps nothing of it. Each phone says which of its ends are calibrated, passed on like activity.
  */
 export class ValenceRoom extends Agent<RoomEnv, RoomState> {
   initialState: RoomState = { settings: null };
@@ -67,7 +69,7 @@ export class ValenceRoom extends Agent<RoomEnv, RoomState> {
     if (msg.type === 'valence') {
       this.toViewers({ id: connection.id, t: now, type: 'valence', v: msg.v });
     } else {
-      this.toViewers({ activity: msg.activity, id: connection.id, type: 'activity' });
+      this.toViewers({ ...msg, id: connection.id });
     }
   }
 
@@ -82,7 +84,9 @@ export class ValenceRoom extends Agent<RoomEnv, RoomState> {
 
   private onViewerMessage(message: string): void {
     const msg = parseViewerMessage(message);
-    if (msg) {
+    if (msg?.type === 'calibrate') {
+      sendToRole(this, 'phone', msg);
+    } else if (msg) {
       this.setState({ settings: msg.settings });
       this.broadcast(JSON.stringify(this.settingsMessage()));
     }
