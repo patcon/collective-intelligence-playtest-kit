@@ -29,6 +29,8 @@ export const TRAIT_COLOURS: Readonly<Record<Trait, string>> = {
 
 export const LABEL_WIDTH = 64;
 const HEADER_HEIGHT = 22;
+/** The space between the matrix and what labels it: the column headers above, the names and swatches to the left. */
+const LABEL_GAP = 2;
 
 /**
  * Every row and column gets a slot `cell` pixels long (columns `width`, rows `height`), and everything in it
@@ -99,9 +101,9 @@ interface RowProps {
 const Row = memo(function Row({ participant, statements, shown, width, height, gap, y, delay, cluster }: RowProps) {
   return (
     <div className="pm-row pm-moves" data-row={participant.id} style={{ height, transform: `translateY(${y}px)`, transitionDelay: `${delay}ms` }}>
-      <span className="pm-name" style={{ height: boxOf(height, gap), width: LABEL_WIDTH - 4 }}>
+      <span className="pm-name" style={{ height: boxOf(height, gap), width: LABEL_WIDTH - LABEL_GAP }}>
+        <span className="pm-label">{height >= 9 ? participant.name : null}</span>
         <span className="pm-swatch" style={{ background: clusterColour(cluster) }} />
-        {height >= 9 ? participant.name : null}
       </span>
       {statements.map((s) => {
         const answer = participant.answers.get(s.id);
@@ -197,7 +199,7 @@ export function Matrix({ snapshot, rowOrder, colOrder, clusters, shown, size, ho
           data-sorted={sortBy?.id === s.id || undefined}
           key={s.id}
           onClick={() => onSortBy(s.id)}
-          style={{ height: HEADER_HEIGHT - 2, left: LABEL_WIDTH, transform: `translateX(var(--x-${s.id}))`, transitionDelay: `var(--dx-${s.id})`, width: boxOf(width, gap) }}
+          style={{ height: HEADER_HEIGHT - LABEL_GAP, left: LABEL_WIDTH, transform: `translateX(var(--x-${s.id}))`, transitionDelay: `var(--dx-${s.id})`, width: boxOf(width, gap) }}
           title={`${seenNumber.get(s.id)}. ${s.text} (${s.trait}${s.keyed === -1 ? ', reversed' : ''}). Click to sort people by it.`}
           type="button"
         >
