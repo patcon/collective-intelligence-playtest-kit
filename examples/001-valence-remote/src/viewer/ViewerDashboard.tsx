@@ -1,5 +1,5 @@
 import { Surface } from '@cloudflare/kumo';
-import { JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
+import { ExampleHeader, JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { useInterval } from '@playtest-kit/common';
 import { useRoomMessages, useRoomSend, useRoomStatus } from '../room/client.ts';
@@ -19,7 +19,7 @@ const CLOCK_MS = 250;
  * What phones in the room are sending (a row per phone, and the raw message log), beside a QR code to join, the emcee's
  * live controls, and the settings set up in advance.
  */
-export function ViewerDashboard({ room }: { room: string }) {
+export function ViewerDashboard() {
   const [phones, setPhones] = useState<Phones>({});
   const [log, setLog] = useState<Array<string>>([]);
   const [now, setNow] = useState(() => Date.now());
@@ -37,11 +37,7 @@ export function ViewerDashboard({ room }: { room: string }) {
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 p-4">
-      <header className="flex items-center gap-3">
-        <h1 className="text-xl font-semibold">Valence remote</h1>
-        <span className="text-kumo-subtle">room “{room}”</span>
-        <RoomStatusBadge status={status} />
-      </header>
+      <ExampleHeader badge={<RoomStatusBadge status={status} />} example="001-valence-remote" title="Valence remote" />
       <div className="grid gap-4 md:grid-cols-[1fr_auto]">
         <Surface className="rounded-lg p-4">
           <PhoneTable now={now} phones={Object.values(phones)} />

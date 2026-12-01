@@ -8,6 +8,8 @@ export type {
   ViewerPoint,
   ViewerTrack,
 } from './EmbeddingViewer/types.ts';
+export { ExampleHeader } from './ExampleHeader/ExampleHeader.tsx';
+export type { ExampleHeaderProps } from './ExampleHeader/ExampleHeader.tsx';
 export { JoinParticipatePanel } from './JoinParticipatePanel/JoinParticipatePanel.tsx';
 export type { JoinParticipatePanelProps } from './JoinParticipatePanel/JoinParticipatePanel.tsx';
 export { JoinQrCode } from './JoinQrCode/JoinQrCode.tsx';

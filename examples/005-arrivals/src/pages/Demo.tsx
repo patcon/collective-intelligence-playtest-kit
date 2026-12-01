@@ -1,5 +1,5 @@
 import { Loader } from '@cloudflare/kumo';
-import { JoinParticipatePanel, NewTabLink, RoomStatusBadge } from '@playtest-kit/ui';
+import { ExampleHeader, JoinParticipatePanel, NewTabLink, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { ConfigurationPanel } from '../demo/ConfigurationPanel.tsx';
 import { EmceePanel } from '../demo/EmceePanel.tsx';
@@ -22,16 +22,10 @@ function HostView() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col gap-4 p-4">
-      <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold">Arrivals</h1>
-          <RoomStatusBadge status={status} />
-        </div>
-        <p className="max-w-2xl text-sm text-kumo-subtle">
-          An immersive, in-person audiovisual experience, from the moment people first open the page: every phone adds its light and
-          sound to the room&rsquo;s as people arrive, building to a finale when the count reaches the threshold.
-        </p>
-      </header>
+      <ExampleHeader badge={<RoomStatusBadge status={status} />} example="005-arrivals" title="Arrivals">
+        An immersive, in-person audiovisual experience, from the moment people first open the page: every phone adds its light and
+        sound to the room&rsquo;s as people arrive, building to a finale when the count reaches the threshold.
+      </ExampleHeader>
       {snapshot ? (
         <div className="grid gap-4 md:grid-cols-3">
           {/* Its own grid, so a taller Join and Present stack beside it grows the emcee's and simulation's row, not Reset demo's. */}

@@ -1,5 +1,5 @@
 import { Button, Loader } from '@cloudflare/kumo';
-import { JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
+import { ExampleHeader, JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import type { ReactNode } from 'react';
 import { ConfigPanels } from '../demo/ConfigPanels.tsx';
 import { EmceePane } from '../demo/EmceePane.tsx';
@@ -58,16 +58,10 @@ function HostView({ room }: { room: string }) {
   const snapshot = useRoomSnapshot();
 
   const header = (
-    <header className="flex flex-col gap-1">
-      <div className="flex items-center gap-3">
-        <h1 className="text-xl font-semibold">Matchmaking</h1>
-        <RoomStatusBadge status={status} />
-      </div>
-      <p className="max-w-2xl text-sm text-kumo-subtle">
-        Splits a room into small groups at random. Each group gets a cue (a colour, an avatar, a birdsong or a vibration), and people find
-        everyone else with the same cue, then tick “Found them” to start an activity.
-      </p>
-    </header>
+    <ExampleHeader badge={<RoomStatusBadge status={status} />} example="002-matchmaking" title="Matchmaking">
+      Splits a room into small groups at random. Each group gets a cue (a colour, an avatar, a birdsong or a vibration), and people find
+      everyone else with the same cue, then tick “Found them” to start an activity.
+    </ExampleHeader>
   );
 
   return (

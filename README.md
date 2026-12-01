@@ -20,3 +20,10 @@ pnpm run destroy    # the reverse
 Use `pnpm run deploy`, not `pnpm deploy` (a pnpm built-in). Everything deploys to the stage
 `$ALCHEMY_STAGE`, or `live_$USER` by default; set `ALCHEMY_STAGE=prod` to deploy a shared copy.
 The landing page reads the apps' URLs from that same stage.
+
+Each app's header has a back icon to the landing page, but the apps deploy first, so they can't look up its URL.
+Pass it in at build time once you know it (from a first deploy), and the icon appears; without it there's none:
+
+```sh
+VITE_LANDING_URL=https://<landing-url>/ pnpm run deploy
+```

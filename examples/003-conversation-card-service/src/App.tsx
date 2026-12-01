@@ -1,4 +1,5 @@
 import { Banner, Checkbox, Loader, Surface } from '@cloudflare/kumo';
+import { ExampleHeader } from '@playtest-kit/ui';
 import { Component, Suspense, useState } from 'react';
 import type { ReactNode } from 'react';
 import { CardDrawer } from './cards/CardDrawer.tsx';
@@ -15,13 +16,10 @@ export default function App() {
   );
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-4 p-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">003 · Conversation card service</h1>
-        <p className="text-sm text-kumo-subtle">
-          Draws conversation prompts from a deck through a small card service that keeps no state of its own. The page sends the cards
-          it’s already seen, so nothing repeats, and to show one card to a whole group, each phone fetches it by id.
-        </p>
-      </header>
+      <ExampleHeader example="003-conversation-card-service" title="003 · Conversation card service">
+        Draws conversation prompts from a deck through a small card service that keeps no state of its own. The page sends the cards
+        it’s already seen, so nothing repeats, and to show one card to a whole group, each phone fetches it by id.
+      </ExampleHeader>
       <Surface className="flex flex-col gap-4 rounded-lg p-6">
         <h2 className="text-lg font-semibold">Draw</h2>
         <LoadFailure>
