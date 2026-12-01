@@ -8,9 +8,12 @@ pieces in [`@playtest-kit/common`](../../packages/common) and [`@playtest-kit/ui
 
 - `/` redirects to `/demo`.
 - `/demo`: the viewer. A row per phone with its live valence and activity, and the raw message log. Beside them: a QR code
-  to `/participate`; **Emcee**, what's changed live (detection, axis labels); and **Configuration**, what's set up in
+  to `/participate`; **Emcee**, what's changed live (detection, Calibrate baselines, axis labels); and **Configuration**, what's set up in
   advance (resolution, tint, numbers, letting phones pick their own detection). Every phone in the room
-  runs with these settings, sent over the room, so the QR code's link carries none.
+  runs with these settings, sent over the room, so the QR code's link carries none. **Calibrate baselines**: Set Hi
+  and Set Lo have every phone take how it's held right now (or where a finger is, in touch) as its own +1 or −1, kept
+  across reloads; Unset goes back to the detection's own ends. Each phone's row shows which of its ends are set. The
+  maths is ported from dimensional-reduction-exploration v6.0, with its fix (see `src/ValenceRemote/lib/baselines.ts`).
 - `/participate`: this device as a remote. Start screen (motion and audio permission, wake lock), then the
   valence bar. Its URL parameters are listed on `Remote` in `src/pages/Remote.tsx`.
 - `/remote`, its old address, redirects to `/participate`, keeping its URL parameters.

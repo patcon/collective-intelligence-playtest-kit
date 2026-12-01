@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { unlockAudio, useInterval, useWakeLock } from '@playtest-kit/common';
+import { unlockAudio, useInterval, useOnChange, useWakeLock } from '@playtest-kit/common';
 import type { Activity, IdleSettings } from '../lib/activity.ts';
+import { baselineValence, calibrate, statusOf, touchBaselineValence, touchEnds } from '../lib/baselines.ts';
+import type { BaselineStatus, Calibration, TouchEnds } from '../lib/baselines.ts';
 import { createQuantizer, DEFAULT_LEVELS } from '../lib/levels.ts';
 import type { Levels } from '../lib/levels.ts';
 import { createSender, SEND_MS } from '../lib/sender.ts';
 import type { Valence } from '../lib/sender.ts';
-import { touchValence } from '../lib/valence.ts';
 import type { Detection } from '../lib/valence.ts';
 import { useActivity } from './useActivity.ts';
+import { useBaselines } from './useBaselines.ts';
 import type { Tilt } from './useTilt.ts';
 import { useTilt } from './useTilt.ts';
 
@@ -24,6 +26,18 @@ export interface ValenceRemoteOptions {
   idle?: Partial<IdleSettings>;
   /** Keep the screen awake while running, via the Wake Lock API. */
   keepAwake?: boolean;
+  /**
+   * A request to calibrate (see `Calibration`), taken once per new object: the current detection's high or low becomes how
+   * the phone is held now (or where the finger is, or last was), or both are forgotten.
+   */
+  calibration?: CalibrationRequest | null;
+  /** On mount and whenever it changes: which of the current detection's ends are calibrated. */
+  onBaseline?: (status: BaselineStatus) => void;
+}
+
+/** One request to calibrate; pass a new object for each, even to repeat one. */
+export interface CalibrationRequest {
+  set: Calibration;
 }
 
 export interface ValenceRemoteState {
@@ -38,12 +52,15 @@ export interface ValenceRemoteState {
   /** `valence` snapped to `levels`, as it's sent (unthrottled). */
   snapped: Valence;
   activity: Activity;
-  /** Every tilt detection at once, read whenever started and not in touch mode. */
+  /** Which way is up, read whenever started and not in touch mode. */
   tilt: Tilt;
   /** True when the screen was meant to stay awake but couldn't be kept so. */
   wakeLockLost: boolean;
-  /** Touch mode's input: a finger at `y` (0 top, 1 bottom), or lifted. `y` is null while lifted. */
-  touch: { y: number | null; press: (y: number) => void; release: () => void };
+  /**
+   * Touch mode's input: a finger at `y` (0 top, 1 bottom), or lifted (`y` null), and where its +1 (`high`) and −1 (`low`)
+   * are, as calibrated or the defaults.
+   */
+  touch: { y: number | null; press: (y: number) => void; release: () => void; ends: TouchEnds };
 }
 
 /** A phone as a valence remote, with no UI: reads it in the chosen detection, throttles what's sent, and tracks activity. */
@@ -54,11 +71,16 @@ export function useValenceRemote({
   onActivity,
   idle,
   keepAwake = true,
+  calibration,
+  onBaseline,
 }: ValenceRemoteOptions): ValenceRemoteState {
   const [started, setStarted] = useState(false);
   const [valence, setValence] = useState<Valence>(null);
   const [snapped, setSnapped] = useState<Valence>(null);
   const [touchY, setTouchY] = useState<number | null>(null);
+  // Where the finger is or last was, for calibrating touch after it's lifted.
+  const [lastTouchY, setLastTouchY] = useState<number | null>(null);
+  const [baselines, setBaselines] = useBaselines();
   const [sender] = useState(createSender);
   const [quantizer, setQuantizer] = useState(() => ({ levels, quantize: createQuantizer(levels) }));
   if (quantizer.levels !== levels) {
@@ -81,12 +103,21 @@ export function useValenceRemote({
     emit(sender.update(out, performance.now()));
   };
 
-  const tilt = useTilt(started && !isTouch, (up, readings) => {
+  const tilt = useTilt(started && !isTouch, (up) => {
     tracker.tilt(up, performance.now());
     if (detection !== 'touch') {
-      report(readings[detection]);
+      report(baselineValence(detection, baselines[detection], up));
     }
   });
+
+  useOnChange(calibration, (request) => {
+    if (request) {
+      setBaselines(calibrate(baselines, request.set, detection, { fingerY: lastTouchY, up: tilt.up }));
+    }
+  });
+
+  const status = statusOf(baselines, detection);
+  useOnChange(`${status.high}/${status.low}`, () => onBaseline?.(status));
 
   useInterval(() => emit(sender.flush(performance.now())), SEND_MS, started);
 
@@ -96,6 +127,7 @@ export function useValenceRemote({
       tracker.poke(performance.now());
     }
     setTouchY(null);
+    setLastTouchY(null);
     report(null);
   };
 
@@ -121,7 +153,8 @@ export function useValenceRemote({
   const press = (y: number) => {
     tracker.touch(true);
     setTouchY(y);
-    report(touchValence(y));
+    setLastTouchY(y);
+    report(touchBaselineValence(baselines.touch, y));
   };
 
   /** A lifted finger leaves no valence. */
@@ -138,7 +171,7 @@ export function useValenceRemote({
     start,
     started,
     tilt,
-    touch: { press, release, y: touchY },
+    touch: { ends: touchEnds(baselines.touch), press, release, y: touchY },
     valence,
     wakeLockLost: keepAwake && !wakeLock.acquired,
   };

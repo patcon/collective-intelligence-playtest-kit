@@ -79,3 +79,29 @@ describe('settings messages', () => {
     expect(parseViewerMessage('{"type":"valence","v":0.5}')).toBeNull();
   });
 });
+
+describe('calibration messages', () => {
+  it('reads a calibrate from a viewer, and as the room passes it on', () => {
+    for (const set of ['high', 'low', 'reset']) {
+      const raw = JSON.stringify({ set, type: 'calibrate' });
+      expect(parseViewerMessage(raw)).toEqual({ set, type: 'calibrate' });
+      expect(parseRoomMessage(raw)).toEqual({ set, type: 'calibrate' });
+    }
+  });
+
+  it('rejects an unknown calibration', () => {
+    expect(parseViewerMessage('{"type":"calibrate","set":"middle"}')).toBeNull();
+    expect(parseRoomMessage('{"type":"calibrate"}')).toBeNull();
+  });
+
+  it("reads a phone's baseline status, and as the room passes it on", () => {
+    expect(parsePhoneMessage('{"type":"baseline","high":true,"low":false}')).toEqual({ high: true, low: false, type: 'baseline' });
+    expect(parseRoomMessage('{"type":"baseline","id":"a","high":false,"low":true}')).toEqual({
+      high: false,
+      id: 'a',
+      low: true,
+      type: 'baseline',
+    });
+    expect(parsePhoneMessage('{"type":"baseline","high":true}')).toBeNull();
+  });
+});

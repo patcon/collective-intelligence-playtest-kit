@@ -1,5 +1,6 @@
 import { isActivity } from '../ValenceRemote/lib/activity.ts';
 import type { Activity } from '../ValenceRemote/lib/activity.ts';
+import type { BaselineStatus } from '../ValenceRemote/lib/baselines.ts';
 import type { PhoneMessage, RoomMessage } from './protocol.ts';
 
 /**
@@ -10,9 +11,10 @@ export interface PhoneState {
   activity: Activity | null;
   /** Its last valence, and when the room got it (ms epoch). */
   valence: { v: number | null; t: number } | null;
+  baseline: BaselineStatus | null;
 }
 
-export const NO_PHONE_STATE: PhoneState = { activity: null, valence: null };
+export const NO_PHONE_STATE: PhoneState = { activity: null, baseline: null, valence: null };
 
 function isValence(value: unknown): value is PhoneState['valence'] {
   return (
@@ -25,6 +27,17 @@ function isValence(value: unknown): value is PhoneState['valence'] {
   );
 }
 
+function isBaselineStatus(value: unknown): value is BaselineStatus {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'high' in value &&
+    typeof value.high === 'boolean' &&
+    'low' in value &&
+    typeof value.low === 'boolean'
+  );
+}
+
 /** A phone's state as read back from its connection, which may predate this shape: anything else is none. */
 export function phoneStateOf(value: unknown): PhoneState {
   if (typeof value !== 'object' || value === null) {
@@ -32,21 +45,31 @@ export function phoneStateOf(value: unknown): PhoneState {
   }
   const activity = 'activity' in value && isActivity(value.activity) ? value.activity : null;
   const valence = 'valence' in value && isValence(value.valence) ? value.valence : null;
-  return { activity, valence };
+  const baseline = 'baseline' in value && isBaselineStatus(value.baseline) ? value.baseline : null;
+  return { activity, baseline, valence };
 }
 
 /** The phone's state after it sends `msg`, which the room got at `now`. */
 export function withPhoneMessage(state: PhoneState, msg: PhoneMessage, now: number): PhoneState {
-  return msg.type === 'activity' ? { ...state, activity: msg.activity } : { ...state, valence: { t: now, v: msg.v } };
+  if (msg.type === 'activity') {
+    return { ...state, activity: msg.activity };
+  }
+  if (msg.type === 'baseline') {
+    return { ...state, baseline: { high: msg.high, low: msg.low } };
+  }
+  return { ...state, valence: { t: now, v: msg.v } };
 }
 
 /**
- * What a viewer joining now needs to hear about a phone already here: that it joined, then its last
- * valence and activity, as if passed on live. Activity comes last so `arrived` clears the valence,
- * as it does live.
+ * What a viewer joining now needs to hear about a phone already here: that it joined, then its baseline
+ * status, last valence and activity, as if passed on live. Activity comes last so `arrived` clears the
+ * valence, as it does live.
  */
-export function catchUpOn(id: string, { activity, valence }: PhoneState): Array<RoomMessage> {
+export function catchUpOn(id: string, { activity, baseline, valence }: PhoneState): Array<RoomMessage> {
   const messages: Array<RoomMessage> = [{ id, role: 'phone', type: 'joined' }];
+  if (baseline) {
+    messages.push({ ...baseline, id, type: 'baseline' });
+  }
   if (valence) {
     messages.push({ id, t: valence.t, type: 'valence', v: valence.v });
   }

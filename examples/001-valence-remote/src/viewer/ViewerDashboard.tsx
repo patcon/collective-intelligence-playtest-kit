@@ -2,7 +2,7 @@ import { Surface } from '@cloudflare/kumo';
 import { JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { useInterval } from '@playtest-kit/common';
-import { useRoomMessages, useRoomStatus } from '../room/client.ts';
+import { useRoomMessages, useRoomSend, useRoomStatus } from '../room/client.ts';
 import { ConfigurationPanel } from './components/ConfigurationPanel.tsx';
 import { CopyButton } from './components/CopyButton.tsx';
 import { EmceePanel } from './components/EmceePanel.tsx';
@@ -25,6 +25,7 @@ export function ViewerDashboard({ room }: { room: string }) {
   const [now, setNow] = useState(() => Date.now());
   const remote = useRemoteSettings();
   const status = useRoomStatus();
+  const send = useRoomSend();
 
   useInterval(() => setNow(Date.now()), CLOCK_MS);
 
@@ -48,7 +49,7 @@ export function ViewerDashboard({ room }: { room: string }) {
         {/* Joining first, then the live controls, then what's set up in advance. */}
         <div className="flex flex-col gap-4 md:w-72">
           <JoinParticipatePanel />
-          <EmceePanel {...remote} />
+          <EmceePanel {...remote} onCalibrate={(set) => send({ set, type: 'calibrate' })} />
           <ConfigurationPanel {...remote} />
         </div>
       </div>
