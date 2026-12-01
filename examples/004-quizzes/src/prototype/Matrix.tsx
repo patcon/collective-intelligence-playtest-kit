@@ -179,6 +179,7 @@ export function Matrix({ snapshot, rowOrder, colOrder, clusters, shown, size, ho
   return (
     <div
       className="pm"
+      data-gapless={gap === 0 || undefined}
       onPointerLeave={() => onHover(NO_HOVER)}
       onPointerMove={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect();

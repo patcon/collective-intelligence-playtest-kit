@@ -83,6 +83,11 @@
     background-color 300ms;
 }
 
+/* With gaps off the boxes butt up against each other, so square them off into one solid block. */
+.pm[data-gapless] :is(.pm-cell, .pm-trait, .pm-swatch) {
+  border-radius: 0;
+}
+
 .pm-a1 {
   background: var(--vote-1);
 }
