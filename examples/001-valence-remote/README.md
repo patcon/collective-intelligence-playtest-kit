@@ -7,8 +7,10 @@ pieces in [`@playtest-kit/common`](../../packages/common) and [`@playtest-kit/ui
 ## Pages
 
 - `/` redirects to `/demo`.
-- `/demo`: the viewer. A row per phone with its live valence and activity, the raw message log, and a QR
-  code to `/participate`, whose settings (detection, labels, resolution and so on) the viewer sets for every phone.
+- `/demo`: the viewer. A row per phone with its live valence and activity, and the raw message log. Beside them: a QR code
+  to `/participate`; **Emcee**, what's changed live (detection, axis labels); and **Configuration**, what's set up in
+  advance (resolution, tint, numbers, letting phones pick their own detection). Every phone in the room
+  runs with these settings, sent over the room, so the QR code's link carries none.
 - `/participate`: this device as a remote. Start screen (motion and audio permission, wake lock), then the
   valence bar. Its URL parameters are listed on `Remote` in `src/pages/Remote.tsx`.
 - `/remote`, its old address, redirects to `/participate`, keeping its URL parameters.
@@ -21,12 +23,12 @@ pieces in [`@playtest-kit/common`](../../packages/common) and [`@playtest-kit/ui
 | `src/room/protocol.ts` | Socket messages, validated at the boundary |
 | `src/room/phoneState.ts` | What the room keeps on each phone's connection, so a viewer that joins later catches up |
 | `src/room/client.ts` | The room's provider and hooks, from `createRoomClient` |
-| `src/viewer/` | The viewer's table, log, QR code and settings |
+| `src/viewer/` | The viewer's table, log, and Emcee and Configuration panels |
 | `worker/ValenceRoom.ts` | The Agent: passes phones' messages on to viewers, keeps the settings |
 
 The room connection, effect hooks (`usePageVisibility`, `useWakeLock`, `useInterval`, `useOnChange`),
 `unlockAudio`, and the Worker's role helpers come from `@playtest-kit/common`. `StartScreen`,
-`JoinQrCode` and `RoomStatusBadge` come from `@playtest-kit/ui`.
+`JoinParticipatePanel` and `RoomStatusBadge` come from `@playtest-kit/ui`.
 
 The room streams events (`joined`, `valence`, `activity`, `left`) rather than sending snapshots, since
 phones send valence many times a second. See the Patterns section of
