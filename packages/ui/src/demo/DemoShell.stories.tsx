@@ -1,12 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { DemoShell } from './DemoShell.tsx';
-
-/** A stand-in page for an iframe: a coloured screen with its name in the middle. */
-function page(name: string, colour: string): string {
-  const html = `<body style="margin:0;display:grid;place-items:center;height:100vh;font:16px system-ui;background:${colour}">${name}</body>`;
-  return `data:text/html,${encodeURIComponent(html)}`;
-}
+import { storyPage as page } from './storyPages.ts';
 
 const meta = {
   component: DemoShell,
