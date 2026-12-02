@@ -17,10 +17,11 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 - `/demo`, on desktop: the title, description and Simulator on the left; on the right, a phone showing `/emcee`
   at a real phone's size (390 × 844, shrunk to fit). **Switch to participant** slides the phone away and back
   as `/participate`, and back again.
-- `/demo2`, a second take (`ToolDrawerDemoShell`). On a phone: `/emcee2` fills the screen with no tabs over it,
-  and the tools sit in a drawer resting as a thin bar at the bottom (with the `?` and the light/dark/auto button),
-  which drags or taps open to a panel with its tabs along the bottom, after the drawer in
-  dimensional-reduction-exploration's v6.0. On desktop, a phone of `/emcee2` alone, with no switch, beside the
+- `/demo2`, a second take (`ToolDrawerDemoShell`). On a phone: `/emcee2` fills the screen with nothing over it.
+  Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its frame): the
+  light/dark/auto button, a `?` for the info, and a gear opening the tools in a drawer from the bottom, with tabs
+  along its bottom edge, after the drawer in dimensional-reduction-exploration's v6.0. Swiped down, the drawer
+  tucks away as a bar along the bottom (still there over the Preview), and swiped down again it hides. On desktop, a phone of `/emcee2` alone, with no switch, beside the
   Simulator. Either way, the participant's page is only the emcee's own Preview.
 - `/emcee`: everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
   zeroes everyone and drops anyone gone.

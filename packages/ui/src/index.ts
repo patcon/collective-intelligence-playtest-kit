@@ -16,6 +16,7 @@ export { PreviewSheet } from './demo/components/PreviewSheet.tsx';
 export type { PreviewSheetProps } from './demo/components/PreviewSheet.tsx';
 export { CopyButton } from './CopyButton/CopyButton.tsx';
 export type { CopyButtonProps } from './CopyButton/CopyButton.tsx';
+export { DemoControls } from './DemoControls/DemoControls.tsx';
 export { DemoShell } from './demo/DemoShell.tsx';
 export { ToolDrawerDemoShell } from './demo/ToolDrawerDemoShell.tsx';
 export type { DemoShellProps, DemoTool, RouteSrc, ToolDrawerDemoShellProps } from './demo/types.ts';

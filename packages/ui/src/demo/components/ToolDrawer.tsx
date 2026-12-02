@@ -1,43 +1,52 @@
-import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, CaretUpIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { useWindowHeight } from '../hooks/useWindowHeight.ts';
+import type { ToolsDrawerState } from '../lib/demoPanels.ts';
 import { Button } from '../shadcn/button.tsx';
 import { Drawer, DrawerContent, DrawerTitle } from '../shadcn/drawer.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../shadcn/tabs.tsx';
 import type { DemoTool } from '../types.ts';
 
-/** The height of the bar the drawer rests at, in pixels: what's under it should stop above this. */
-export const TOOL_DRAWER_BAR_HEIGHT = 52;
+/** The drawer's top row (handle, title, buttons), and all that shows of it tucked away: what's under it should stop above this then. */
+export const TOOL_DRAWER_PEEK_HEIGHT = 52;
 
-/** The open panel's share of the window, up to a cap, under the bar. */
+/** The panel's share of the window, up to a cap, under the top row. */
 function panelHeight(windowHeight: number): number {
   return Math.round(Math.min(windowHeight * 0.5, 480));
 }
 
-/** It never closes: swiping below the bar, or pressing outside, leaves it resting at the bar. */
-function stayOpen(): void {}
+interface ToolDrawerProps {
+  tools: ReadonlyArray<DemoTool>;
+  state: ToolsDrawerState;
+  onStateChange: (state: ToolsDrawerState) => void;
+  /** The drawer settled at the peek or open, by a swipe, or by itself on closing (see `reduceDemoPanels`). */
+  onSnap: (state: Exclude<ToolsDrawerState, 'hidden'>) => void;
+}
 
 /**
- * A bottom sheet that's always there, resting as a thin bar (a handle, `actions`, and a chevron),
- * that drags or taps open to a panel of `tools`, in tabs along its bottom edge. Non-modal, so what's
- * behind it keeps working. After the drawer in dimensional-reduction-exploration's v6.0.
+ * A bottom sheet of `tools`, in tabs along its bottom edge. Hidden until opened (by a page's gear,
+ * see `DemoControls`); swiped down or its chevron pressed, it tucks away as a bar along the bottom,
+ * which taps or drags open again, and swiped down from there (or its X pressed) it hides. Non-modal,
+ * and not closed by pressing outside, so the page above keeps working. Its tools stay mounted while
+ * it's hidden. After the drawer in dimensional-reduction-exploration's v6.0.
  */
-export function ToolDrawer({ tools, actions }: { tools: ReadonlyArray<DemoTool>; actions?: ReactNode }) {
-  const panel = panelHeight(useWindowHeight());
-  const closed = `${TOOL_DRAWER_BAR_HEIGHT}px`;
-  const open = `${TOOL_DRAWER_BAR_HEIGHT + panel}px`;
-  const [expanded, setExpanded] = useState(false);
+export function ToolDrawer({ tools, state, onStateChange, onSnap }: ToolDrawerProps) {
+  const peek = `${TOOL_DRAWER_PEEK_HEIGHT}px`;
+  const height = TOOL_DRAWER_PEEK_HEIGHT + panelHeight(useWindowHeight());
+  const full = `${height}px`;
   const [tab, setTab] = useState(tools[0]?.id);
+  const peeking = state === 'peek';
 
-  const bar = (
-    <div className="flex shrink-0 flex-col items-center px-2 pt-1.5" style={{ height: TOOL_DRAWER_BAR_HEIGHT }}>
+  const header = (
+    <div className="flex shrink-0 flex-col items-center px-2 pt-1.5" style={{ height: TOOL_DRAWER_PEEK_HEIGHT }}>
       <span aria-hidden className="h-1 w-12 shrink-0 rounded-full bg-muted" />
       <div className="flex w-full items-center gap-1 pt-1">
         <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">Demo tools</DrawerTitle>
-        {actions}
-        <Button aria-expanded={expanded} aria-label={expanded ? 'Hide tools' : 'Show tools'} onClick={() => setExpanded(!expanded)} size="icon-sm" variant="ghost">
-          {expanded ? <CaretDownIcon /> : <CaretUpIcon />}
+        <Button aria-label={peeking ? 'Show tools' : 'Tuck tools away'} onClick={() => onStateChange(peeking ? 'open' : 'peek')} size="icon-sm" variant="ghost">
+          {peeking ? <CaretUpIcon /> : <CaretDownIcon />}
+        </Button>
+        <Button aria-label="Hide tools" onClick={() => onStateChange('hidden')} size="icon-sm" variant="ghost">
+          <XIcon />
         </Button>
       </div>
     </div>
@@ -47,14 +56,14 @@ export function ToolDrawer({ tools, actions }: { tools: ReadonlyArray<DemoTool>;
     <Drawer
       disablePointerDismissal
       modal={false}
-      onOpenChange={stayOpen}
-      onSnapPointChange={(point) => setExpanded(point === open)}
-      open
-      snapPoint={expanded ? open : closed}
-      snapPoints={[closed, open]}
+      onOpenChange={(open) => onStateChange(open ? 'open' : 'hidden')}
+      onSnapPointChange={(point) => onSnap(point === peek ? 'peek' : 'open')}
+      open={state !== 'hidden'}
+      snapPoint={peeking ? peek : full}
+      snapPoints={[peek, full]}
     >
-      <DrawerContent header={bar} style={{ height: TOOL_DRAWER_BAR_HEIGHT + panel }}>
-        <Tabs className="min-h-0 flex-1 gap-0 border-t border-border" inert={!expanded} onValueChange={setTab} value={tab}>
+      <DrawerContent header={header} keepMounted style={{ height }}>
+        <Tabs className="min-h-0 flex-1 gap-0 border-t border-border" inert={peeking} onValueChange={setTab} value={tab}>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
             {tools.map((tool) => (
               <TabsContent key={tool.id} keepMounted value={tool.id}>
