@@ -1,10 +1,9 @@
 import { Surface } from '@cloudflare/kumo';
-import { ExampleHeader, JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
+import { CopyButton, ExampleHeader, JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { useInterval } from '@playtest-kit/common';
 import { useRoomMessages, useRoomSend, useRoomStatus } from '../room/client.ts';
 import { ConfigurationPanel } from './components/ConfigurationPanel.tsx';
-import { CopyButton } from './components/CopyButton.tsx';
 import { EmceePanel } from './components/EmceePanel.tsx';
 import { MessageLog } from './components/MessageLog.tsx';
 import { PhoneTable } from './components/PhoneTable.tsx';

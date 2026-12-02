@@ -1,5 +1,6 @@
 import type { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 import { EyeClosedIcon, EyeIcon, XIcon } from '@phosphor-icons/react';
+import { useFrameOverlay } from '../hooks/useFrameOverlay.ts';
 import { cn } from '../lib/cn.ts';
 import { Button } from '../shadcn/button.tsx';
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../shadcn/drawer.tsx';
@@ -46,6 +47,7 @@ function SeenToggle({ seen, onSeenChange }: { seen: boolean; onSeenChange: (seen
  * and goes as it closes; seen, it stays loaded once closed, so the previewer stays in the room.
  */
 export function PreviewSheet({ src, trigger, seen, onSeenChange, label = 'Participant preview' }: PreviewSheetProps) {
+  const [frameRef, covered] = useFrameOverlay();
   return (
     <Drawer swipeDirection="left">
       <DrawerTrigger render={trigger} />
@@ -53,14 +55,15 @@ export function PreviewSheet({ src, trigger, seen, onSeenChange, label = 'Partic
         className="data-[swipe-axis=x]:[--drawer-content-width:100%] data-[swipe-axis=x]:sm:[--drawer-content-width:100%] data-[swipe-direction=left]:rounded-none data-[swipe-direction=left]:border-r-0"
         keepMounted={seen}
       >
-        <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-muted px-2">
+        {/* Stepped back while the page in it is covered (its QR code), so only that closes it. */}
+        <div className={cn('flex h-10 shrink-0 items-center gap-1 border-b border-border bg-muted px-2 transition-opacity', covered && 'opacity-40')} inert={covered}>
           <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">{label}</DrawerTitle>
           <SeenToggle onSeenChange={onSeenChange} seen={seen} />
           <DrawerClose render={<Button aria-label={`Close ${label.toLowerCase()}`} size="icon-sm" variant="ghost" />}>
             <XIcon />
           </DrawerClose>
         </div>
-        <RouteFrame className="min-h-0 flex-1" src={src} title={label} />
+        <RouteFrame className="min-h-0 flex-1" ref={frameRef} src={src} title={label} />
       </DrawerContent>
     </Drawer>
   );
