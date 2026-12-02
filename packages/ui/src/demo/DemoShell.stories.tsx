@@ -30,9 +30,22 @@ type Story = StoryObj<typeof meta>;
 /** Wide enough for the desktop layout: the info and tools beside a phone. */
 export const DesktopTwoScreen: Story = {
   name: 'Desktop, two-screen',
+  // Storybook's "Tablet" (834px wide): the desktop layout, on a smaller screen than a desktop's.
+  globals: { viewport: { isRotated: false, value: 'tablet' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('region', { name: 'Simulator' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Switch to participant' })).toBeEnabled();
+  },
+};
+
+/** A phone's screen: the emcee's page, with tabs along the bottom for the tools, and the participant's page in a drawer. */
+export const MobileTwoScreen: Story = {
+  name: 'Mobile, two-screen',
+  globals: { viewport: { isRotated: false, value: 'mobile2' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTitle('Emcee view')).toBeVisible();
+    await expect(canvas.getByRole('tablist', { name: 'Screens' })).toBeVisible();
   },
 };
