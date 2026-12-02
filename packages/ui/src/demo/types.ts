@@ -11,6 +11,8 @@ export interface DemoTool {
   id: string;
   label: string;
   content: ReactNode;
+  /** Over the label in a tab bar that has room for one, such as the tool drawer's. */
+  icon?: ReactNode;
 }
 
 export interface DemoShellProps {
