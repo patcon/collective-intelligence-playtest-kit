@@ -2,7 +2,7 @@ import { ArrowsInLineVerticalIcon, CaretDownIcon, CaretUpIcon, XIcon } from '@ph
 import { useState } from 'react';
 import { useWindowHeight } from '../hooks/useWindowHeight.ts';
 import { cn } from '../lib/cn.ts';
-import { pinToScreenBottom } from '../lib/pinToScreenBottom.ts';
+import { foldAway, pinToScreenBottom } from '../lib/followDrawer.ts';
 import type { ToolsDrawerState } from '../lib/demoPanels.ts';
 import { Button } from '../shadcn/button.tsx';
 import { Drawer, DrawerContent, DrawerTitle } from '../shadcn/drawer.tsx';
@@ -18,8 +18,20 @@ const HEADER_HEIGHT = 52;
  */
 export const TOOL_DRAWER_PEEK_HEIGHT = HEADER_HEIGHT + 24;
 
-/** The grey band along the drawer's bottom (and the phone's own inset below it), all that shows of it under the top row tucked away. */
-const BAND_CLASS = 'h-[calc(24px+env(safe-area-inset-bottom))] shrink-0 bg-muted';
+/** How tall the grey band under the top row is tucked away; it folds away as the drawer comes up past that. */
+const BAND_HEIGHT = 24;
+
+const foldBand = foldAway(BAND_HEIGHT, HEADER_HEIGHT);
+
+/** The band's ref callback, made once: a new one each render would reattach. */
+function bandRef(element: HTMLElement | null): () => void {
+  const unpin = pinToScreenBottom(element);
+  const unfold = foldBand(element);
+  return () => {
+    unpin?.();
+    unfold?.();
+  };
+}
 
 /** The panel's share of the window, up to a cap, under the top row. */
 function panelHeight(windowHeight: number): number {
@@ -109,7 +121,7 @@ export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqu
         {/*
           Folding out as the drawer comes up: the grey band at the bottom holds at the screen's bottom from the first; the
           tabs come up from behind it, riding under the top row until all of them shows, then hold on it; the content
-          rises with the top row, under them, until the drawer's all up.
+          rises with the top row, under them; the band folds away over the first of the way up, so it's never under the tabs.
         */}
         <div className="min-h-0 flex-1 overflow-hidden border-t border-border" inert={peeking}>
           <Tabs className="h-full gap-0" onValueChange={setTab} value={tab}>
@@ -133,7 +145,12 @@ export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqu
                 ))}
               </TabsList>
             )}
-            <div aria-hidden className={cn(BAND_CLASS, 'relative z-20', only && 'border-t border-border')} ref={pinToScreenBottom} />
+<div
+              aria-hidden
+              className={cn('relative z-20 box-content shrink-0 bg-muted pb-[env(safe-area-inset-bottom)]', only && 'border-t border-border')}
+              ref={bandRef}
+              style={{ height: BAND_HEIGHT }}
+            />
           </Tabs>
         </div>
       </DrawerContent>

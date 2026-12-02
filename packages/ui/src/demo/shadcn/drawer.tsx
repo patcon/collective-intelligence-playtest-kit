@@ -1,6 +1,7 @@
 // Vendored from shadcn/ui (base-nova style, on Base UI): https://ui.shadcn.com/r/styles/base-nova/drawer.json
 // Changed: `DrawerContent` takes `keepMounted`, for content that must outlive closing (a live iframe),
-// and `header`, drawn outside `Drawer.Content` so a mouse can drag the drawer by it, not only touch.
+// and `header`, drawn outside `Drawer.Content` so a mouse can drag the drawer by it, not only touch
+// (with one, the content is square-cornered: it's no longer the drawer's top, whose rounding it inherited).
 // And the popup drops `data-swiping:duration-0`: Base UI already sets `transition: none` on the popup
 // while a swipe is under way, and on release it clears that and the drag offset straight on the
 // element, before React drops `data-swiping`; kept, the offset's reset lands instantly, so a drawer
@@ -128,7 +129,7 @@ export function DrawerContent({
           {showSwipeHandle && <DrawerSwipeHandle />}
           {header}
           <DrawerPrimitive.Content
-            className="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none"
+            className={cn('flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none', header ? 'rounded-none' : 'rounded-[inherit]')}
             data-slot="drawer-content"
           >
             {children}
