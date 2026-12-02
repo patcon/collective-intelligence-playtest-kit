@@ -33,7 +33,7 @@ export function Participate() {
   return (
     <RoomProvider id={ID} role="participant" room={ROOM}>
       <main className="flex h-dvh flex-col">
-        <PhoneHeader title="Participant" />
+        <PhoneHeader />
         <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
           <TapCounter />
         </div>
