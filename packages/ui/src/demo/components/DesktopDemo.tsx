@@ -15,7 +15,8 @@ export function DesktopDemo({ info, emcee, participate, tools = [] }: DesktopDem
   const emceeSide: PhoneSide = { frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: emcee };
   return (
     <div className="grid h-dvh grid-cols-[minmax(0,56rem)_minmax(0,28rem)] justify-center gap-8 overflow-hidden bg-background p-6 text-foreground">
-      <div className="flex min-h-0 flex-col gap-6 overflow-y-auto">
+      {/* Room inside its scrolling edge (padded, and pulled out by as much), so what reaches past it isn't cut off: the header's home icon, focus rings. */}
+      <div className="-m-2 flex min-h-0 flex-col gap-6 overflow-y-auto p-2">
         {info}
         {tools.length > 0 && (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] items-start gap-4">
