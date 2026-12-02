@@ -41,7 +41,8 @@ function SeenToggle({ seen, onSeenChange }: { seen: boolean; onSeenChange: (seen
  * A button that slides another page in from the left, over the whole screen, to see it as someone
  * else would (an emcee previewing a participant's phone); swipe left or press close to go back. An
  * eye in the header switches between only looking on (hidden) and taking part (seen), which the
- * caller turns into a different `src`, reloading the page. Hidden, the page loads as the sheet opens
+ * caller turns into a different `src` (differing only in its hash, the page can switch without
+ * reloading, as a new address would make it). Hidden, the page loads as the sheet opens
  * and goes as it closes; seen, it stays loaded once closed, so the previewer stays in the room.
  */
 export function PreviewSheet({ src, trigger, seen, onSeenChange, label = 'Participant preview' }: PreviewSheetProps) {

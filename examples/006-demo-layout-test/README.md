@@ -25,7 +25,9 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 - `/emcee`: everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
   zeroes everyone and drops anyone gone.
 - `/emcee2`: `/emcee` with a **Preview** button, sliding `/participate` in from the left over the whole screen
-  (`PreviewSheet`). The preview joins the room while it's open, like any participant.
+  (`PreviewSheet`). It opens hidden: `/participate#observe`, joining as a viewer, not counted, with Tap disabled.
+  The eye in its header switches to seen (`#join`), a participant like any other, who stays connected once the
+  preview closes. Only the hash changes, so the page switches roles in place, without reloading.
 - `/participate`: a **Tap** button and your count. Your id is kept per tab, so a reload is still you.
 - `/emcee` and `/participate` each have a QR button top-left (`ShareQrButton`), opening that page on another device.
 

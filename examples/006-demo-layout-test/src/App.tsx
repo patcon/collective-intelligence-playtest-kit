@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { PageLoading } from './pages/PageLoading.tsx';
 
 // `/` is the demo page; rewritten before the first render, so the address bar says where you are.
 if (window.location.pathname === '/') {
@@ -10,11 +11,6 @@ const Demo = lazy(() => import('./pages/Demo.tsx').then((m) => ({ default: m.Dem
 const Demo2 = lazy(() => import('./pages/Demo2.tsx').then((m) => ({ default: m.Demo2 })));
 const Emcee = lazy(() => import('./pages/Emcee.tsx').then((m) => ({ default: m.Emcee })));
 const Participate = lazy(() => import('./pages/Participate.tsx').then((m) => ({ default: m.Participate })));
-
-/** The same spinner `index.html` shows before React starts (styled there), so loading looks continuous. */
-function PageLoading() {
-  return <div aria-label="Loading" className="page-loading" role="status" />;
-}
 
 /** The page for this path: a phone's, a demo page, or else the first demo page. */
 function Page() {

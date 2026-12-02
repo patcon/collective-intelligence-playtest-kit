@@ -1,10 +1,11 @@
-import { Button, Loader } from '@cloudflare/kumo';
+import { Button } from '@cloudflare/kumo';
 import { ArrowCounterClockwiseIcon, EyeClosedIcon, EyeIcon } from '@phosphor-icons/react';
 import { PreviewSheet } from '@playtest-kit/ui';
 import { tallyRoom } from '../room/client.ts';
 import { useState } from 'react';
-import { OBSERVE_PARAM, ROOM } from '../room/protocol.ts';
+import { JOIN_HASH, OBSERVE_HASH, ROOM } from '../room/protocol.ts';
 import { useTally } from '../room/useTally.ts';
+import { PageLoading } from './PageLoading.tsx';
 import { PhoneHeader } from './PhoneHeader.tsx';
 import { TallyList } from './TallyList.tsx';
 
@@ -14,7 +15,7 @@ function Tallies() {
   const send = useRoomSend();
   const people = useTally();
   if (!people) {
-    return <Loader />;
+    return <PageLoading />;
   }
   const total = people.reduce((sum, tally) => sum + tally.count, 0);
   return (
@@ -36,7 +37,7 @@ function Tallies() {
 /**
  * A button sliding a participant's page in over the emcee's, to see what they see. It starts hidden,
  * only looking on; the sheet's eye toggle has the emcee join as a participant (seen) and back, and
- * the button's eye follows.
+ * the button's eye follows. Only the address's hash changes, so the page switches without reloading.
  */
 function Preview() {
   const [seen, setSeen] = useState(false);
@@ -44,7 +45,7 @@ function Preview() {
     <PreviewSheet
       onSeenChange={setSeen}
       seen={seen}
-      src={seen ? '/participate' : `/participate?${OBSERVE_PARAM}`}
+      src={`/participate${seen ? JOIN_HASH : OBSERVE_HASH}`}
       trigger={(props) => (
         <Button {...props} icon={seen ? EyeIcon : EyeClosedIcon} size="sm" variant="secondary">
           Preview

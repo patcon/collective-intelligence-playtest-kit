@@ -4,10 +4,18 @@ import { renderSVG } from 'uqr';
 import { NewTabLink } from '../NewTabLink/NewTabLink.tsx';
 
 export interface ShareQrButtonProps {
-  /** The page to open. Defaults to this one, as it is when the dialog opens. */
+  /**
+   * The page to open. Defaults to this one, as it is when the dialog opens, less any hash: that's
+   * this page's own state (a preview's `#observe`), not something to hand someone else.
+   */
   url?: string;
   /** At the top of the screen, saying what the code is for. */
   title?: string;
+}
+
+function thisPage(): string {
+  const { origin, pathname, search } = window.location;
+  return `${origin}${pathname}${search}`;
 }
 
 /** Kumo's dialog is a card near the top; this makes it the whole screen instead. */
@@ -24,7 +32,7 @@ export function ShareQrButton({ url, title = 'Share this page' }: ShareQrButtonP
     <Dialog.Root>
       <Dialog.Trigger render={(props) => <Button {...props} aria-label="Show QR code" icon={QrCodeIcon} shape="square" variant="ghost" />} />
       <Dialog className={FULL_SCREEN} size="sm">
-        <ShareQrContent title={title} url={url ?? window.location.href} />
+        <ShareQrContent title={title} url={url ?? thisPage()} />
       </Dialog>
     </Dialog.Root>
   );
