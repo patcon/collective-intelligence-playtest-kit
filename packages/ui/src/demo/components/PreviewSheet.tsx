@@ -12,27 +12,27 @@ export interface PreviewSheetProps {
   src: RouteSrc;
   /** The button that opens it, as Base UI's `render`: an element, or a function of the props to spread on one. */
   trigger: DrawerPrimitive.Trigger.Props['render'];
-  /** Whether the previewer takes part, seen by the room, or only looks on, hidden. `src` should follow it. */
+  /** Whether the previewer takes part, visible to the room, or only looks on, lurking. `src` should follow it. */
   seen: boolean;
   onSeenChange: (seen: boolean) => void;
   label?: string;
 }
 
-/** The header's eye: whether the previewer is seen by the room, pressed to switch. */
+/** The header's eye, outlined to read as a button: whether the previewer is visible to the room or lurking, pressed to switch. */
 function SeenToggle({ seen, onSeenChange }: { seen: boolean; onSeenChange: (seen: boolean) => void }) {
   return (
     <Button
       aria-pressed={seen}
       onClick={() => onSeenChange(!seen)}
       size="sm"
-      title={seen ? 'You take part, as a participant. Press to only look on.' : 'You only look on. Press to take part, as a participant.'}
-      variant="ghost"
+      title={seen ? 'Visible: you take part, as a participant. Press to lurk, only looking on.' : 'Lurking: you only look on. Press to be visible, taking part as a participant.'}
+      variant="outline"
     >
       {seen ? <EyeIcon /> : <EyeClosedIcon />}
       {/* Both words in one cell, one hidden, so the button keeps the longer's width and the eye stays put. */}
       <span className="grid text-left">
-        <span className={cn('col-start-1 row-start-1', !seen && 'invisible')}>Seen</span>
-        <span className={cn('col-start-1 row-start-1', seen && 'invisible')}>Hidden</span>
+        <span className={cn('col-start-1 row-start-1', !seen && 'invisible')}>Visible</span>
+        <span className={cn('col-start-1 row-start-1', seen && 'invisible')}>Lurking</span>
       </span>
     </Button>
   );
@@ -41,10 +41,10 @@ function SeenToggle({ seen, onSeenChange }: { seen: boolean; onSeenChange: (seen
 /**
  * A button that slides another page in from the left, over the whole screen, to see it as someone
  * else would (an emcee previewing a participant's phone); swipe left or press close to go back. An
- * eye in the header switches between only looking on (hidden) and taking part (seen), which the
+ * eye in the header switches between only looking on (lurking) and taking part (visible), which the
  * caller turns into a different `src` (differing only in its hash, the page can switch without
- * reloading, as a new address would make it). Hidden, the page loads as the sheet opens
- * and goes as it closes; seen, it stays loaded once closed, so the previewer stays in the room.
+ * reloading, as a new address would make it). Lurking, the page loads as the sheet opens
+ * and goes as it closes; visible, it stays loaded once closed, so the previewer stays in the room.
  */
 export function PreviewSheet({ src, trigger, seen, onSeenChange, label = 'Participant preview' }: PreviewSheetProps) {
   const [frameRef, covered] = useFrameOverlay();

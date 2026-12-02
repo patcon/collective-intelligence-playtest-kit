@@ -31,3 +31,19 @@ export const Reconnecting: Story = {
     await expect(within(canvasElement).getByRole('img', { name: 'Reconnecting' })).toBeVisible();
   },
 };
+
+/** Connected but only looking on (as in an emcee's preview): grey, as the room can't see this device. */
+export const Lurking: Story = {
+  args: { lurking: true },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('img', { name: /^Connected, lurking/ })).toBeVisible();
+  },
+};
+
+/** Lurking changes only connected's colour: connecting is amber either way. */
+export const LurkingWhileConnecting: Story = {
+  args: { lurking: true, status: 'connecting' },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('img', { name: 'Connecting' })).toBeVisible();
+  },
+};

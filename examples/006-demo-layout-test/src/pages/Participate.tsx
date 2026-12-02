@@ -67,7 +67,7 @@ export function Participate() {
       <TallyListener onPeople={setPeople} />
       {people ? (
         <main className="flex h-dvh flex-col">
-          <PhoneHeader />
+          <PhoneHeader lurking={observing} />
           <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
             <TapCounter observing={observing} people={people} />
           </div>
