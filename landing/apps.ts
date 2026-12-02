@@ -27,4 +27,9 @@ export const APPS: ReadonlyArray<ListedApp> = [
     title: '005 · Arrivals',
     blurb: 'An immersive, in-person audiovisual experience, from the moment people first open the page: every phone’s light and sound build together as everyone arrives.',
   },
+  {
+    stack: '006-demo-layout-test',
+    title: '006 · Demo layout test',
+    blurb: 'A testbed for how demos show the emcee’s and a participant’s phones side by side, with a drawer of demo tools, around a shared tap counter.',
+  },
 ];
