@@ -3,9 +3,10 @@ import { ArrowCounterClockwiseIcon, EyeClosedIcon, EyeIcon } from '@phosphor-ico
 import { ColorModeToggle, PreviewSheet } from '@playtest-kit/ui';
 import { tallyRoom } from '../room/client.ts';
 import { useState } from 'react';
-import { JOIN_HASH, OBSERVE_HASH, ROOM } from '../room/protocol.ts';
+import { ROOM } from '../room/protocol.ts';
 import { useTally } from '../room/useTally.ts';
 import { PageLoading } from './PageLoading.tsx';
+import { ParticipantView } from './ParticipantView.tsx';
 import { PhoneHeader } from './PhoneHeader.tsx';
 import { TallyList } from './TallyList.tsx';
 
@@ -35,9 +36,9 @@ function Tallies() {
 }
 
 /**
- * A button sliding a participant's page in over the emcee's, to see what they see. It starts hidden,
- * only looking on; the sheet's eye toggle has the emcee join as a participant (seen) and back, and
- * the button's eye follows. Only the address's hash changes, so the page switches without reloading.
+ * A button sliding a participant's view in over the emcee's, to see what they see: the view itself,
+ * with its own connection to the room, not a page in a frame. It starts lurking, only looking on; the
+ * sheet's eye toggle has the emcee join as a participant (visible) and back, and the button's eye follows.
  */
 function Preview() {
   const [seen, setSeen] = useState(false);
@@ -45,13 +46,14 @@ function Preview() {
     <PreviewSheet
       onSeenChange={setSeen}
       seen={seen}
-      src={`/participate${seen ? JOIN_HASH : OBSERVE_HASH}`}
       trigger={(props) => (
         <Button {...props} icon={seen ? EyeIcon : EyeClosedIcon} size="sm" variant="secondary">
           Preview
         </Button>
       )}
-    />
+    >
+      <ParticipantView inPreview lurking={!seen} />
+    </PreviewSheet>
   );
 }
 

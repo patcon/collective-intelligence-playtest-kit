@@ -1,18 +1,16 @@
 import type { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 import { EyeClosedIcon, EyeIcon, XIcon } from '@phosphor-icons/react';
-import { useFrameOverlay } from '../hooks/useFrameOverlay.ts';
+import type { ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
 import { Button } from '../shadcn/button.tsx';
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../shadcn/drawer.tsx';
-import type { RouteSrc } from '../types.ts';
-import { RouteFrame } from './RouteFrame.tsx';
 
 export interface PreviewSheetProps {
-  /** The page to preview, such as `/participate`. */
-  src: RouteSrc;
+  /** What to preview, such as a participant's view: rendered in the sheet itself, not a page in a frame. */
+  children: ReactNode;
   /** The button that opens it, as Base UI's `render`: an element, or a function of the props to spread on one. */
   trigger: DrawerPrimitive.Trigger.Props['render'];
-  /** Whether the previewer takes part, visible to the room, or only looks on, lurking. `src` should follow it. */
+  /** Whether the previewer takes part, visible to the room, or only looks on, lurking. `children` should follow it. */
   seen: boolean;
   onSeenChange: (seen: boolean) => void;
   label?: string;
@@ -39,15 +37,13 @@ function SeenToggle({ seen, onSeenChange }: { seen: boolean; onSeenChange: (seen
 }
 
 /**
- * A button that slides another page in from the left, over the whole screen, to see it as someone
+ * A button that slides another view in from the left, over the whole screen, to see it as someone
  * else would (an emcee previewing a participant's phone); swipe left or press close to go back. An
  * eye in the header switches between only looking on (lurking) and taking part (visible), which the
- * caller turns into a different `src` (differing only in its hash, the page can switch without
- * reloading, as a new address would make it). Lurking, the page loads as the sheet opens
- * and goes as it closes; visible, it stays loaded once closed, so the previewer stays in the room.
+ * caller passes on to `children`. Lurking, the view mounts as the sheet opens and goes as it closes;
+ * visible, it stays mounted once closed, so the previewer stays in the room.
  */
-export function PreviewSheet({ src, trigger, seen, onSeenChange, label = 'Participant preview' }: PreviewSheetProps) {
-  const [frameRef, covered] = useFrameOverlay();
+export function PreviewSheet({ children, trigger, seen, onSeenChange, label = 'Participant preview' }: PreviewSheetProps) {
   return (
     <Drawer swipeDirection="left">
       <DrawerTrigger render={trigger} />
@@ -55,15 +51,14 @@ export function PreviewSheet({ src, trigger, seen, onSeenChange, label = 'Partic
         className="data-[swipe-axis=x]:[--drawer-content-width:100%] data-[swipe-axis=x]:sm:[--drawer-content-width:100%] data-[swipe-direction=left]:rounded-none data-[swipe-direction=left]:border-r-0"
         keepMounted={seen}
       >
-        {/* Stepped back while the page in it is covered (its QR code), so only that closes it. */}
-        <div className={cn('flex h-10 shrink-0 items-center gap-1 border-b border-border bg-muted px-2 transition-opacity', covered && 'opacity-40')} inert={covered}>
+        <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-muted px-2">
           <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">{label}</DrawerTitle>
           <SeenToggle onSeenChange={onSeenChange} seen={seen} />
           <DrawerClose render={<Button aria-label={`Close ${label.toLowerCase()}`} size="icon-sm" variant="ghost" />}>
             <XIcon />
           </DrawerClose>
         </div>
-        <RouteFrame className="min-h-0 flex-1" ref={frameRef} src={src} title={label} />
+        <div className="min-h-0 flex-1">{children}</div>
       </DrawerContent>
     </Drawer>
   );

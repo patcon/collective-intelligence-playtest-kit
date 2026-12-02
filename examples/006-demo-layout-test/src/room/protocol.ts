@@ -20,12 +20,8 @@ export function isRole(value: unknown): value is Role {
   return value === 'participant' || value === 'host' || value === 'viewer';
 }
 
-/**
- * On `/participate`, this hash opens the page as a viewer rather than a participant, and `JOIN_HASH`
- * as a participant again. A hash, not a query, so switching between them doesn't reload the page.
- */
+/** On `/participate`, this hash opens the page as a viewer rather than a participant (as a lurking emcee would). */
 export const OBSERVE_HASH = '#observe';
-export const JOIN_HASH = '#join';
 
 /** What a client sends: a participant taps; the host resets. The room ignores the other role's. */
 export type ClientMessage = { type: 'increment' } | { type: 'reset' };

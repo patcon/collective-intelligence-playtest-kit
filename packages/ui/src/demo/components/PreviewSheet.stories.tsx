@@ -3,28 +3,37 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect, screen, userEvent } from 'storybook/test';
 import { Button } from '../shadcn/button.tsx';
-import { storyPage } from '../storyPages.ts';
 import { PreviewSheet } from './PreviewSheet.tsx';
 
-/** The sheet with its trigger, its page standing in for `/participate`, visible or lurking. */
+/** A stand-in for a participant's view, following whether the previewer is visible or lurking. */
+function StandInParticipant({ seen }: { seen: boolean }) {
+  return (
+    <div className={`grid h-full place-items-center text-neutral-900 ${seen ? 'bg-green-200' : 'bg-blue-200'}`}>
+      {seen ? 'Participant, visible' : 'Participant, lurking'}
+    </div>
+  );
+}
+
+/** The sheet with its trigger, around a stand-in participant's view, visible or lurking. */
 function PreviewSheetStage({ initialSeen }: { initialSeen: boolean }) {
   const [seen, setSeen] = useState(initialSeen);
   return (
     <PreviewSheet
       onSeenChange={setSeen}
       seen={seen}
-      src={seen ? storyPage('Participant, visible', '#bbf7d0') : storyPage('Participant, lurking', '#bfdbfe')}
       trigger={
         <Button size="sm" variant="outline">
           <EyeIcon /> Preview
         </Button>
       }
-    />
+    >
+      <StandInParticipant seen={seen} />
+    </PreviewSheet>
   );
 }
 
 /**
- * The emcee header's Preview: slides a participant's page in from the left, over the whole screen.
+ * The emcee header's Preview: slides a participant's view in from the left, over the whole screen.
  * The eye in its header switches between only looking on (lurking) and taking part (visible).
  */
 const meta = {

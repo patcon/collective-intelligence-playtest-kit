@@ -27,10 +27,12 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
   Simulator. Either way, the participant's page is only the emcee's own Preview.
 - `/emcee`: a light/dark/auto toggle in its header (`ColorModeToggle`, on `/emcee2` too, demo or not), everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
   zeroes everyone and drops anyone gone.
-- `/emcee2`: `/emcee` with a **Preview** button, sliding `/participate` in from the left over the whole screen
-  (`PreviewSheet`). It opens lurking: `/participate#observe`, joining as a viewer, not counted, with Tap disabled.
-  The eye in its header switches to visible (`#join`), a participant like any other, who stays connected once the
-  preview closes. Only the hash changes, so the page switches roles in place, without reloading.
+- `/emcee2`: `/emcee` with a **Preview** button, sliding a participant's view in from the left over the whole
+  screen (`PreviewSheet`). It's the view itself (`ParticipantView`, as `/participate` shows), with its own
+  connection to the room, not the page in a frame. It opens lurking: joining as a viewer, not counted, with Tap
+  disabled. The eye in its header switches to visible, a participant like any other, who stays connected once the
+  preview closes. It has no QR button, which would share the emcee's page.
+- `/participate#observe`: `/participate` lurking, as a viewer.
 - `/participate`: a **Tap** button and your count. Your id is kept per tab, so a reload is still you.
 - `/emcee` and `/participate` each have a QR button top-left (`ShareQrButton`), opening that page on another device.
 

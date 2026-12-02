@@ -9,7 +9,7 @@ type FrameRef = (frame: HTMLIFrameElement | null) => () => void;
 /**
  * The shell's panels (see `reduceDemoPanels`), changed by requests from the page in the frame given
  * the returned ref (see `requestDemoPanel`), and by the shell's own controls through `dispatch`. A
- * ref callback made once, as in `useFrameOverlay`.
+ * ref callback made once, as in `useElementSize`.
  */
 export function useDemoPanelRequests(): [ref: FrameRef, panels: DemoPanels, dispatch: ActionDispatch<[DemoPanelsAction]>] {
   const [panels, dispatch] = useReducer(reduceDemoPanels, INITIAL_DEMO_PANELS);

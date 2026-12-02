@@ -2,7 +2,6 @@ import { Button, Dialog, LinkButton } from '@cloudflare/kumo';
 import { ArrowSquareOutIcon, QrCodeIcon } from '@phosphor-icons/react';
 import { renderSVG } from 'uqr';
 import { CopyButton } from '../CopyButton/CopyButton.tsx';
-import { announceOverlay } from '../frameOverlay/frameOverlay.ts';
 
 export interface ShareQrButtonProps {
   /**
@@ -26,12 +25,11 @@ const FULL_SCREEN =
 /**
  * An icon button opening a QR code for a page, over the whole screen and as large as fits, so someone
  * else can scan it from across a table, or you can carry on from another device. For the corner of a
- * page meant to be used on a phone. In a frame (a demo's phone, or an emcee's preview), it tells the
- * page around it while it's up, so that page's own controls step back (see `announceOverlay`).
+ * page meant to be used on a phone.
  */
 export function ShareQrButton({ url, title = 'Share this page' }: ShareQrButtonProps) {
   return (
-    <Dialog.Root onOpenChange={announceOverlay}>
+    <Dialog.Root>
       <Dialog.Trigger render={(props) => <Button {...props} aria-label="Show QR code" icon={QrCodeIcon} shape="square" variant="ghost" />} />
       <Dialog className={FULL_SCREEN} size="sm">
         <ShareQrContent title={title} url={url ?? thisPage()} />
