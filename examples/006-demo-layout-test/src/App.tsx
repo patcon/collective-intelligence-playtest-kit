@@ -1,18 +1,15 @@
 import { lazy, Suspense } from 'react';
 import { PageLoading } from './pages/PageLoading.tsx';
 
-// `/` is the demo page; rewritten before the first render, so the address bar says where you are.
-if (window.location.pathname === '/') {
-  window.history.replaceState(null, '', '/demo');
-}
-
 // Each page is its own chunk, so phones on `/participate` or `/emcee` don't download the demo shell and vice versa.
 const Demo = lazy(() => import('./pages/Demo.tsx').then((m) => ({ default: m.Demo })));
+const Landing = lazy(() => import('./pages/Landing.tsx').then((m) => ({ default: m.Landing })));
+const Compare = lazy(() => import('./pages/Compare.tsx').then((m) => ({ default: m.Compare })));
 const Demo2 = lazy(() => import('./pages/Demo2.tsx').then((m) => ({ default: m.Demo2 })));
 const Emcee = lazy(() => import('./pages/Emcee.tsx').then((m) => ({ default: m.Emcee })));
 const Participate = lazy(() => import('./pages/Participate.tsx').then((m) => ({ default: m.Participate })));
 
-/** The page for this path: a phone's, a demo page, or else the first demo page. */
+/** The page for this path: a phone's, a demo page, or else the landing page. */
 function Page() {
   switch (window.location.pathname.replace(/\/$/, '')) {
     case '/participate':
@@ -21,10 +18,14 @@ function Page() {
       return <Emcee />;
     case '/emcee2':
       return <Emcee withPreview />;
+    case '/demo':
+      return <Demo />;
     case '/demo2':
       return <Demo2 />;
+    case '/compare':
+      return <Compare />;
     default:
-      return <Demo />;
+      return <Landing />;
   }
 }
 
