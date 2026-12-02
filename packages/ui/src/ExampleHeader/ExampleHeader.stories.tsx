@@ -30,7 +30,7 @@ export const WithDescription: Story = {
   args: { backHref: 'https://example.test/', children: 'Phones as valence remotes, streaming to a room.' },
 };
 
-/** With no landing page to go back to (no `VITE_LANDING_URL`, as in local dev), there's no back icon. */
+/** With no landing page to go back to (no `VITE_LANDING_URL`, as in local dev), there's no home icon. */
 export const NoLandingPage: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('link', { name: 'All examples' })).toBeNull();

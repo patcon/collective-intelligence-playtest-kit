@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, CodeIcon } from '@phosphor-icons/react';
+import { GithubLogoIcon, HouseIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
 /** The repo's examples folder on GitHub; an example's source is its subfolder. */
@@ -18,33 +18,36 @@ export interface ExampleHeaderProps {
   badge?: ReactNode;
   /** A line or two under the title. */
   children?: ReactNode;
-  /** Where the back icon goes. Defaults to the landing page (`VITE_LANDING_URL`); without one there's no back icon. */
+  /** Where the home icon goes. Defaults to the landing page (`VITE_LANDING_URL`); without one there's no home icon. */
   backHref?: string;
 }
 
 const ICON_LINK = 'flex size-8 shrink-0 items-center justify-center rounded-md text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default';
 
-/** An example's page header: back to the landing page, its title (and a badge), and a link to its source on GitHub. */
+/**
+ * An example's page header: home to the landing page, its title (and a badge), and right after them a
+ * link to its source on GitHub. Nothing's pushed to the far right, so it sits well in a dialog, beside its close button.
+ */
 export function ExampleHeader({ title, example, badge, children, backHref = landingUrl() }: ExampleHeaderProps) {
   return (
     <header className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
         {backHref && (
           <a aria-label="All examples" className={`-ml-2 ${ICON_LINK}`} href={backHref} title="All examples">
-            <ArrowLeftIcon size={20} />
+            <HouseIcon size={20} />
           </a>
         )}
         <h1 className="text-xl font-semibold">{title}</h1>
         {badge}
         <a
           aria-label="Source on GitHub (opens in a new tab)"
-          className={`ml-auto ${ICON_LINK}`}
+          className={ICON_LINK}
           href={`${EXAMPLES_URL}/${example}`}
           rel="noreferrer"
           target="_blank"
           title="Source on GitHub"
         >
-          <CodeIcon size={20} />
+          <GithubLogoIcon size={20} />
         </a>
       </div>
       {children && <div className="max-w-2xl text-sm text-kumo-subtle">{children}</div>}
