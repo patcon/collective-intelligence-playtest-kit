@@ -18,9 +18,12 @@ function thisPage(): string {
   return `${origin}${pathname}${search}`;
 }
 
-/** Kumo's dialog is a card near the top; this makes it the whole screen instead. */
+/**
+ * Kumo's dialog is a card near the top; this makes it the whole screen instead. Kumo sets it no
+ * stacking layer, so it's lifted above drawers and sheets (`z-50`), such as an emcee's preview it may open from.
+ */
 const FULL_SCREEN =
-  'inset-0 top-0 left-0 flex h-dvh max-h-none w-full max-w-none translate-x-0 flex-col items-center gap-6 rounded-none bg-kumo-base px-6 pt-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] ring-0 sm:top-0 sm:max-h-none sm:w-full';
+  'z-60 inset-0 top-0 left-0 flex h-dvh max-h-none w-full max-w-none translate-x-0 flex-col items-center gap-6 rounded-none bg-kumo-base px-6 pt-10 pb-[max(1.5rem,env(safe-area-inset-bottom))] ring-0 sm:top-0 sm:max-h-none sm:w-full';
 
 /**
  * An icon button opening a QR code for a page, over the whole screen and as large as fits, so someone
