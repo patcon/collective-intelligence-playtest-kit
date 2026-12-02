@@ -73,6 +73,10 @@ function ToolDrawerStage({ tools, initial, squeezed = false }: StageProps) {
 const meta = {
   component: ToolDrawerStage,
   title: 'Demo/ToolDrawer',
+  // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
+  tags: ['!autodocs'],
+  // A phone's screen, as the drawer is the phone demo shell's: Storybook's "Large mobile".
+  globals: { viewport: { isRotated: false, value: 'mobile2' } },
   parameters: { layout: 'fullscreen' },
   args: { initial: 'open', tools: [SIMULATOR, PLACEHOLDER] },
   // Keyed, so switching stories starts each drawer afresh rather than carrying the last one's state over.

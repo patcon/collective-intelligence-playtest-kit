@@ -30,6 +30,10 @@ function PreviewSheetStage({ initialSeen }: { initialSeen: boolean }) {
 const meta = {
   component: PreviewSheetStage,
   title: 'Demo/PreviewSheet',
+  // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
+  tags: ['!autodocs'],
+  // A phone's screen, as the preview is an emcee's phone's: Storybook's "Large mobile".
+  globals: { viewport: { isRotated: false, value: 'mobile2' } },
   args: { initialSeen: false },
 } satisfies Meta<typeof PreviewSheetStage>;
 

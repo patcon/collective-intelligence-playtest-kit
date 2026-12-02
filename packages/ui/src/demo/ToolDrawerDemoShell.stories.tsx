@@ -11,8 +11,12 @@ import { ToolDrawerDemoShell } from './ToolDrawerDemoShell.tsx';
 const meta = {
   component: ToolDrawerDemoShell,
   title: 'Demo/ToolDrawerDemoShell',
+  // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
+  tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
   args: {
+    // The addresses the stand-in pages stand in for, for the phone's address bar.
+    addresses: { emcee: 'https://example.com/emcee' },
     emcee: storyPage('Emcee', '#fde68a'),
     info: (
       <div>
@@ -28,7 +32,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Wide enough for the desktop layout: one phone, with no switch, beside the info and tools. */
-export const Desktop: Story = {
+export const DesktopOneScreen: Story = {
+  name: 'Desktop, one-screen',
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('region', { name: 'Simulator' })).toBeVisible();
