@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useWindowHeight } from '../hooks/useWindowHeight.ts';
 import { cn } from '../lib/cn.ts';
 import { foldAway, pinToScreenBottom } from '../lib/followDrawer.ts';
-import type { ToolsDrawerState } from '../lib/demoPanels.ts';
+import type { ToolsDrawerState } from '../lib/toolDrawerState.ts';
 import { Button } from '../shadcn/button.tsx';
 import { Drawer, DrawerContent, DrawerTitle } from '../shadcn/drawer.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../shadcn/tabs.tsx';
@@ -46,11 +46,11 @@ export function toolDrawerCover(state: ToolsDrawerState, windowHeight: number): 
   return state === 'peek' ? TOOL_DRAWER_PEEK_HEIGHT : HEADER_HEIGHT + panelHeight(windowHeight);
 }
 
-interface ToolDrawerProps {
+export interface ToolDrawerProps {
   tools: ReadonlyArray<DemoTool>;
   state: ToolsDrawerState;
   onStateChange: (state: ToolsDrawerState) => void;
-  /** The drawer settled at the peek or open, by a swipe, or by itself on closing (see `reduceDemoPanels`). */
+  /** The drawer settled at the peek or open, by a swipe, or by itself on closing (see `reduceToolDrawer`). */
   onSnap: (state: Exclude<ToolsDrawerState, 'hidden'>) => void;
   /** Whether the page behind makes room for the drawer rather than going under it; the header's toggle sets it. */
   squeeze: boolean;

@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useDemoPanelRequests } from '../hooks/useDemoPanelRequests.ts';
-import { useWindowHeight } from '../hooks/useWindowHeight.ts';
+import { useToolDrawer } from '../hooks/useToolDrawer.ts';
 import type { ToolDrawerDemoShellProps } from '../types.ts';
 import { InfoDialog } from './InfoDialog.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
-import { ToolDrawer, toolDrawerCover } from './ToolDrawer.tsx';
+import { ToolDrawer } from './ToolDrawer.tsx';
 
 /**
  * The demo on a phone, second take: the emcee's page alone fills the screen (the participant's is
@@ -15,27 +15,21 @@ import { ToolDrawer, toolDrawerCover } from './ToolDrawer.tsx';
  * drawer does.
  */
 export function MobileToolDrawerDemo({ info, emcee, tools = [] }: ToolDrawerDemoShellProps) {
-  const [frameRef, panels, dispatch] = useDemoPanelRequests();
-  const [squeeze, setSqueeze] = useState(false);
-  const cover = toolDrawerCover(panels.tools, useWindowHeight());
+  const drawer = useToolDrawer();
+  const [infoOpen, setInfoOpen] = useState(false);
+  const toggleInfo = useCallback(() => setInfoOpen((open) => !open), []);
+  const frameRef = useDemoPanelRequests({ info: toggleInfo, tools: drawer.toggle });
   return (
     <div className="relative h-dvh bg-background text-foreground">
       {/* The page's bottom edge moves with the drawer's own timing, so what's centred in it glides rather than jumps. */}
       <div
         className="absolute inset-x-0 top-0 transition-[bottom] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-        style={{ bottom: squeeze ? cover : 0 }}
+        style={{ bottom: drawer.room }}
       >
         <RouteFrame demoControls ref={frameRef} src={emcee} title="Emcee view" />
       </div>
-      <ToolDrawer
-        onSnap={(state) => dispatch({ state, type: 'snapped' })}
-        onSqueezeChange={setSqueeze}
-        onStateChange={(state) => dispatch({ state, type: 'tools' })}
-        squeeze={squeeze}
-        state={panels.tools}
-        tools={tools}
-      />
-      <InfoDialog info={info} onOpenChange={(open) => dispatch({ open, type: 'info' })} open={panels.info} />
+      <ToolDrawer {...drawer.drawerProps} tools={tools} />
+      <InfoDialog info={info} onOpenChange={setInfoOpen} open={infoOpen} />
     </div>
   );
 }

@@ -1,13 +1,11 @@
 import { PuzzlePieceIcon, RobotIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useReducer, useState } from 'react';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
-import { useWindowHeight } from '../hooks/useWindowHeight.ts';
-import { reduceDemoPanels } from '../lib/demoPanels.ts';
-import type { ToolsDrawerState } from '../lib/demoPanels.ts';
+import { useToolDrawer } from '../hooks/useToolDrawer.ts';
+import type { ToolsDrawerState } from '../lib/toolDrawerState.ts';
 import { Button } from '../shadcn/button.tsx';
 import type { DemoTool } from '../types.ts';
-import { ToolDrawer, toolDrawerCover } from './ToolDrawer.tsx';
+import { ToolDrawer } from './ToolDrawer.tsx';
 
 const SIMULATOR: DemoTool = {
   content: (
@@ -36,31 +34,22 @@ interface StageProps {
   squeezed?: boolean;
 }
 
-/** The drawer over a stand-in page, wired as the phone demo shell wires it, with the page's gear as a button. */
+/** The drawer over a stand-in page, with a button for the page's gear, as an app page would use it (`useToolDrawer`). */
 function ToolDrawerStage({ tools, initial, squeezed = false }: StageProps) {
-  const [panels, dispatch] = useReducer(reduceDemoPanels, { info: false, tools: initial });
-  const [squeeze, setSqueeze] = useState(squeezed);
-  const cover = toolDrawerCover(panels.tools, useWindowHeight());
+  const drawer = useToolDrawer(initial, squeezed);
   return (
     <div className="relative h-dvh bg-background text-foreground">
       <div
         className="absolute inset-x-0 top-0 flex flex-col items-center justify-between gap-4 bg-amber-100 p-6 text-neutral-900 transition-[bottom] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{ bottom: squeeze ? cover : 0 }}
+        style={{ bottom: drawer.room }}
       >
         {/* The id names it in Storybook's Interactions panel, which otherwise lists its classes. */}
-        <Button id="page-gear" onClick={() => dispatch({ panel: 'tools', type: 'requested' })} variant="outline">
+        <Button id="page-gear" onClick={drawer.toggle} variant="outline">
           The page’s gear
         </Button>
         <p className="text-sm">The page’s bottom edge</p>
       </div>
-      <ToolDrawer
-        onSnap={(state) => dispatch({ state, type: 'snapped' })}
-        onSqueezeChange={setSqueeze}
-        onStateChange={(state) => dispatch({ state, type: 'tools' })}
-        squeeze={squeeze}
-        state={panels.tools}
-        tools={tools}
-      />
+      <ToolDrawer {...drawer.drawerProps} tools={tools} />
     </div>
   );
 }
