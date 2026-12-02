@@ -35,6 +35,8 @@ export type { JoinParticipatePanelProps } from './JoinParticipatePanel/JoinParti
 export { JoinQrCode } from './JoinQrCode/JoinQrCode.tsx';
 export { NewTabLink } from './NewTabLink/NewTabLink.tsx';
 export { RoomStatusBadge } from './RoomStatusBadge/RoomStatusBadge.tsx';
+export { EmceeLayout } from './EmceeLayout/EmceeLayout.tsx';
+export type { EmceeLayoutProps } from './EmceeLayout/EmceeLayout.tsx';
 export { PhoneHeader } from './PhoneHeader/PhoneHeader.tsx';
 export type { PhoneHeaderProps } from './PhoneHeader/PhoneHeader.tsx';
 export { RoomStatusDot } from './RoomStatusDot/RoomStatusDot.tsx';

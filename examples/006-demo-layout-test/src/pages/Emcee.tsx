@@ -1,13 +1,12 @@
 import { Button } from '@cloudflare/kumo';
 import { ArrowCounterClockwiseIcon, EyeClosedIcon, EyeIcon } from '@phosphor-icons/react';
-import { ColorModeToggle, PreviewSheet } from '@playtest-kit/ui';
+import { ColorModeToggle, EmceeLayout, PreviewSheet } from '@playtest-kit/ui';
 import { tallyRoom } from '../room/client.ts';
 import { useState } from 'react';
 import { ROOM } from '../room/protocol.ts';
 import { useTally } from '../room/useTally.ts';
 import { PageLoading } from './PageLoading.tsx';
 import { ParticipantView } from './ParticipantView.tsx';
-import { RoomPhoneHeader } from './PhoneHeader.tsx';
 import { TallyList } from './TallyList.tsx';
 
 const { RoomProvider, useRoomSend } = tallyRoom;
@@ -64,20 +63,27 @@ function Preview() {
 export function Emcee({ withPreview = false }: { withPreview?: boolean }) {
   return (
     <RoomProvider role="host" room={ROOM}>
-      <main className="flex h-dvh flex-col">
-        <RoomPhoneHeader
-          actions={
-            <>
-              {withPreview && <Preview />}
-              <ColorModeToggle />
-            </>
-          }
-          title="Emcee"
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
-          <Tallies />
-        </div>
-      </main>
+      <EmceeScreen withPreview={withPreview} />
     </RoomProvider>
+  );
+}
+
+/** The page inside the room, so its header's dot can follow the connection. */
+function EmceeScreen({ withPreview }: { withPreview: boolean }) {
+  return (
+    <EmceeLayout
+      actions={
+        <>
+          {withPreview && <Preview />}
+          <ColorModeToggle />
+        </>
+      }
+      status={tallyRoom.useRoomStatus()}
+      title="Emcee"
+    >
+      <main className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <Tallies />
+      </main>
+    </EmceeLayout>
   );
 }
