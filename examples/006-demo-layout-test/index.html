@@ -4,8 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Demo layout test</title>
+    <!--
+      Inline, before anything else: the colour mode picked (see startColorMode, which takes over once the
+      app loads), so a page loading in dark mode, a demo's preview included, isn't white until it does.
+    -->
+    <script>
+      try {
+        const stored = localStorage.getItem('playtest-kit:color-mode');
+        const dark = stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+      } catch {}
+    </script>
     <!-- Inline, so the loading spinner shows before any script or stylesheet arrives. -->
     <style>
+      :root[data-mode='dark'] {
+        color-scheme: dark;
+      }
       .page-loading {
         position: fixed;
         inset: 0;
