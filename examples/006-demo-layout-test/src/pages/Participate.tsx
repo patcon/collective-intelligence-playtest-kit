@@ -1,10 +1,11 @@
 import { Button } from '@cloudflare/kumo';
 import { sessionId } from '@playtest-kit/common';
-import { HandTapIcon } from '@phosphor-icons/react';
+import { HandTapIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import { useState, useSyncExternalStore } from 'react';
 import { tallyRoom } from '../room/client.ts';
 import { OBSERVE_HASH, ROOM } from '../room/protocol.ts';
 import type { Tally } from '../room/protocol.ts';
+import { participantCount } from './participantCount.ts';
 import { PageLoading } from './PageLoading.tsx';
 import { PhoneHeader } from './PhoneHeader.tsx';
 
@@ -44,6 +45,10 @@ function TapCounter({ people, observing }: { people: ReadonlyArray<Tally>; obser
       >
         Tap
       </Button>
+      <p className="flex items-center gap-1.5 text-sm text-kumo-subtle">
+        <UsersThreeIcon aria-hidden size={16} />
+        {participantCount(people.filter((tally) => tally.connected).length)}
+      </p>
     </>
   );
 }
