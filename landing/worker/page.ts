@@ -3,6 +3,8 @@ export interface DeployedApp {
   readonly title: string;
   readonly blurb: string;
   readonly url: string;
+  /** The page on `url` its card links to, such as `/demo`. */
+  readonly path: string;
 }
 
 /** An app's fields, before they're checked. */
@@ -10,21 +12,22 @@ interface RawApp {
   title?: unknown;
   blurb?: unknown;
   url?: unknown;
+  path?: unknown;
 }
 
 function isDeployedApp(value: unknown): value is DeployedApp {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
-  const { title, blurb, url }: RawApp = value;
-  return typeof title === 'string' && typeof blurb === 'string' && typeof url === 'string';
+  const { title, blurb, url, path }: RawApp = value;
+  return typeof title === 'string' && typeof blurb === 'string' && typeof url === 'string' && typeof path === 'string';
 }
 
 /** Parses `env.APPS` (JSON written by alchemy.run.ts), throwing if it isn't a list of apps. */
 export function parseApps(raw: string): Array<DeployedApp> {
   const value: unknown = JSON.parse(raw);
   if (!Array.isArray(value) || !value.every(isDeployedApp)) {
-    throw new TypeError('env.APPS is not a list of { title, blurb, url }');
+    throw new TypeError('env.APPS is not a list of { title, blurb, url, path }');
   }
   return value;
 }
@@ -41,8 +44,8 @@ function escapeHtml(text: string): string {
   return text.replaceAll(/[&<>"']/g, (char) => ESCAPES.get(char) ?? char);
 }
 
-function renderApp({ title, blurb, url }: DeployedApp): string {
-  const link = url ? `<a href="${escapeHtml(new URL('/demo', url).href)}">Open the demo</a>` : '<span>Not deployed yet</span>';
+function renderApp({ title, blurb, url, path }: DeployedApp): string {
+  const link = url ? `<a href="${escapeHtml(new URL(path, url).href)}">Open the demo</a>` : '<span>Not deployed yet</span>';
   return `<li>
     <h2>${escapeHtml(title)}</h2>
     <p>${escapeHtml(blurb)}</p>
@@ -76,7 +79,7 @@ const STYLES = `
   a { color: var(--link); font-weight: 600; }
 `;
 
-/** The whole landing page: one card per app, linking to its demo page, under a title with a link to the repo. */
+/** The whole landing page: one card per app, linking to its demo page (its `path`), under a title with a link to the repo. */
 export function renderPage(apps: ReadonlyArray<DeployedApp>): string {
   return `<!doctype html>
 <html lang="en">

@@ -3,6 +3,8 @@ export interface ListedApp {
   readonly stack: string;
   readonly title: string;
   readonly blurb: string;
+  /** The page its card links to, `/demo` if not given. */
+  readonly path?: string;
 }
 
 /** Each must be deployed (to the same stage) before the landing page, which reads its URL from Alchemy's state. */
@@ -30,6 +32,8 @@ export const APPS: ReadonlyArray<ListedApp> = [
   {
     stack: '006-demo-layout-test',
     title: '006 · Demo layout test',
+    // Its own landing page, to pick between its demo shells (`/demo`, `/demo2`) and the rest.
+    path: '/',
     blurb: 'A testbed for how demos show the emcee’s and a participant’s phones side by side, with a drawer of demo tools, around a shared tap counter.',
   },
 ];

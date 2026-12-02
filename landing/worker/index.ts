@@ -1,7 +1,7 @@
 import { parseApps, renderPage } from './page.ts';
 
 interface Env {
-  /** JSON list of `{ title, blurb, url }`, written by alchemy.run.ts from each app's deployed URL. */
+  /** JSON list of `{ title, blurb, url, path }`, written by alchemy.run.ts from each app's deployed URL. */
   readonly APPS: string;
 }
 

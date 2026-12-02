@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseApps, renderPage } from './page.ts';
 
-const app = { title: 'One', blurb: 'First app', url: 'https://one.example.workers.dev' };
+const app = { title: 'One', blurb: 'First app', url: 'https://one.example.workers.dev', path: '/demo' };
 
 describe('parseApps', () => {
   it('accepts a list of apps', () => {
@@ -17,6 +17,10 @@ describe('parseApps', () => {
 describe('renderPage', () => {
   it("links to each app's demo page", () => {
     expect(renderPage([app])).toContain('href="https://one.example.workers.dev/demo"');
+  });
+
+  it('links to another page of an app when its path says so', () => {
+    expect(renderPage([{ ...app, path: '/' }])).toContain('href="https://one.example.workers.dev/"');
   });
 
   it('escapes text from state', () => {
