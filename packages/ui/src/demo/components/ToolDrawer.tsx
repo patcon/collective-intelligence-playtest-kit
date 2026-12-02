@@ -112,7 +112,15 @@ export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqu
       disablePointerDismissal
       modal={false}
       onOpenChange={(open) => onStateChange(open ? 'open' : 'hidden')}
-      onSnapPointChange={(point) => onSnap(point === peek ? 'peek' : 'open')}
+      onSnapPointChange={(point, details) => {
+        if (point !== null) {
+          onSnap(point === peek ? 'peek' : 'open');
+        } else if (!peeking) {
+          // A swipe that would throw it off the screen from open stops at the peek; only from there does one hide it.
+          details.cancel();
+          onSnap('peek');
+        }
+      }}
       open={state !== 'hidden'}
       snapPoint={peeking ? peek : full}
       snapPoints={[peek, full]}
