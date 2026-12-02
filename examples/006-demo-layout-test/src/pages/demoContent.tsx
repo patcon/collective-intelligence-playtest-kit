@@ -1,6 +1,6 @@
 import { ExampleHeader } from '@playtest-kit/ui';
 import type { DemoTool } from '@playtest-kit/ui';
-import { RobotIcon } from '@phosphor-icons/react';
+import { PuzzlePieceIcon, RobotIcon } from '@phosphor-icons/react';
 import { SimulatorPanel } from '../simulation/SimulatorPanel.tsx';
 import type { Simulation } from '../simulation/useSimulation.ts';
 
@@ -12,7 +12,17 @@ export const demoInfo = (
   </ExampleHeader>
 );
 
+/** A stand-in second tool, so the shells can be seen with more than one (tabs, in the drawer). */
+const placeholder = (
+  <p className="text-sm text-kumo-subtle">
+    A placeholder, standing in for another tool a demo might bring, such as a script for the emcee or a reset for the whole room.
+  </p>
+);
+
 /** The demo's tools, given the page's simulation (which outlives the tool's screen). */
 export function demoTools(simulation: Simulation): Array<DemoTool> {
-  return [{ content: <SimulatorPanel simulation={simulation} />, icon: <RobotIcon />, id: 'simulator', label: 'Simulator' }];
+  return [
+    { content: <SimulatorPanel simulation={simulation} />, icon: <RobotIcon />, id: 'simulator', label: 'Simulator' },
+    { content: placeholder, icon: <PuzzlePieceIcon />, id: 'placeholder', label: 'Placeholder' },
+  ];
 }
