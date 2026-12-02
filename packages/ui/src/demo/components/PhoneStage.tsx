@@ -7,6 +7,7 @@ import { cn } from '../lib/cn.ts';
 import { PHONE_BEZEL, PHONE_VIEWPORT, phoneScale } from '../lib/phoneScale.ts';
 import { Button } from '../shadcn/button.tsx';
 import type { RouteSrc } from '../types.ts';
+import { PhoneUrlBar } from './PhoneUrlBar.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
 
 export interface PhoneSide {
@@ -22,8 +23,8 @@ const BUTTON_ROOM = 24;
 /**
  * A phone showing one of two pages at a real phone's size (`PHONE_VIEWPORT`), shrunk to fit the
  * space it's given. A button over it slides the phone off the side of the page and back as the other
- * page, so whatever holds the stage should clip it at the page's edge. Both pages
- * stay loaded; the hidden one is only invisible.
+ * page, so whatever holds the stage should clip it at the page's edge. Both pages stay loaded; the
+ * hidden one is only invisible. An address bar along the top opens the page showing in a new tab.
  */
 export function PhoneStage({ sides, className }: { sides: readonly [PhoneSide, PhoneSide]; className?: string }) {
   const [ref, available] = useElementSize();
@@ -67,15 +68,18 @@ export function PhoneStage({ sides, className }: { sides: readonly [PhoneSide, P
             className={cn('origin-top-left rounded-[3.5rem] bg-neutral-900 shadow-xl ring-1 ring-black/20', sides[showing].frameClassName)}
             style={{ height, padding: PHONE_BEZEL, transform: `scale(${scale})`, width }}
           >
-            <div className="relative size-full overflow-hidden rounded-[2.75rem] bg-background">
-              {sides.map((side, index) => (
-                <RouteFrame
-                  className={cn('absolute inset-0', index !== showing && 'invisible')}
-                  key={side.src}
-                  src={side.src}
-                  title={`${side.label} view`}
-                />
-              ))}
+            <div className="flex size-full flex-col overflow-hidden rounded-[2.75rem] bg-background">
+              <PhoneUrlBar src={sides[showing].src} />
+              <div className="relative min-h-0 flex-1">
+                {sides.map((side, index) => (
+                  <RouteFrame
+                    className={cn('absolute inset-0', index !== showing && 'invisible')}
+                    key={side.src}
+                    src={side.src}
+                    title={`${side.label} view`}
+                  />
+                ))}
+              </div>
             </div>
           </figure>
         </div>
