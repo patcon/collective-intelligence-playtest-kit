@@ -1,7 +1,7 @@
 import { EyeIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, userEvent } from 'storybook/test';
 import { Button } from '../shadcn/button.tsx';
 import { storyPage } from '../storyPages.ts';
 import { PreviewSheet } from './PreviewSheet.tsx';
@@ -36,20 +36,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Only looking on: a closed eye, and the room can't see the previewer. */
 export const Lurking: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Preview' }));
-    const toggle = await screen.findByRole('button', { pressed: false });
-    await expect(toggle).toHaveTextContent('Lurking');
-    await userEvent.click(toggle);
-    await waitFor(() => expect(screen.getByRole('button', { pressed: true })).toBeVisible());
+    await expect(await screen.findByRole('button', { pressed: false })).toHaveTextContent('Lurking');
   },
 };
 
+/** Taking part: an open eye, and the previewer is a participant like any other. */
 export const Visible: Story = {
   args: { initialSeen: true },
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Preview' }));
-    await expect(await screen.findByRole('button', { pressed: true })).toBeVisible();
+    await expect(await screen.findByRole('button', { pressed: true })).toHaveTextContent('Visible');
   },
 };

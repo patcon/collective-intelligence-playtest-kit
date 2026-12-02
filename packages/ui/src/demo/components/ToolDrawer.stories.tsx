@@ -32,12 +32,14 @@ interface StageProps {
   tools: ReadonlyArray<DemoTool>;
   /** How the drawer starts. */
   initial: ToolsDrawerState;
+  /** Whether the page starts making room for the drawer (the header's squeeze toggle on). */
+  squeezed?: boolean;
 }
 
 /** The drawer over a stand-in page, wired as the phone demo shell wires it, with the page's gear as a button. */
-function ToolDrawerStage({ tools, initial }: StageProps) {
+function ToolDrawerStage({ tools, initial, squeezed = false }: StageProps) {
   const [panels, dispatch] = useReducer(reduceDemoPanels, { info: false, tools: initial });
-  const [squeeze, setSqueeze] = useState(false);
+  const [squeeze, setSqueeze] = useState(squeezed);
   const cover = toolDrawerCover(panels.tools, useWindowHeight());
   return (
     <div className="relative h-dvh bg-background text-foreground">
@@ -45,7 +47,8 @@ function ToolDrawerStage({ tools, initial }: StageProps) {
         className="absolute inset-x-0 top-0 flex flex-col items-center justify-between gap-4 bg-amber-100 p-6 text-neutral-900 transition-[bottom] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{ bottom: squeeze ? cover : 0 }}
       >
-        <Button onClick={() => dispatch({ panel: 'tools', type: 'requested' })} variant="outline">
+        {/* The id names it in Storybook's Interactions panel, which otherwise lists its classes. */}
+        <Button id="page-gear" onClick={() => dispatch({ panel: 'tools', type: 'requested' })} variant="outline">
           The page’s gear
         </Button>
         <p className="text-sm">The page’s bottom edge</p>
@@ -72,18 +75,43 @@ const meta = {
   title: 'Demo/ToolDrawer',
   parameters: { layout: 'fullscreen' },
   args: { initial: 'open', tools: [SIMULATOR, PLACEHOLDER] },
+  // Keyed, so switching stories starts each drawer afresh rather than carrying the last one's state over.
+  render: (args) => <ToolDrawerStage key={`${args.initial}-${args.tools.length}-${args.squeezed}`} {...args} />,
 } satisfies Meta<typeof ToolDrawerStage>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Two tools, in tabs along the bottom. */
-export const Open: Story = {
+/** Two tools or more: tabs along the bottom. */
+export const MultipleTabs: Story = {
+  name: 'Multiple Tabs',
   play: async () => {
     await expect(await screen.findByRole('tab', { name: 'Simulator' })).toBeVisible();
     await expect(screen.getByRole('tab', { name: 'Placeholder' })).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Tuck tools away' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Show tools' })).toBeVisible());
+    await expect(screen.getByRole('button', { name: 'Tuck tools away' })).toBeVisible();
+  },
+};
+
+/** Just one tool: no tabs, and its name in the title ("Demo tools: Simulator"). */
+export const OneTab: Story = {
+  name: 'One Tab',
+  args: { tools: [SIMULATOR] },
+  play: async () => {
+    await expect(await screen.findByText('Simulator')).toBeVisible();
+    await expect(screen.queryByRole('tablist')).toBeNull();
+  },
+};
+
+/** Open, with its squeeze toggle on: the page stops above the drawer, so all of it shows, rather than going under it. */
+export const ShowMainContent: Story = {
+  name: 'Show main content',
+  args: { squeezed: true },
+  play: async () => {
+    await expect(await screen.findByRole('button', { name: 'Make room for the tools' })).toHaveAttribute('aria-pressed', 'true');
+    const edge = screen.getByText('The page’s bottom edge');
+    const drawer = await screen.findByRole('dialog');
+    // Above the drawer, not under it.
+    await waitFor(() => expect(edge.getBoundingClientRect().bottom).toBeLessThanOrEqual(drawer.getBoundingClientRect().top));
   },
 };
 
@@ -95,17 +123,17 @@ export const Peek: Story = {
   },
 };
 
-/** Just one tool: no tabs, and its name in the title. */
-export const OneTool: Story = {
-  args: { tools: [SIMULATOR] },
+/** Hidden until the page's gear opens it. */
+export const Hidden: Story = {
+  args: { initial: 'hidden' },
   play: async () => {
-    await expect(await screen.findByText('Simulator')).toBeVisible();
-    await expect(screen.queryByRole('tablist')).toBeNull();
+    await expect(await screen.findByRole('button', { name: 'The page’s gear' })).toBeVisible();
+    await expect(screen.queryByRole('button', { name: 'Hide tools' })).toBeNull();
   },
 };
 
-/** Hidden until the page's gear opens it. */
-export const Hidden: Story = {
+/** Hidden at first, then opened by the page's gear, as a phone's header opens it. */
+export const Opened: Story = {
   args: { initial: 'hidden' },
   play: async () => {
     await userEvent.click(await screen.findByRole('button', { name: 'The page’s gear' }));

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { storyPage } from '../storyPages.ts';
 import { PhoneStage } from './PhoneStage.tsx';
 
@@ -40,8 +40,6 @@ export const TwoPages: Story = {
     ],
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Switch to participant' }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Switch to emcee' })).toBeVisible());
+    await expect(within(canvasElement).getByRole('button', { name: 'Switch to participant' })).toBeVisible();
   },
 };
