@@ -16,7 +16,7 @@ export { PreviewSheet } from './demo/components/PreviewSheet.tsx';
 export type { PreviewSheetProps } from './demo/components/PreviewSheet.tsx';
 export { DemoShell } from './demo/DemoShell.tsx';
 export { ToolDrawerDemoShell } from './demo/ToolDrawerDemoShell.tsx';
-export type { DemoShellProps, DemoTool, RouteSrc } from './demo/types.ts';
+export type { DemoShellProps, DemoTool, RouteSrc, ToolDrawerDemoShellProps } from './demo/types.ts';
 export { ExampleHeader } from './ExampleHeader/ExampleHeader.tsx';
 export type { ExampleHeaderProps } from './ExampleHeader/ExampleHeader.tsx';
 export { JoinParticipatePanel } from './JoinParticipatePanel/JoinParticipatePanel.tsx';

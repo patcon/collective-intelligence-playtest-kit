@@ -25,3 +25,6 @@ export interface DemoShellProps {
   /** Demo-only screens: tabs beside the emcee's on a phone, panels beside the phone on desktop. */
   tools?: ReadonlyArray<DemoTool>;
 }
+
+/** `ToolDrawerDemoShell` shows only the emcee's page, which brings its own participant preview. */
+export type ToolDrawerDemoShellProps = Omit<DemoShellProps, 'participate'>;
