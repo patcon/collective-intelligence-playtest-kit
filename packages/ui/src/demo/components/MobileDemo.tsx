@@ -1,5 +1,6 @@
 import { Tabs } from '@base-ui/react/tabs';
 import type { DemoShellProps } from '../types.ts';
+import { ColorModeButton } from './ColorModeButton.tsx';
 import { InfoDialog } from './InfoDialog.tsx';
 import { ParticipateDrawer } from './ParticipateDrawer.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
@@ -17,6 +18,7 @@ export function MobileDemo({ info, emcee, participate, tools = [] }: DemoShellPr
     <div className="flex h-dvh flex-col bg-background text-foreground">
       <Tabs.Root className="flex min-h-0 flex-1 flex-col" defaultValue={EMCEE}>
         <ScreenTabList screens={screens}>
+          <ColorModeButton />
           <InfoDialog info={info} />
         </ScreenTabList>
         <ScreenPanel className="min-h-0 flex-1" id={EMCEE}>

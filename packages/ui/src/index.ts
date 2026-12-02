@@ -8,6 +8,10 @@ export type {
   ViewerPoint,
   ViewerTrack,
 } from './EmbeddingViewer/types.ts';
+export { COLOR_MODES } from './colorMode/colorMode.ts';
+export type { ColorMode } from './colorMode/colorMode.ts';
+export { setColorMode, startColorMode } from './colorMode/colorModeStore.ts';
+export { useColorMode } from './colorMode/useColorMode.ts';
 export { DemoShell } from './demo/DemoShell.tsx';
 export type { DemoShellProps, DemoTool, RouteSrc } from './demo/types.ts';
 export { ExampleHeader } from './ExampleHeader/ExampleHeader.tsx';
