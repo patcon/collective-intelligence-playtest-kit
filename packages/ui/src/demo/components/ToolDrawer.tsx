@@ -1,4 +1,4 @@
-import { CaretDownIcon, CaretUpIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowsInLineVerticalIcon, CaretDownIcon, CaretUpIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useWindowHeight } from '../hooks/useWindowHeight.ts';
 import { cn } from '../lib/cn.ts';
@@ -16,12 +16,23 @@ function panelHeight(windowHeight: number): number {
   return Math.round(Math.min(windowHeight * 0.5, 480));
 }
 
+/** How much of the window the drawer covers in `state`, for making room for it (see `squeeze`). */
+export function toolDrawerCover(state: ToolsDrawerState, windowHeight: number): number {
+  if (state === 'hidden') {
+    return 0;
+  }
+  return state === 'peek' ? TOOL_DRAWER_PEEK_HEIGHT : TOOL_DRAWER_PEEK_HEIGHT + panelHeight(windowHeight);
+}
+
 interface ToolDrawerProps {
   tools: ReadonlyArray<DemoTool>;
   state: ToolsDrawerState;
   onStateChange: (state: ToolsDrawerState) => void;
   /** The drawer settled at the peek or open, by a swipe, or by itself on closing (see `reduceDemoPanels`). */
   onSnap: (state: Exclude<ToolsDrawerState, 'hidden'>) => void;
+  /** Whether the page behind makes room for the drawer rather than going under it; the header's toggle sets it. */
+  squeeze: boolean;
+  onSqueezeChange: (squeeze: boolean) => void;
 }
 
 /**
@@ -32,9 +43,9 @@ interface ToolDrawerProps {
  * and not closed by pressing outside, so the page above keeps working. Its tools stay mounted while
  * it's hidden. After the drawer in dimensional-reduction-exploration's v6.0.
  */
-export function ToolDrawer({ tools, state, onStateChange, onSnap }: ToolDrawerProps) {
+export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqueezeChange }: ToolDrawerProps) {
   const peek = `${TOOL_DRAWER_PEEK_HEIGHT}px`;
-  const height = TOOL_DRAWER_PEEK_HEIGHT + panelHeight(useWindowHeight());
+  const height = toolDrawerCover('open', useWindowHeight());
   const full = `${height}px`;
   const [tab, setTab] = useState(tools[0]?.id);
   const peeking = state === 'peek';
@@ -51,6 +62,17 @@ export function ToolDrawer({ tools, state, onStateChange, onSnap }: ToolDrawerPr
         ) : (
           <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">Demo tools</DrawerTitle>
         )}
+        <Button
+          aria-label="Make room for the tools"
+          aria-pressed={squeeze}
+          className={cn(squeeze && 'bg-muted text-foreground')}
+          onClick={() => onSqueezeChange(!squeeze)}
+          size="icon-sm"
+          title={squeeze ? 'The page makes room for the tools. Press to let them cover it.' : 'The tools cover the page. Press to have it make room.'}
+          variant="ghost"
+        >
+          <ArrowsInLineVerticalIcon />
+        </Button>
         <Button aria-label={peeking ? 'Show tools' : 'Tuck tools away'} onClick={() => onStateChange(peeking ? 'open' : 'peek')} size="icon-sm" variant="ghost">
           {peeking ? <CaretUpIcon /> : <CaretDownIcon />}
         </Button>

@@ -22,7 +22,8 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
   Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its frame): a `?`
   for the info, and a gear opening the tools in a drawer from the bottom, with tabs
   along its bottom edge, after the drawer in dimensional-reduction-exploration's v6.0. Swiped down, the drawer
-  tucks away as a bar along the bottom (still there over the Preview), and swiped down again it hides. On desktop, a phone of `/emcee2` alone, with no switch, beside the
+  tucks away as a bar along the bottom (still there over the Preview), and swiped down again it hides. It covers
+  the page, unless the squeeze toggle in its header is on (off at first): then the page makes room for it. On desktop, a phone of `/emcee2` alone, with no switch, beside the
   Simulator. Either way, the participant's page is only the emcee's own Preview.
 - `/emcee`: a light/dark/auto toggle in its header (`ColorModeToggle`, on `/emcee2` too, demo or not), everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
   zeroes everyone and drops anyone gone.
