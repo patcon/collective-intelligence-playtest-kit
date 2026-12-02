@@ -1,0 +1,101 @@
+import { ArrowsLeftRightIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
+import type { TransitionEvent } from 'react';
+import { useElementSize } from '../hooks/useElementSize.ts';
+import { useMediaQuery } from '../hooks/useMediaQuery.ts';
+import { cn } from '../lib/cn.ts';
+import { PHONE_BEZEL, PHONE_VIEWPORT, phoneScale } from '../lib/phoneScale.ts';
+import { Button } from '../shadcn/button.tsx';
+import type { RouteSrc } from '../types.ts';
+import { PhoneUrlBar } from './PhoneUrlBar.tsx';
+import { RouteFrame } from './RouteFrame.tsx';
+
+export interface PhoneSide {
+  label: string;
+  src: RouteSrc;
+  /** The bezel's colour classes, so each side reads as a different phone, such as `bg-neutral-900`. */
+  frameClassName?: string;
+}
+
+/** Room left under the phone for the switch button, which hangs over its bottom edge. */
+const BUTTON_ROOM = 24;
+
+/** One page, or two to switch between. */
+export type PhoneSides = readonly [PhoneSide] | readonly [PhoneSide, PhoneSide];
+
+/**
+ * A phone showing a page at a real phone's size (`PHONE_VIEWPORT`), shrunk to fit the space it's
+ * given. Given two pages, a button over it slides the phone off the side of the page and back as the
+ * other page, so whatever holds the stage should clip it at the page's edge. Both pages stay loaded; the
+ * hidden one is only invisible. An address bar along the top opens the page showing in a new tab.
+ */
+export function PhoneStage({ sides, className }: { sides: PhoneSides; className?: string }) {
+  const [ref, available] = useElementSize();
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [showing, setShowing] = useState<0 | 1>(0);
+  const [away, setAway] = useState(false);
+  const other = sides[1];
+  const buttonRoom = other ? BUTTON_ROOM : 0;
+  const scale = phoneScale({ height: available.height - buttonRoom, width: available.width });
+  const width = PHONE_VIEWPORT.width + 2 * PHONE_BEZEL;
+  const height = PHONE_VIEWPORT.height + 2 * PHONE_BEZEL;
+  const current = sides[showing] ?? sides[0];
+  const next = showing === 0 && other ? 1 : 0;
+
+  /** Ignored while the phone is away; not disabled, since a disabled button fades and shows the bezel through it. */
+  const swap = () => {
+    if (away) {
+      return;
+    }
+    if (reduceMotion) {
+      setShowing(next);
+    } else {
+      setAway(true);
+    }
+  };
+  /** Once the phone is off the side of the page, change what's on it and bring it back. */
+  const onTransitionEnd = (event: TransitionEvent) => {
+    if (away && event.target === event.currentTarget) {
+      setShowing(next);
+      setAway(false);
+    }
+  };
+
+  return (
+    <div className={cn('flex size-full min-h-0 items-start justify-center', className)} ref={ref}>
+      <div className="relative" style={{ height: height * scale + buttonRoom, width: width * scale }}>
+        <div
+          className={cn('transition-[translate] duration-300 ease-in-out', away && 'translate-x-[calc(100%+4rem)]')}
+          onTransitionEnd={onTransitionEnd}
+          style={{ height: height * scale, width: width * scale }}
+        >
+          <figure
+            aria-label={`${current.label}'s phone`}
+            className={cn('origin-top-left rounded-[3.5rem] bg-neutral-900 shadow-xl ring-1 ring-black/20', current.frameClassName)}
+            style={{ height, padding: PHONE_BEZEL, transform: `scale(${scale})`, width }}
+          >
+            <div className="flex size-full flex-col overflow-hidden rounded-[2.75rem] bg-background">
+              <PhoneUrlBar src={current.src} />
+              <div className="relative min-h-0 flex-1">
+                {sides.map((side, index) => (
+                  <RouteFrame
+                    className={cn('absolute inset-0', index !== showing && 'invisible')}
+                    key={side.src}
+                    src={side.src}
+                    title={`${side.label} view`}
+                  />
+                ))}
+              </div>
+            </div>
+          </figure>
+        </div>
+        {other && (
+          <Button className="absolute bottom-0 left-1/2 -translate-x-1/2 shadow-md" onClick={swap} variant="secondary">
+            <ArrowsLeftRightIcon />
+            {`Switch to ${(sides[next] ?? other).label.toLowerCase()}`}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

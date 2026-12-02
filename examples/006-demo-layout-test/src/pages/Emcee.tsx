@@ -1,0 +1,81 @@
+import { Button } from '@cloudflare/kumo';
+import { ArrowCounterClockwiseIcon, EyeClosedIcon, EyeIcon } from '@phosphor-icons/react';
+import { ColorModeToggle, PreviewSheet } from '@playtest-kit/ui';
+import { tallyRoom } from '../room/client.ts';
+import { useState } from 'react';
+import { JOIN_HASH, OBSERVE_HASH, ROOM } from '../room/protocol.ts';
+import { useTally } from '../room/useTally.ts';
+import { PageLoading } from './PageLoading.tsx';
+import { PhoneHeader } from './PhoneHeader.tsx';
+import { TallyList } from './TallyList.tsx';
+
+const { RoomProvider, useRoomSend } = tallyRoom;
+
+function Tallies() {
+  const send = useRoomSend();
+  const people = useTally();
+  if (!people) {
+    return <PageLoading />;
+  }
+  const total = people.reduce((sum, tally) => sum + tally.count, 0);
+  return (
+    <>
+      <div className="flex items-baseline justify-between">
+        <p className="text-sm text-kumo-subtle">{`${people.filter((t) => t.connected).length} here`}</p>
+        <p className="text-2xl font-semibold tabular-nums">{`${total} taps`}</p>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <TallyList people={people} />
+      </div>
+      <Button icon={ArrowCounterClockwiseIcon} onClick={() => send({ type: 'reset' })} variant="secondary">
+        Reset
+      </Button>
+    </>
+  );
+}
+
+/**
+ * A button sliding a participant's page in over the emcee's, to see what they see. It starts hidden,
+ * only looking on; the sheet's eye toggle has the emcee join as a participant (seen) and back, and
+ * the button's eye follows. Only the address's hash changes, so the page switches without reloading.
+ */
+function Preview() {
+  const [seen, setSeen] = useState(false);
+  return (
+    <PreviewSheet
+      onSeenChange={setSeen}
+      seen={seen}
+      src={`/participate${seen ? JOIN_HASH : OBSERVE_HASH}`}
+      trigger={(props) => (
+        <Button {...props} icon={seen ? EyeIcon : EyeClosedIcon} size="sm" variant="secondary">
+          Preview
+        </Button>
+      )}
+    />
+  );
+}
+
+/**
+ * `/emcee`: everyone's taps at a glance, a reset, and the light/dark/auto toggle. `/emcee2` (`withPreview`) adds a Preview button
+ * for the participant's page, for demo shells that don't show it themselves.
+ */
+export function Emcee({ withPreview = false }: { withPreview?: boolean }) {
+  return (
+    <RoomProvider role="host" room={ROOM}>
+      <main className="flex h-dvh flex-col">
+        <PhoneHeader
+          action={
+            <>
+              {withPreview && <Preview />}
+              <ColorModeToggle />
+            </>
+          }
+          title="Emcee"
+        />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+          <Tallies />
+        </div>
+      </main>
+    </RoomProvider>
+  );
+}

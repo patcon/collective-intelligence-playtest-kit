@@ -2,3 +2,4 @@
 @source "./**/*.{ts,tsx}";
 @import "@cloudflare/kumo/styles/tailwind";
 @import "tailwindcss";
+@import "./demo/demo.css";
