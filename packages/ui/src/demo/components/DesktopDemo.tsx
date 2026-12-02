@@ -11,8 +11,8 @@ export type DesktopDemoProps = Omit<DemoShellProps, 'participate'> & { participa
  * the left side capped at a readable width: on a narrower screen they share it rather than leave a gap
  * between them, and on a wider one the tools sit side by side, as many as fit.
  */
-export function DesktopDemo({ info, emcee, participate, tools = [] }: DesktopDemoProps) {
-  const emceeSide: PhoneSide = { frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: emcee };
+export function DesktopDemo({ info, emcee, participate, tools = [], addresses = {} }: DesktopDemoProps) {
+  const emceeSide: PhoneSide = { address: addresses.emcee, frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: emcee };
   return (
     <div className="grid h-dvh grid-cols-[minmax(0,56rem)_minmax(0,28rem)] justify-center gap-8 overflow-hidden bg-background p-6 text-foreground">
       {/* Room inside its scrolling edge (padded, and pulled out by as much), so what reaches past it isn't cut off: the header's home icon, focus rings. */}
@@ -31,7 +31,7 @@ export function DesktopDemo({ info, emcee, participate, tools = [] }: DesktopDem
       </div>
       <PhoneStage
         className="justify-center"
-        sides={participate ? [emceeSide, { frameClassName: 'bg-neutral-900', label: 'Participant', src: participate }] : [emceeSide]}
+        sides={participate ? [emceeSide, { address: addresses.participate, frameClassName: 'bg-neutral-900', label: 'Participant', src: participate }] : [emceeSide]}
       />
     </div>
   );

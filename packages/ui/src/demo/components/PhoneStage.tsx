@@ -15,6 +15,8 @@ export interface PhoneSide {
   src: RouteSrc;
   /** The bezel's colour classes, so each side reads as a different phone, such as `bg-neutral-900`. */
   frameClassName?: string;
+  /** What the address bar shows and opens, if not `src`: for a stand-in page, such as a story's, the address it stands in for. */
+  address?: string;
 }
 
 /** Room left under the phone for the switch button, which hangs over its bottom edge. */
@@ -75,7 +77,7 @@ export function PhoneStage({ sides, className }: { sides: PhoneSides; className?
             style={{ height, padding: PHONE_BEZEL, transform: `scale(${scale})`, width }}
           >
             <div className="flex size-full flex-col overflow-hidden rounded-[2.75rem] bg-background">
-              <PhoneUrlBar src={current.src} />
+              <PhoneUrlBar src={current.address ?? current.src} />
               <div className="relative min-h-0 flex-1">
                 {sides.map((side, index) => (
                   <RouteFrame

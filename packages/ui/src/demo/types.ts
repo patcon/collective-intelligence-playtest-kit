@@ -24,6 +24,11 @@ export interface DemoShellProps {
   participate: RouteSrc;
   /** Demo-only screens: tabs beside the emcee's on a phone, panels beside the phone on desktop. */
   tools?: ReadonlyArray<DemoTool>;
+  /**
+   * What the desktop phone's address bar shows and opens for each page, if not the page's own: for a
+   * stand-in page, such as a story's, the address it stands in for.
+   */
+  addresses?: { emcee?: string; participate?: string };
 }
 
 /** `ToolDrawerDemoShell` shows only the emcee's page, which brings its own participant preview. */
