@@ -1,6 +1,6 @@
 import { Button } from '@cloudflare/kumo';
 import { ArrowCounterClockwiseIcon, EyeClosedIcon, EyeIcon } from '@phosphor-icons/react';
-import { PreviewSheet } from '@playtest-kit/ui';
+import { ColorModeToggle, PreviewSheet } from '@playtest-kit/ui';
 import { tallyRoom } from '../room/client.ts';
 import { useState } from 'react';
 import { JOIN_HASH, OBSERVE_HASH, ROOM } from '../room/protocol.ts';
@@ -56,14 +56,22 @@ function Preview() {
 }
 
 /**
- * `/emcee`: everyone's taps at a glance, and a reset. `/emcee2` (`withPreview`) adds a Preview button
+ * `/emcee`: everyone's taps at a glance, a reset, and the light/dark/auto toggle. `/emcee2` (`withPreview`) adds a Preview button
  * for the participant's page, for demo shells that don't show it themselves.
  */
 export function Emcee({ withPreview = false }: { withPreview?: boolean }) {
   return (
     <RoomProvider role="host" room={ROOM}>
       <main className="flex h-dvh flex-col">
-        <PhoneHeader action={withPreview ? <Preview /> : undefined} title="Emcee" />
+        <PhoneHeader
+          action={
+            <>
+              {withPreview && <Preview />}
+              <ColorModeToggle />
+            </>
+          }
+          title="Emcee"
+        />
         <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
           <Tallies />
         </div>
