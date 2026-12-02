@@ -31,7 +31,7 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
   screen (`PreviewSheet`). It's the view itself (`ParticipantView`, as `/participate` shows), with its own
   connection to the room, not the page in a frame. It opens lurking: joining as a viewer, not counted, with Tap
   disabled. The eye in its header switches to visible, a participant like any other, who stays connected once the
-  preview closes. It has no QR button, which would share the emcee's page.
+  preview closes. It looks as `/participate` does (its QR code opens `/participate`), without the demo's `?` and gear.
 - `/participate#observe`: `/participate` lurking, as a viewer.
 - `/participate`: a **Tap** button and your count. Your id is kept per tab, so a reload is still you.
 - `/emcee` and `/participate` each have a QR button top-left (`ShareQrButton`), opening that page on another device.

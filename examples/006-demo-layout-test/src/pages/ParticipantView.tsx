@@ -13,6 +13,9 @@ const { RoomProvider, useRoomMessages, useRoomSend } = tallyRoom;
 /** Kept per tab, so a reload is the same person, and another tab (or the demo's drawer) is someone else. */
 const ID = sessionId('participant');
 
+/** `/participate` on this site: what a participant's QR code opens, wherever their view is shown. */
+const PARTICIPATE_URL = new URL('/participate', window.location.origin).href;
+
 /** Hands each tally the room sends up to the view, which keeps it while the connection swaps roles. */
 function TallyListener({ onPeople }: { onPeople: (people: ReadonlyArray<Tally>) => void }) {
   useRoomMessages((msg) => onPeople(msg.people));
@@ -39,7 +42,11 @@ function TapCounter({ people, lurking }: { people: ReadonlyArray<Tally>; lurking
 export interface ParticipantViewProps {
   /** Only looking on, as a viewer, who isn't counted and can't tap; otherwise a participant like any other. */
   lurking: boolean;
-  /** Shown in an emcee's preview, not a page of its own: no QR code, which would share the emcee's page. */
+  /**
+   * Shown in an emcee's preview, not a page of its own: it looks the same, but its QR code still opens
+   * `/participate` (not the emcee's page it's in), and it leaves out the demo's controls, which belong
+   * to the emcee's page.
+   */
   inPreview?: boolean;
 }
 
@@ -55,7 +62,7 @@ export function ParticipantView({ lurking, inPreview = false }: ParticipantViewP
     <RoomProvider id={ID} key={role} role={role} room={ROOM}>
       <TallyListener onPeople={setPeople} />
       <div className="relative flex h-full flex-col">
-        <RoomPhoneHeader lurking={lurking} share={!inPreview} />
+        <RoomPhoneHeader {...(inPreview && { controls: null, shareUrl: PARTICIPATE_URL })} lurking={lurking} />
         {people ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
             <TapCounter lurking={lurking} people={people} />

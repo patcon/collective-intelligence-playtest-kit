@@ -18,8 +18,8 @@ export interface PhoneHeaderProps {
   controls?: ReactNode;
   /** Only looking on: the dot is grey rather than green while connected. */
   lurking?: boolean;
-  /** Whether to offer this page's QR code; without it, an empty space in its place, so the row doesn't shift. */
-  share?: boolean;
+  /** What the QR code opens, if not this page: such as a participant's page, for their view in an emcee's preview. */
+  shareUrl?: string;
 }
 
 /**
@@ -27,10 +27,10 @@ export interface PhoneHeaderProps {
  * controls, and a dot for the connection. Nothing in it needs a frame, though `DemoControls` (the
  * default `controls`) only shows in the demo shell's.
  */
-export function PhoneHeader({ status, title, actions, controls = <DemoControls />, lurking = false, share = true }: PhoneHeaderProps) {
+export function PhoneHeader({ status, title, actions, controls = <DemoControls />, lurking = false, shareUrl }: PhoneHeaderProps) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 px-2">
-      {share ? <ShareQrButton /> : <span className="size-8 shrink-0" />}
+      <ShareQrButton url={shareUrl} />
       <div className="min-w-0 flex-1">{title && <h1 className="truncate text-base font-semibold">{title}</h1>}</div>
       {actions}
       {controls}

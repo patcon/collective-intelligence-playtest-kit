@@ -57,13 +57,13 @@ export const Participant: Story = {
   },
 };
 
-/** A participant's in an emcee's preview: lurking (a grey dot), and no QR code, which would share the emcee's page. */
+/** A participant's in an emcee's preview: lurking (a grey dot), its QR code still the participant's page, and none of the demo's controls. */
 export const InPreview: Story = {
   name: 'In preview',
-  args: { lurking: true, share: false },
+  args: { controls: null, lurking: true, shareUrl: 'https://example.com/participate' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole('button', { name: 'Show QR code' })).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Show QR code' })).toBeVisible();
     await expect(canvas.getByRole('img', { name: /^Connected, lurking/ })).toBeVisible();
   },
 };
