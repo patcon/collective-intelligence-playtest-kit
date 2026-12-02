@@ -7,7 +7,7 @@ import { PhoneStage } from './PhoneStage.tsx';
  */
 export function DesktopDemo({ info, emcee, participate, tools = [] }: DemoShellProps) {
   return (
-    <div className="grid h-dvh grid-cols-[minmax(0,1fr)_minmax(0,28rem)] gap-8 bg-background p-6 text-foreground">
+    <div className="grid h-dvh grid-cols-[minmax(0,1fr)_minmax(0,28rem)] gap-8 overflow-hidden bg-background py-6 pr-3 pl-6 text-foreground">
       <div className="flex min-h-0 flex-col gap-6 overflow-y-auto">
         {info}
         {tools.map((tool) => (
@@ -18,9 +18,10 @@ export function DesktopDemo({ info, emcee, participate, tools = [] }: DemoShellP
         ))}
       </div>
       <PhoneStage
+        className="justify-end"
         sides={[
-          { label: 'Emcee', src: emcee },
-          { label: 'Participant', src: participate },
+          { frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: emcee },
+          { frameClassName: 'bg-neutral-900', label: 'Participant', src: participate },
         ]}
       />
     </div>

@@ -12,6 +12,8 @@ import { RouteFrame } from './RouteFrame.tsx';
 export interface PhoneSide {
   label: string;
   src: RouteSrc;
+  /** The bezel's colour classes, so each side reads as a different phone, such as `bg-neutral-900`. */
+  frameClassName?: string;
 }
 
 /** Room left under the phone for the switch button, which hangs over its bottom edge. */
@@ -19,10 +21,11 @@ const BUTTON_ROOM = 24;
 
 /**
  * A phone showing one of two pages at a real phone's size (`PHONE_VIEWPORT`), shrunk to fit the
- * space it's given. A button over it slides the phone away and back as the other page. Both pages
+ * space it's given. A button over it slides the phone off the side of the page and back as the other
+ * page, so whatever holds the stage should clip it at the page's edge. Both pages
  * stay loaded; the hidden one is only invisible.
  */
-export function PhoneStage({ sides }: { sides: readonly [PhoneSide, PhoneSide] }) {
+export function PhoneStage({ sides, className }: { sides: readonly [PhoneSide, PhoneSide]; className?: string }) {
   const [ref, available] = useElementSize();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [showing, setShowing] = useState<0 | 1>(0);
@@ -32,14 +35,18 @@ export function PhoneStage({ sides }: { sides: readonly [PhoneSide, PhoneSide] }
   const height = PHONE_VIEWPORT.height + 2 * PHONE_BEZEL;
   const next = showing === 0 ? 1 : 0;
 
+  /** Ignored while the phone is away; not disabled, since a disabled button fades and shows the bezel through it. */
   const swap = () => {
+    if (away) {
+      return;
+    }
     if (reduceMotion) {
       setShowing(next);
     } else {
       setAway(true);
     }
   };
-  /** Once the phone is out of sight (the first of its transitions to end), change what's on it and bring it back. */
+  /** Once the phone is off the side of the page, change what's on it and bring it back. */
   const onTransitionEnd = (event: TransitionEvent) => {
     if (away && event.target === event.currentTarget) {
       setShowing(next);
@@ -48,16 +55,16 @@ export function PhoneStage({ sides }: { sides: readonly [PhoneSide, PhoneSide] }
   };
 
   return (
-    <div className="flex size-full min-h-0 items-start justify-center overflow-hidden" ref={ref}>
+    <div className={cn('flex size-full min-h-0 items-start justify-center', className)} ref={ref}>
       <div className="relative" style={{ height: height * scale + BUTTON_ROOM, width: width * scale }}>
         <div
-          className={cn('transition-[translate,opacity] duration-300 ease-in-out', away && 'translate-y-[110%] opacity-0')}
+          className={cn('transition-[translate] duration-300 ease-in-out', away && 'translate-x-[calc(100%+4rem)]')}
           onTransitionEnd={onTransitionEnd}
           style={{ height: height * scale, width: width * scale }}
         >
           <figure
             aria-label={`${sides[showing].label}'s phone`}
-            className="origin-top-left rounded-[3.5rem] bg-neutral-900 shadow-xl ring-1 ring-black/20"
+            className={cn('origin-top-left rounded-[3.5rem] bg-neutral-900 shadow-xl ring-1 ring-black/20', sides[showing].frameClassName)}
             style={{ height, padding: PHONE_BEZEL, transform: `scale(${scale})`, width }}
           >
             <div className="relative size-full overflow-hidden rounded-[2.75rem] bg-background">
@@ -72,7 +79,7 @@ export function PhoneStage({ sides }: { sides: readonly [PhoneSide, PhoneSide] }
             </div>
           </figure>
         </div>
-        <Button className="absolute bottom-0 left-1/2 -translate-x-1/2 shadow-md" disabled={away} onClick={swap} variant="secondary">
+        <Button className="absolute bottom-0 left-1/2 -translate-x-1/2 shadow-md" onClick={swap} variant="secondary">
           <ArrowsLeftRightIcon />
           {`Switch to ${sides[next].label.toLowerCase()}`}
         </Button>
