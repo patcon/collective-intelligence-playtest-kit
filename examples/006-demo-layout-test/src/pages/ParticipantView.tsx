@@ -6,7 +6,7 @@ import { tallyRoom } from '../room/client.ts';
 import { ROOM } from '../room/protocol.ts';
 import type { Tally } from '../room/protocol.ts';
 import { participantCount } from './participantCount.ts';
-import { PhoneHeader } from './PhoneHeader.tsx';
+import { RoomPhoneHeader } from './PhoneHeader.tsx';
 
 const { RoomProvider, useRoomMessages, useRoomSend } = tallyRoom;
 
@@ -55,7 +55,7 @@ export function ParticipantView({ lurking, inPreview = false }: ParticipantViewP
     <RoomProvider id={ID} key={role} role={role} room={ROOM}>
       <TallyListener onPeople={setPeople} />
       <div className="relative flex h-full flex-col">
-        <PhoneHeader lurking={lurking} share={!inPreview} />
+        <RoomPhoneHeader lurking={lurking} share={!inPreview} />
         {people ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
             <TapCounter lurking={lurking} people={people} />

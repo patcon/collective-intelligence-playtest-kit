@@ -7,7 +7,7 @@ import { ROOM } from '../room/protocol.ts';
 import { useTally } from '../room/useTally.ts';
 import { PageLoading } from './PageLoading.tsx';
 import { ParticipantView } from './ParticipantView.tsx';
-import { PhoneHeader } from './PhoneHeader.tsx';
+import { RoomPhoneHeader } from './PhoneHeader.tsx';
 import { TallyList } from './TallyList.tsx';
 
 const { RoomProvider, useRoomSend } = tallyRoom;
@@ -65,8 +65,8 @@ export function Emcee({ withPreview = false }: { withPreview?: boolean }) {
   return (
     <RoomProvider role="host" room={ROOM}>
       <main className="flex h-dvh flex-col">
-        <PhoneHeader
-          action={
+        <RoomPhoneHeader
+          actions={
             <>
               {withPreview && <Preview />}
               <ColorModeToggle />
