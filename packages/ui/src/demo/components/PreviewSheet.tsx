@@ -1,5 +1,6 @@
 import type { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
-import { XIcon } from '@phosphor-icons/react';
+import { EyeClosedIcon, EyeIcon, XIcon } from '@phosphor-icons/react';
+import { cn } from '../lib/cn.ts';
 import { Button } from '../shadcn/button.tsx';
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../shadcn/drawer.tsx';
 import type { RouteSrc } from '../types.ts';
@@ -10,21 +11,50 @@ export interface PreviewSheetProps {
   src: RouteSrc;
   /** The button that opens it, as Base UI's `render`: an element, or a function of the props to spread on one. */
   trigger: DrawerPrimitive.Trigger.Props['render'];
+  /** Whether the previewer takes part, seen by the room, or only looks on, hidden. `src` should follow it. */
+  seen: boolean;
+  onSeenChange: (seen: boolean) => void;
   label?: string;
+}
+
+/** The header's eye: whether the previewer is seen by the room, pressed to switch. */
+function SeenToggle({ seen, onSeenChange }: { seen: boolean; onSeenChange: (seen: boolean) => void }) {
+  return (
+    <Button
+      aria-pressed={seen}
+      onClick={() => onSeenChange(!seen)}
+      size="sm"
+      title={seen ? 'You take part, as a participant. Press to only look on.' : 'You only look on. Press to take part, as a participant.'}
+      variant="ghost"
+    >
+      {seen ? <EyeIcon /> : <EyeClosedIcon />}
+      {/* Both words in one cell, one hidden, so the button keeps the longer's width and the eye stays put. */}
+      <span className="grid text-left">
+        <span className={cn('col-start-1 row-start-1', !seen && 'invisible')}>Seen</span>
+        <span className={cn('col-start-1 row-start-1', seen && 'invisible')}>Hidden</span>
+      </span>
+    </Button>
+  );
 }
 
 /**
  * A button that slides another page in from the left, over the whole screen, to see it as someone
- * else would (an emcee previewing a participant's phone). The page loads as it opens and closes with
- * it, so it's in the room only while previewed; swipe left or press close to go back.
+ * else would (an emcee previewing a participant's phone); swipe left or press close to go back. An
+ * eye in the header switches between only looking on (hidden) and taking part (seen), which the
+ * caller turns into a different `src`, reloading the page. Hidden, the page loads as the sheet opens
+ * and goes as it closes; seen, it stays loaded once closed, so the previewer stays in the room.
  */
-export function PreviewSheet({ src, trigger, label = 'Participant preview' }: PreviewSheetProps) {
+export function PreviewSheet({ src, trigger, seen, onSeenChange, label = 'Participant preview' }: PreviewSheetProps) {
   return (
     <Drawer swipeDirection="left">
       <DrawerTrigger render={trigger} />
-      <DrawerContent className="data-[swipe-axis=x]:[--drawer-content-width:100%] data-[swipe-axis=x]:sm:[--drawer-content-width:100%] data-[swipe-direction=left]:rounded-none data-[swipe-direction=left]:border-r-0">
-        <div className="flex h-10 shrink-0 items-center justify-between border-b border-border bg-muted px-2">
-          <DrawerTitle className="px-2 text-xs text-muted-foreground">{label}</DrawerTitle>
+      <DrawerContent
+        className="data-[swipe-axis=x]:[--drawer-content-width:100%] data-[swipe-axis=x]:sm:[--drawer-content-width:100%] data-[swipe-direction=left]:rounded-none data-[swipe-direction=left]:border-r-0"
+        keepMounted={seen}
+      >
+        <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-muted px-2">
+          <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">{label}</DrawerTitle>
+          <SeenToggle onSeenChange={onSeenChange} seen={seen} />
           <DrawerClose render={<Button aria-label={`Close ${label.toLowerCase()}`} size="icon-sm" variant="ghost" />}>
             <XIcon />
           </DrawerClose>

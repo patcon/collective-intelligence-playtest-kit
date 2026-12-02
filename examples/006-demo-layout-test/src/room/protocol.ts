@@ -10,12 +10,18 @@ export const AGENT = 'TallyRoom';
 /** The one room everyone joins. */
 export const ROOM = 'demo';
 
-/** A phone tapping, or the emcee's page watching (and resetting) everyone's taps. */
-export type Role = 'participant' | 'host';
+/**
+ * A phone tapping; the emcee's page watching (and resetting) everyone's taps; or a viewer, a
+ * participant's page that only looks (the emcee's hidden preview): not counted, and can't tap.
+ */
+export type Role = 'participant' | 'host' | 'viewer';
 
 export function isRole(value: unknown): value is Role {
-  return value === 'participant' || value === 'host';
+  return value === 'participant' || value === 'host' || value === 'viewer';
 }
+
+/** On `/participate`, this query parameter opens the page as a viewer rather than a participant. */
+export const OBSERVE_PARAM = 'observe';
 
 /** What a client sends: a participant taps; the host resets. The room ignores the other role's. */
 export type ClientMessage = { type: 'increment' } | { type: 'reset' };
