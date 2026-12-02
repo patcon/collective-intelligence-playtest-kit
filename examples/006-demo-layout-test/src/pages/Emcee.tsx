@@ -1,5 +1,6 @@
 import { Button, Loader } from '@cloudflare/kumo';
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, EyeIcon } from '@phosphor-icons/react';
+import { PreviewSheet } from '@playtest-kit/ui';
 import { tallyRoom } from '../room/client.ts';
 import { ROOM } from '../room/protocol.ts';
 import { useTally } from '../room/useTally.ts';
@@ -31,12 +32,27 @@ function Tallies() {
   );
 }
 
-/** `/emcee`: everyone's taps at a glance, and a reset. */
-export function Emcee() {
+/** A button sliding a participant's page in over the emcee's, to see what they see. */
+const preview = (
+  <PreviewSheet
+    src="/participate"
+    trigger={(props) => (
+      <Button {...props} icon={EyeIcon} size="sm" variant="secondary">
+        Preview
+      </Button>
+    )}
+  />
+);
+
+/**
+ * `/emcee`: everyone's taps at a glance, and a reset. `/emcee2` (`withPreview`) adds a Preview button
+ * for the participant's page, for demo shells that don't show it themselves.
+ */
+export function Emcee({ withPreview = false }: { withPreview?: boolean }) {
   return (
     <RoomProvider role="host" room={ROOM}>
       <main className="flex h-dvh flex-col">
-        <PhoneHeader title="Emcee" />
+        <PhoneHeader action={withPreview ? preview : undefined} title="Emcee" />
         <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
           <Tallies />
         </div>
