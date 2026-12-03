@@ -1,0 +1,210 @@
+@source "../node_modules/@cloudflare/kumo/dist/**/*.{js,jsx,ts,tsx}";
+@import "@cloudflare/kumo/styles/tailwind";
+@import "tailwindcss";
+
+/* A new statement slides in from the right, so it reads as the next one. */
+@keyframes statement-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+.statement-in {
+  animation: statement-in 220ms ease-out;
+}
+
+/* The answer just tapped swells and settles, before the next statement comes in. */
+@keyframes answer-chosen {
+  40% {
+    transform: scale(1.04);
+  }
+}
+
+.answer-chosen {
+  animation: answer-chosen 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statement-in {
+    animation: none;
+  }
+
+  .answer-chosen {
+    animation: none;
+  }
+}
+
+/*
+ * The vote matrix: five answers on Polis's scale, Disagree red through grey to Agree green (001's valence
+ * reds and greens), a skip as a cross, and "not answered yet" as a faint dot. Red and green are hard to tell
+ * apart with red–green colour blindness, so the strong steps differ from the mild ones in lightness too; skip
+ * and blank differ by shape, not only colour.
+ */
+:root {
+  --vote-cell: 1.125rem;
+  --vote-1: #dc2626;
+  --vote-2: #fca5a5;
+  --vote-3: #c9c9c9;
+  --vote-4: #86efac;
+  --vote-5: #16a34a;
+  --vote-mark: #555;
+  --vote-blank: #e4e4e4;
+  --vote-highlight: rgb(0 0 0 / 0.18);
+  --vote-label-bg: var(--color-kumo-base, Canvas);
+}
+
+[data-mode='dark'] {
+  --vote-1: #ef4444;
+  --vote-2: #991b1b;
+  --vote-3: #6e6e6e;
+  --vote-4: #166534;
+  --vote-5: #22c55e;
+  --vote-mark: #bbb;
+  --vote-blank: #333;
+  --vote-highlight: rgb(255 255 255 / 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) {
+    --vote-1: #ef4444;
+    --vote-2: #991b1b;
+    --vote-3: #6e6e6e;
+    --vote-4: #166534;
+    --vote-5: #22c55e;
+    --vote-mark: #bbb;
+    --vote-blank: #333;
+    --vote-highlight: rgb(255 255 255 / 0.22);
+  }
+}
+
+.vote-cell {
+  display: inline-block;
+  width: var(--vote-cell);
+  height: var(--vote-cell);
+  border-radius: 2px;
+}
+
+.vote-1 {
+  background: var(--vote-1);
+}
+.vote-2 {
+  background: var(--vote-2);
+}
+.vote-3 {
+  background: var(--vote-3);
+}
+.vote-4 {
+  background: var(--vote-4);
+}
+.vote-5 {
+  background: var(--vote-5);
+}
+
+.vote-skip {
+  background:
+    linear-gradient(45deg, transparent 43%, var(--vote-mark) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--vote-mark) 43% 57%, transparent 57%);
+}
+
+.vote-blank {
+  background: radial-gradient(circle, var(--vote-blank) 30%, transparent 32%);
+}
+
+.vote-matrix {
+  line-height: var(--vote-cell);
+}
+
+/* Column numbers and row names: buttons for focus, but plain to look at. */
+.vote-header,
+.vote-name {
+  font: inherit;
+  cursor: default;
+  border-radius: 2px;
+}
+
+.vote-header {
+  font-size: 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-color-kumo-subtle);
+}
+
+.vote-name {
+  overflow: hidden;
+  padding-right: 0.5rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vote-header:hover,
+.vote-header:focus-visible,
+.vote-name:hover,
+.vote-name:focus-visible {
+  background: var(--color-kumo-tint, rgb(128 128 128 / 0.15));
+}
+
+/* Pixel fit: cells stretch to fill the box, with no gaps or rounding. */
+.vote-fit {
+  line-height: normal;
+}
+
+.vote-fit .vote-cell {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
+.vote-fit .vote-header,
+.vote-fit .vote-name {
+  position: relative;
+  min-height: 0;
+  overflow: visible;
+}
+
+/*
+ * A label is centred on its own column or row, spilling onto unlabelled neighbours; it lets the pointer through,
+ * so each neighbour stays its own target.
+ */
+.vote-fit .vote-label {
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.vote-fit .vote-header .vote-label {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.vote-fit .vote-name .vote-label {
+  right: 0.5rem;
+  left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+}
+
+/* A skip's cross and a blank's dot keep their size and shape however the cell stretches. */
+.vote-fit .vote-skip,
+.vote-fit .vote-blank {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 10px 10px;
+}
+
+/* A name or number crowded out by its neighbours; `MatrixHighlight` shows it while its row or column is hovered. */
+.vote-label-hidden {
+  display: none;
+}
+
+/* Too small to draw a cross or a dot, so a skip and a blank are flat fills. */
+.vote-matrix[data-flat] .vote-skip {
+  background: var(--vote-mark);
+}
+
+.vote-matrix[data-flat] .vote-blank {
+  background: var(--vote-blank);
+}
