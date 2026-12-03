@@ -57,35 +57,21 @@ export interface ToolDrawerProps {
   onSqueezeChange: (squeeze: boolean) => void;
 }
 
-/**
- * A bottom sheet of `tools`, in tabs along its bottom edge, or for just one, no tabs, and its name in
- * the title ("Demo tools: Simulator"). Tucked away, a grey band shows under its top row; as it comes up,
- * even while it's dragged, the tabs rise from behind that band and hold on it, over the tool's
- * content, which rises with the top row. Hidden until opened (by a page's gear,
- * see `DemoControls`); swiped down or its chevron pressed, it tucks away as a bar along the bottom,
- * which taps or drags open again, and swiped down from there (or its X pressed) it hides. Non-modal,
- * and not closed by pressing outside, so the page above keeps working. Its tools stay mounted while
- * it's hidden. After the drawer in dimensional-reduction-exploration's v6.0.
- */
-export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqueezeChange }: ToolDrawerProps) {
-  const peek = `${TOOL_DRAWER_PEEK_HEIGHT}px`;
-  const height = toolDrawerCover('open', useWindowHeight());
-  const full = `${height}px`;
-  const [tab, setTab] = useState(tools[0]?.id);
-  const peeking = state === 'peek';
-  const only = tools.length === 1 ? tools[0] : undefined;
+interface ToolDrawerHeaderProps extends Pick<ToolDrawerProps, 'onStateChange' | 'squeeze' | 'onSqueezeChange'> {
+  /** The only tool's name, for the title; undefined when there are tabs. */
+  label: string | undefined;
+  peeking: boolean;
+}
 
-  const header = (
+/** The drawer's top row: its handle, title, and buttons to make room, tuck away or open, and hide. */
+function ToolDrawerHeader({ label, peeking, squeeze, onStateChange, onSqueezeChange }: ToolDrawerHeaderProps) {
+  return (
     <div className="flex shrink-0 flex-col items-center px-2 pt-1.5" style={{ height: HEADER_HEIGHT }}>
       <span aria-hidden className="h-1 w-12 shrink-0 rounded-full bg-muted" />
       <div className="flex w-full items-center gap-1 pt-1">
-        {only ? (
-          <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">
-            Demo tools: <span className="font-medium text-foreground">{only.label}</span>
-          </DrawerTitle>
-        ) : (
-          <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">Demo tools</DrawerTitle>
-        )}
+        <DrawerTitle className="flex-1 px-2 text-xs text-muted-foreground">
+          Demo tools{label && <>: <span className="font-medium text-foreground">{label}</span></>}
+        </DrawerTitle>
         <Button
           aria-label="Make room for the tools"
           aria-pressed={squeeze}
@@ -105,6 +91,29 @@ export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqu
         </Button>
       </div>
     </div>
+  );
+}
+
+/**
+ * A bottom sheet of `tools`, in tabs along its bottom edge, or for just one, no tabs, and its name in
+ * the title ("Demo tools: Simulator"). Tucked away, a grey band shows under its top row; as it comes up,
+ * even while it's dragged, the tabs rise from behind that band and hold on it, over the tool's
+ * content, which rises with the top row. Hidden until opened (by a page's gear,
+ * see `DemoControls`); swiped down or its chevron pressed, it tucks away as a bar along the bottom,
+ * which taps or drags open again, and swiped down from there (or its X pressed) it hides. Non-modal,
+ * and not closed by pressing outside, so the page above keeps working. Its tools stay mounted while
+ * it's hidden. After the drawer in dimensional-reduction-exploration's v6.0.
+ */
+export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqueezeChange }: ToolDrawerProps) {
+  const peek = `${TOOL_DRAWER_PEEK_HEIGHT}px`;
+  const height = toolDrawerCover('open', useWindowHeight());
+  const full = `${height}px`;
+  const [tab, setTab] = useState(tools[0]?.id);
+  const peeking = state === 'peek';
+  const only = tools.length === 1 ? tools[0] : undefined;
+
+  const header = (
+    <ToolDrawerHeader label={only?.label} onSqueezeChange={onSqueezeChange} onStateChange={onStateChange} peeking={peeking} squeeze={squeeze} />
   );
 
   return (
@@ -153,7 +162,7 @@ export function ToolDrawer({ tools, state, onStateChange, onSnap, squeeze, onSqu
                 ))}
               </TabsList>
             )}
-<div
+            <div
               aria-hidden
               className={cn('relative z-20 box-content shrink-0 bg-muted pb-[env(safe-area-inset-bottom)]', only && 'border-t border-border')}
               ref={bandRef}
