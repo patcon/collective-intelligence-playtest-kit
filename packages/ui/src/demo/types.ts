@@ -1,0 +1,35 @@
+import type { ReactNode } from 'react';
+
+/** A page for one of the demo's phones, by path or URL. It's shown in an iframe, so it runs as it would on its own. */
+export type RouteSrc = string;
+
+/**
+ * A demo-only screen, such as a simulator: rendered by the shell itself, not in an iframe. Any state
+ * that must outlive switching away from it belongs to the page that renders the shell, not to `content`.
+ */
+export interface DemoTool {
+  id: string;
+  label: string;
+  content: ReactNode;
+  /** Over the label in a tab bar that has room for one, such as the tool drawer's. */
+  icon?: ReactNode;
+}
+
+export interface DemoShellProps {
+  /** The demo's title and description: on the page on desktop, behind a `?` button on a phone. */
+  info: ReactNode;
+  /** The emcee's page: the phone's main screen. */
+  emcee: RouteSrc;
+  /** A participant's page: in a drawer on a phone, and the phone's other side on desktop. */
+  participate: RouteSrc;
+  /** Demo-only screens: tabs beside the emcee's on a phone, panels beside the phone on desktop. */
+  tools?: ReadonlyArray<DemoTool>;
+  /**
+   * What the desktop phone's address bar shows and opens for each page, if not the page's own: for a
+   * stand-in page, such as a story's, the address it stands in for.
+   */
+  addresses?: { emcee?: string; participate?: string };
+}
+
+/** `ToolDrawerDemoShell` shows only the emcee's page, which brings its own participant preview. */
+export type ToolDrawerDemoShellProps = Omit<DemoShellProps, 'participate'>;

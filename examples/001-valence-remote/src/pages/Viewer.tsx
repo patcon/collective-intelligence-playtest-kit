@@ -5,7 +5,7 @@ import { ViewerDashboard } from '../viewer/ViewerDashboard.tsx';
 export function Viewer({ room }: { room: string }) {
   return (
     <RoomProvider role="viewer" room={room}>
-      <ViewerDashboard room={room} />
+      <ViewerDashboard />
     </RoomProvider>
   );
 }

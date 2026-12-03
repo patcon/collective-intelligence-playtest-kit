@@ -131,7 +131,7 @@ export function ValenceRemote({
       showNumeric={showNumeric}
       valence={remote.valence}
     >
-      {touch && <TouchGuides fingerY={remote.touch.y} idle={idle} showLabels={showNumeric} />}
+      {touch && <TouchGuides ends={remote.touch.ends} fingerY={remote.touch.y} idle={idle} showLabels={showNumeric} />}
     </RemoteScreen>
   );
 }

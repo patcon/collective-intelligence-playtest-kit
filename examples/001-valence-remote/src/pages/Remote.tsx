@@ -5,9 +5,11 @@ import type { RemoteSettings } from '../room/remoteSettings.ts';
 import { isBarVariant } from '../ValenceRemote/components/BarTracks.tsx';
 import { isBackgroundMode } from '../ValenceRemote/components/RemoteScreen.tsx';
 import { isBarPosition } from '../ValenceRemote/components/ValenceBar.tsx';
+import type { CalibrationRequest } from '../ValenceRemote/hooks/useValenceRemote.ts';
 import { ValenceRemote } from '../ValenceRemote/ValenceRemote.tsx';
 import { axisLabelsFromList } from '../ValenceRemote/lib/axisLabels.ts';
 import type { Activity, IdleSettings } from '../ValenceRemote/lib/activity.ts';
+import type { BaselineStatus } from '../ValenceRemote/lib/baselines.ts';
 import { DEFAULT_LEVELS, levelsFromParam } from '../ValenceRemote/lib/levels.ts';
 import type { Valence } from '../ValenceRemote/lib/sender.ts';
 import { isDetection } from '../ValenceRemote/lib/valence.ts';
@@ -73,9 +75,19 @@ function ConnectedRemote() {
   const [picked, setPicked] = useState<Detection | null>(null);
   // Undefined until the first reading; the room only hears a valence when it changes, so it's sent again on reconnect.
   const [valence, setValence] = useState<Valence | undefined>(undefined);
+  const [baseline, setBaseline] = useState<BaselineStatus | null>(null);
+  // A new object for each calibrate the room passes on, so the remote takes each once.
+  const [calibration, setCalibration] = useState<CalibrationRequest | null>(null);
   useSendOnOpen(activity && { activity, type: 'activity' });
   useSendOnOpen(valence === undefined ? null : { type: 'valence', v: valence });
-  useRoomMessages((msg) => msg.type === 'settings' && setRoomSettings(msg.settings));
+  useSendOnOpen(baseline && { ...baseline, type: 'baseline' });
+  useRoomMessages((msg) => {
+    if (msg.type === 'settings') {
+      setRoomSettings(msg.settings);
+    } else if (msg.type === 'calibrate') {
+      setCalibration({ set: msg.set });
+    }
+  });
   const settings = roomSettings ?? settingsFromUrl();
   const detection = detectionFor(settings, picked);
 
@@ -94,6 +106,8 @@ function ConnectedRemote() {
       onActivity={setActivity}
       levels={settings.levels}
       onValence={setValence}
+      calibration={calibration}
+      onBaseline={setBaseline}
     />
   );
 }
@@ -109,7 +123,8 @@ function ConnectedRemote() {
  * −1 to +1, such as 3 for −1, 0 and +1, or `full` for full precision; steps of 0.01 by default); `?showNumeric` shows the valence as a number; `?allowSelection` shows a badge on
  * the running screen that cycles through the modes. Once a viewer sets the room's settings, they
  * override all but `bar`, `barVariant`, `background` and the idle timings, live. While selection is allowed, the holder's pick
- * overrides the detection.
+ * overrides the detection. A viewer's Set Hi, Set Lo and Unset calibrate this phone's ends (see `Calibration`), kept across
+ * reloads; it tells the room which are set.
  */
 export function Remote({ room }: { room: string }) {
   return (

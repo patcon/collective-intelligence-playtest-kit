@@ -1,6 +1,8 @@
 import { parseJsonObject } from '@playtest-kit/common';
 import { isActivity } from '../ValenceRemote/lib/activity.ts';
 import type { Activity } from '../ValenceRemote/lib/activity.ts';
+import { isCalibration } from '../ValenceRemote/lib/baselines.ts';
+import type { BaselineStatus, Calibration } from '../ValenceRemote/lib/baselines.ts';
 import { isRemoteSettings } from './remoteSettings.ts';
 import type { RemoteSettings } from './remoteSettings.ts';
 
@@ -34,6 +36,23 @@ export interface RoomActivity {
   activity: Activity;
 }
 
+/** A phone → the room: which of its ends are calibrated (see `BaselineStatus`), sent when that changes. */
+export interface PhoneBaseline extends BaselineStatus {
+  type: 'baseline';
+}
+
+/** The room → viewers: one phone's baseline status, with the phone's connection id. */
+export interface RoomBaseline extends BaselineStatus {
+  type: 'baseline';
+  id: string;
+}
+
+/** A viewer → the room → every phone: calibrate now (see `Calibration`). A command, not kept: phones that join later aren't. */
+export interface Calibrate {
+  type: 'calibrate';
+  set: Calibration;
+}
+
 /** The room → viewers: someone connected. */
 export interface Joined {
   type: 'joined';
@@ -62,11 +81,19 @@ export interface SettingsMessage {
   settings: RemoteSettings | null;
 }
 
-export type PhoneMessage = PhoneValence | PhoneActivity;
+export type PhoneMessage = PhoneValence | PhoneActivity | PhoneBaseline;
 
-export type ViewerMessage = ViewerSettings;
+export type ViewerMessage = ViewerSettings | Calibrate;
 
-export type RoomMessage = PhoneMessage | RoomValence | RoomActivity | Joined | Left | SettingsMessage;
+export type RoomMessage =
+  | PhoneMessage
+  | RoomValence
+  | RoomActivity
+  | RoomBaseline
+  | Joined
+  | Left
+  | SettingsMessage
+  | Calibrate;
 
 export function isRole(value: unknown): value is Role {
   return value === 'phone' || value === 'viewer';
@@ -85,6 +112,9 @@ interface RawMessage {
   v?: unknown;
   t?: unknown;
   settings?: unknown;
+  high?: unknown;
+  low?: unknown;
+  set?: unknown;
 }
 
 function phoneMessageOf(msg: RawMessage): PhoneMessage | null {
@@ -94,7 +124,14 @@ function phoneMessageOf(msg: RawMessage): PhoneMessage | null {
   if (msg.type === 'activity' && isActivity(msg.activity)) {
     return { activity: msg.activity, type: 'activity' };
   }
+  if (msg.type === 'baseline' && typeof msg.high === 'boolean' && typeof msg.low === 'boolean') {
+    return { high: msg.high, low: msg.low, type: 'baseline' };
+  }
   return null;
+}
+
+function calibrateOf(msg: RawMessage): Calibrate | null {
+  return msg.type === 'calibrate' && isCalibration(msg.set) ? { set: msg.set, type: 'calibrate' } : null;
 }
 
 /** A phone's message from raw socket text, or null if it isn't one. */
@@ -113,13 +150,16 @@ function settingsMessageOf(msg: RawMessage): SettingsMessage | null {
 /** A viewer's message from raw socket text, or null if it isn't one. */
 export function parseViewerMessage(raw: string): ViewerMessage | null {
   const msg: RawMessage | null = parseJsonObject(raw);
-  return msg?.type === 'settings' && isRemoteSettings(msg.settings) ? { settings: msg.settings, type: 'settings' } : null;
+  if (!msg) {
+    return null;
+  }
+  return msg.type === 'settings' && isRemoteSettings(msg.settings) ? { settings: msg.settings, type: 'settings' } : calibrateOf(msg);
 }
 
 /** A phone's message as the room passes it on: with the phone's id, and a valence's time. */
-function passedOn(msg: RawMessage, id: string): RoomValence | RoomActivity | null {
+function passedOn(msg: RawMessage, id: string): RoomValence | RoomActivity | RoomBaseline | null {
   const phone = phoneMessageOf(msg);
-  if (phone?.type === 'activity') {
+  if (phone?.type === 'activity' || phone?.type === 'baseline') {
     return { ...phone, id };
   }
   if (phone?.type === 'valence' && typeof msg.t === 'number') {
@@ -145,5 +185,5 @@ export function parseRoomMessage(raw: string): RoomMessage | null {
   if (!msg) {
     return null;
   }
-  return settingsMessageOf(msg) ?? (typeof msg.id === 'string' ? aboutConnection(msg, msg.id) : null);
+  return settingsMessageOf(msg) ?? calibrateOf(msg) ?? (typeof msg.id === 'string' ? aboutConnection(msg, msg.id) : null);
 }

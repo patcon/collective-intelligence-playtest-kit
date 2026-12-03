@@ -1,0 +1,87 @@
+# 006-demo-layout-test
+
+A testbed for the **demo shell** (`DemoShell` in [`packages/ui/src/demo`](../../packages/ui/src/demo)): how a
+`/demo` page shows the emcee's and a participant's phones together, around an app's real `/emcee` and
+`/participate` pages. The app is a placeholder, a shared tap counter, so the layout is what's being tried out.
+The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nova` style, vendored into
+`packages/ui/src/demo/shadcn`); the app's pages use Kumo, and the shell doesn't know or care.
+
+## Pages
+
+- `/`: a landing page, picking `/demo`, `/demo2`, or `/compare`, with links to the pages on their own.
+- `/compare`: `/demo` and `/demo2` as phones side by side (`PhoneStage`), to try their phone layouts together.
+- `/demo`, on a phone (narrower than 768px): looks like `/emcee`, with two additions.
+  - A thin row of tabs above it: **Emcee** and **Simulator**, and a `?` button opening the title and description.
+  - A **Participant** strip below it, opening `/participate` in a drawer from the bottom. It opens full height
+    and drags down by its header to rest at 60% or 30%, with the emcee's page still usable behind it.
+  - Every screen stays loaded while another shows, so the drawer is the same participant each time.
+- `/demo`, on desktop: the title, description and Simulator on the left; on the right, a phone showing `/emcee`
+  at a real phone's size (390 × 844, shrunk to fit). **Switch to participant** slides the phone away and back
+  as `/participate`, and back again.
+- `/demo2`, a second take (`ToolDrawerDemoShell`). On a phone: `/emcee2` fills the screen with nothing over it.
+  Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its frame): a `?`
+  for the info, and a gear opening the tools in a drawer from the bottom, with tabs
+  along its bottom edge, after the drawer in dimensional-reduction-exploration's v6.0. Swiped down, the drawer
+  tucks away as a bar along the bottom (still there over the Preview), and swiped down again it hides. It covers
+  the page, unless the squeeze toggle in its header is on (off at first): then the page makes room for it. On desktop, a phone of `/emcee2` alone, with no switch, beside the
+  Simulator. Either way, the participant's page is only the emcee's own Preview.
+- `/emcee`: a light/dark/auto toggle in its header (`ColorModeToggle`, on `/emcee2` too, demo or not), everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
+  zeroes everyone and drops anyone gone.
+- `/emcee2`: `/emcee` with a **Preview** button, sliding a participant's view in from the left over the whole
+  screen (`PreviewSheet`). It's the view itself (`ParticipantView`, as `/participate` shows), with its own
+  connection to the room, not the page in a frame. It opens lurking: joining as a viewer, not counted, with Tap
+  disabled. The eye in its header switches to visible, a participant like any other, who stays connected once the
+  preview closes. It looks as `/participate` does (its QR code opens `/participate`), without the demo's `?` and gear.
+- `/participate#observe`: `/participate` lurking, as a viewer.
+- `/participate`: a **Tap** button and your count. Your id is kept per tab, so a reload is still you.
+- `/emcee` and `/participate` each have a QR button top-left (`ShareQrButton`), opening that page on another device.
+
+The **Simulator** brings in some number of sims that join as phones do and tap at random until stopped. The
+sims belong to the `/demo` page, not the Simulator tab, so they keep tapping whichever screen is showing.
+
+## How the shell works
+
+`/emcee` and `/participate` run in iframes, so each is its own client of the room, as on its own device, and
+the views lay out at phone size because they really are at phone size. Tools such as the Simulator are plain
+React, rendered by the shell; anything that must outlive switching away (the sims) lives with the page.
+
+Not yet: variants that swap which view is the main screen and which the drawer, and moving the other examples
+onto the shell.
+
+## Stack
+
+- [Kumo](https://www.npmjs.com/package/@cloudflare/kumo) components, styled through Tailwind v4
+- Vite + React 19 + TypeScript 7
+- React Compiler (Oxc, via `@vitejs/plugin-react`), so no manual `useMemo`/`useCallback`
+- Vite, oxlint and TypeScript config come from [`@playtest-kit/config`](../../packages/config)
+- A Cloudflare Worker (`worker/`) answering `/agents/*`, with a `TallyRoom` Agent (Durable Object) for the room's sockets. Everything else is served as static assets. The Worker typechecks against `@cloudflare/workers-types` through its own `worker/tsconfig.json`, so it can't use browser globals by mistake (and the page can't use Worker ones)
+- Works offline once loaded: a service worker (`offline.ts`, via [vite-plugin-pwa](https://vite-pwa-org.netlify.app/)) caches the built app, so a refresh with no network still loads the page; `/agents/*` isn't cached. After a deploy, an open page reloads itself onto the new build the next time it's loaded. It's only in builds, so try it with `pnpm preview`, and the dev server removes one a preview left behind on the same port
+- Vitest for unit tests (`*.test.ts` next to the code)
+
+## Adding a Durable Object or binding
+
+Declare it in **both** `alchemy.run.ts` (`env`, used by `dev` and deploy) and `previewWorker()` in `vite.config.ts` (used by `preview`), and export its class from `worker/index.ts`. Add new Worker routes to `runWorkerFirst` in both places too, unless they're under `/agents/`.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Dev server with the Worker and Durable Objects, via `alchemy dev` (port 1337, from `port.ts`) |
+| `pnpm dev:lan` | `dev`, on your LAN over HTTPS (self-signed), so phones can use orientation, motion and wake lock |
+| `pnpm build` | Typecheck, then production build |
+| `pnpm preview` | Production build with the Worker, served locally in workerd |
+| `pnpm preview:lan` | `preview`, on your LAN over HTTPS like `dev:lan` |
+| `pnpm test` | Vitest, once |
+| `pnpm deploy:setup` | Connect or reauthorise Cloudflare in your Alchemy profile (interactive, once per machine) |
+| `pnpm run deploy` | Deploy to Cloudflare Workers with [Alchemy](https://alchemy.run) (`alchemy.run.ts`). Needs `run`: bare `pnpm deploy` is a pnpm built-in |
+| `pnpm run destroy` | Delete the deployed Worker for the current stage |
+| `pnpm typecheck` | [tsrs](https://github.com/oxc-project/tsrs) (Rust port of TypeScript 7) with `--noEmit --fast`, for the page and then `worker/` |
+| `pnpm lint` | `lint:oxlint` then `lint:complexity` |
+| `pnpm lint:oxlint` | Oxlint with the shared `@playtest-kit/config/oxlint` (Cloudflare preset plus the rules below) |
+| `pnpm lint:complexity` | [cccc](https://github.com/moznion/cccc) with limits in the repo-root `cccc.toml` (downloads a pinned binary to `.tools/` on first run) |
+
+## House rules (enforced by lint)
+
+- **No effects outside `src/hooks/effects/`.** `useEffect`, `useLayoutEffect` and `useInsertionEffect` can't be imported or called as `React.useEffect` anywhere else. When you really need an effect, wrap it in a named hook in that folder (see `useDisposeOnUnmount.ts`). Otherwise derive values during render or do the work in event handlers.
+- **No inline comments** (`no-inline-comments`): put comments on their own line.
+- **Complexity budget:** max cognitive complexity 15 and max cyclomatic complexity 10 per function.

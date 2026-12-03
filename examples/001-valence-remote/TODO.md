@@ -18,3 +18,7 @@ Not yet worth doing: the remote will grow, and the examples should keep the full
 ## Ideas: feeling the resolution
 
 - **Vibrate when the sent level changes** (`navigator.vibrate`, Android only; iOS Safari has no vibration API). At coarse resolutions (`?levels=3`) the holder would feel each step crossed, with nothing added to the screen. Skip it at fine resolutions, where it would buzz constantly.
+
+## Ideas: calibrating late-comers
+
+- **Phones that join after Set Hi or Set Lo aren't calibrated.** `calibrate` is a one-off command the room passes on and doesn't keep, so a late phone reads with its detection's own ends (its Calibrated column on `/demo` shows it). Clicking again calibrates it, but also re-takes every other phone's end from how it's held at that moment. Open question: should the room prompt late phones somehow, or let each phone calibrate itself?

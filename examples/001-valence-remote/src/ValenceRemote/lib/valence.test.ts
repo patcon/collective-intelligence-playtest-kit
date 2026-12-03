@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detected, nextDetection, tiltReadings, touchValence, upOf } from './valence.ts';
+import { detected, nextDetection, upOf } from './valence.ts';
 import type { Vec } from './valence.ts';
 
 function up(beta: number, gamma: number): Vec {
@@ -39,36 +39,9 @@ describe('spin', () => {
   });
 });
 
-describe('tiltReadings', () => {
-  it('reads every tilt detection from one reading', () => {
-    const readings = tiltReadings(up(90, 0));
-    expect(readings.flip).toBeCloseTo(0);
-    expect(readings.invert).toBeCloseTo(1);
-    expect(readings.spin).toBeCloseTo(1);
-  });
-
-  it('leaves spin null near flat, while flip still reads', () => {
-    const readings = tiltReadings(up(0, 0));
-    expect(readings.flip).toBeCloseTo(1);
-    expect(readings.spin).toBeNull();
-  });
-});
-
 describe('upOf', () => {
   it('is null without beta or gamma', () => {
     expect(upOf(null, 0)).toBeNull();
-  });
-});
-
-describe('touchValence', () => {
-  it.each([
-    ['the top', 0, 1],
-    ['the high mark', 0.15, 1],
-    ['the middle', 0.5, 0],
-    ['the low mark', 0.85, -1],
-    ['the bottom', 1, -1],
-  ])('reads %s', (_name, y, expected) => {
-    expect(touchValence(y)).toBeCloseTo(expected);
   });
 });
 

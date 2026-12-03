@@ -1,9 +1,11 @@
-import { Badge, Empty, Meter, Table } from '@cloudflare/kumo';
+import { Badge, Empty, Label, Meter, Table } from '@cloudflare/kumo';
 import { DeviceMobileIcon } from '@phosphor-icons/react';
 import { formatValence, valenceColor } from '../../ValenceRemote/lib/valenceColor.ts';
 import type { Activity } from '../../ValenceRemote/lib/activity.ts';
+import type { BaselineStatus } from '../../ValenceRemote/lib/baselines.ts';
 import { rateOf } from '../lib/phones.ts';
 import type { PhoneRow } from '../lib/phones.ts';
+import { BASELINE_EXPLANATION } from './CalibrateBaselines.tsx';
 
 const ACTIVITY_BADGE: Record<Activity, { label: string; variant: 'neutral' | 'success' | 'warning' }> = {
   active: { label: 'active', variant: 'success' },
@@ -20,6 +22,29 @@ function ActivityBadge({ activity }: { activity: Activity | null }) {
     <Badge appearance="dot" variant={variant}>
       {label}
     </Badge>
+  );
+}
+
+/** Hi and Lo, each solid when the phone has it calibrated and outlined when not. */
+function BaselineBadges({ baseline }: { baseline: BaselineStatus | null }) {
+  if (baseline === null) {
+    return <span className="text-kumo-subtle">—</span>;
+  }
+  return (
+    <span className="flex gap-1">
+      {(['high', 'low'] as const).map((end) => {
+        const name = end === 'high' ? 'Hi' : 'Lo';
+        const state = baseline[end] ? 'calibrated' : 'not calibrated';
+        return (
+          <span key={end} title={`${name} ${state}`}>
+            <Badge variant={baseline[end] ? 'primary' : 'outline'}>
+              {name}
+              <span className="sr-only">{` ${state}`}</span>
+            </Badge>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -51,6 +76,9 @@ export function PhoneTable({ phones, now }: PhoneTableProps) {
         <Table.Row>
           <Table.Head className="w-2/3">Phone and valence</Table.Head>
           <Table.Head>Activity</Table.Head>
+          <Table.Head>
+            <Label tooltip={BASELINE_EXPLANATION}>Calibrated</Label>
+          </Table.Head>
           <Table.Head>Msg/s</Table.Head>
         </Table.Row>
       </Table.Header>
@@ -72,6 +100,9 @@ export function PhoneTable({ phones, now }: PhoneTableProps) {
             </Table.Cell>
             <Table.Cell>
               <ActivityBadge activity={row.activity} />
+            </Table.Cell>
+            <Table.Cell>
+              <BaselineBadges baseline={row.baseline} />
             </Table.Cell>
             <Table.Cell className="tabular-nums">{rateOf(row, now)}</Table.Cell>
           </Table.Row>

@@ -16,6 +16,8 @@
       }
       .page-loading::after {
         content: '';
+        /* Set here, as Tailwind's preflight sets it once the stylesheet loads, or the spinner shrinks then. */
+        box-sizing: border-box;
         width: 2rem;
         height: 2rem;
         border: 3px solid rgb(128 128 128 / 0.25);

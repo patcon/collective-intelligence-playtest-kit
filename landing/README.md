@@ -1,6 +1,6 @@
 # @playtest-kit/landing
 
-The page at the root of the deployed kit: one card per app, linking to its `/demo` page
+The page at the root of the deployed kit: one card per app, linking to its `/demo` page (or the `path` it's given in `apps.ts`)
 (which has the QR code for phones). A plain Worker (no build step) that renders the page from `env.APPS`.
 
 The list of apps is [`apps.ts`](apps.ts). [`alchemy.run.ts`](alchemy.run.ts) looks up each app's deployed

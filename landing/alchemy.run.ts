@@ -17,7 +17,7 @@ export default Stack(
     for (const app of APPS) {
       // Reads the app's last deploy at this same stage, so deploy the apps first.
       const output = yield* stackRef<AppStackOutput>(app.stack);
-      listed.push(map(output, ({ url }) => ({ title: app.title, blurb: app.blurb, url: url ?? '' })));
+      listed.push(map(output, ({ url }) => ({ title: app.title, blurb: app.blurb, url: url ?? '', path: app.path ?? '/demo' })));
     }
 
     const landing = yield* Worker('Landing', {
