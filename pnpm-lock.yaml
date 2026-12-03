@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: sha256-NqnR2YfXIM6lty7r2B1AqE9VLxy2BrWjCPOdIBUKhSY=
+
 importers:
 
   .: {}
@@ -9840,6 +9842,7 @@ snapshots:
   ngraph.leiden@0.3.0:
     dependencies:
       ngraph.fromdot: 7.1.0
+      ngraph.graph: 20.1.2
       ngraph.random: 1.2.0
       ngraph.todot: 4.1.0
 

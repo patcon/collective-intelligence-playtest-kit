@@ -2,3 +2,10 @@ packages:
   - examples/*
   - packages/*
   - landing
+
+# ngraph.leiden imports ngraph.graph without declaring it, which pnpm's strict
+# layout can't resolve when 004-quizzes builds.
+packageExtensions:
+  ngraph.leiden@0.3.0:
+    dependencies:
+      ngraph.graph: 20.1.2
