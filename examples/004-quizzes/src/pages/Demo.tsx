@@ -1,9 +1,8 @@
 import { Loader, Surface } from '@cloudflare/kumo';
-import { RoomStatusBadge } from '@playtest-kit/ui';
+import { ExampleHeader, JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { HoverStore } from '../demo/HoverStore.ts';
 import { InfoArea } from '../demo/InfoArea.tsx';
-import { JoinPanel } from '../demo/JoinPanel.tsx';
 import { COLUMN_ORDERS, orderColumns } from '../demo/columnOrder.ts';
 import type { ColumnOrder } from '../demo/columnOrder.ts';
 import { CycleButton } from '../demo/CycleButton.tsx';
@@ -36,15 +35,9 @@ function HostView() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-400 flex-col gap-4 p-4">
-      <header className="flex flex-col gap-1">
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold">Quizzes</h1>
-          <RoomStatusBadge status={status} />
-        </div>
-        <p className="max-w-2xl text-sm text-kumo-subtle">
-          A room takes a personality quiz together (the IPIP Big-Five Factor Markers), and everyone’s answers fill in live.
-        </p>
-      </header>
+      <ExampleHeader badge={<RoomStatusBadge status={status} />} example="004-quizzes" title="Quizzes">
+        A room takes a personality quiz together (the IPIP Big-Five Factor Markers), and everyone’s answers fill in live.
+      </ExampleHeader>
       {snapshot && rows ? (
         <>
           <div className="grid items-start gap-4 lg:grid-cols-3">
@@ -55,7 +48,7 @@ function HostView() {
               onStart={() => send({ type: 'start' })}
               snapshot={snapshot}
             />
-            <JoinPanel />
+            <JoinParticipatePanel />
           </div>
           <InfoArea
             hover={hover}
