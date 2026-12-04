@@ -73,7 +73,7 @@ alongside anything after T1.
 
 ### Phase 3: Particles
 - [x] T6: `diffPeople` (pure, tested)
-- [ ] T7: `particleWorld` (pure, tested)
+- [x] T7: `particleWorld` (pure, tested)
 - [ ] T8: `ParticleField` canvas, wired into `Presentation`; reduced motion
 
 ### Checkpoint C: particles
