@@ -5,7 +5,7 @@ import { STAND_IN_EMCEE_SRC, storyPage } from './storyPages.ts';
 import { ToolDrawerDemoShell } from './ToolDrawerDemoShell.tsx';
 
 /**
- * `/demo2`'s shell, around a stand-in emcee page (`Demo/Stand-ins`) put together from the kit, loaded
+ * 006's `/demo?variant=tool-drawer` shell, around a stand-in emcee page (`Demo/Stand-ins`) put together from the kit, loaded
  * into its frame as a real page would be. On a phone, the page fills the screen, and its header's `?`
  * and gear open the shell's info and tools drawer; its Preview shows a participant's view. On desktop,
  * a phone of it beside the info and tools.

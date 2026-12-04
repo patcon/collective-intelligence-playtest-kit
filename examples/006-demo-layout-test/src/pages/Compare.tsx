@@ -18,7 +18,7 @@ export function Compare() {
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-4">
         <DeviceStage className="justify-end" devices={[{ label: 'Demo 1', src: '/demo' }]} />
-        <DeviceStage className="justify-start" devices={[{ label: 'Demo 2', src: '/demo2' }]} />
+        <DeviceStage className="justify-start" devices={[{ label: 'Demo 2', src: '/demo?variant=tool-drawer' }]} />
       </div>
     </main>
   );

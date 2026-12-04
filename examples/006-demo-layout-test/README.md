@@ -8,9 +8,9 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 
 ## Pages
 
-- `/`: a landing page, picking `/demo` or `/demo2` (each also with `?layout=pull-down`), or `/compare`, with links to the pages on their own.
-- `/compare`: `/demo` and `/demo2` as phones side by side (`DeviceStage`), to try their phone layouts together.
-- `/demo`, on a phone (narrower than 768px): looks like `/emcee`, with two additions.
+- `/`: a landing page, picking a variant of `/demo` (each also with `?layout=pull-down`), or `/compare`, with links to the pages on their own.
+- `/compare`: both variants of `/demo` as phones side by side (`DeviceStage`), to try their phone layouts together.
+- `/demo` (or `/demo?variant=tabs`), on a phone (narrower than 768px): looks like `/emcee`, with two additions.
   - A thin row of tabs above it: **Emcee**, **Simulator** and **Presentation**, and a `?` button opening the title and description.
   - A **Participant** strip below it, opening `/participate` in a drawer from the bottom. It opens full height
     and drags down by its header to rest at 60% or 30%, with the emcee's page still usable behind it.
@@ -21,8 +21,8 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
   1280 × 720, shrunk to fit), then `/emcee` again. That's the `carousel` demo layout.
 - `/demo?layout=pull-down`, on desktop: the `pull-down` demo layout. The switch goes between the two phones only,
   and a tab on the top edge lowers `/present`'s projection screen in from above; the phone shrinks into the
-  corner in front of it, and the tab raises it again. `/demo2` takes it too, as does any page with a demo shell.
-- `/demo2`, a second take (`ToolDrawerDemoShell`). On a phone: `/emcee2` fills the screen with nothing over it.
+  corner in front of it, and the tab raises it again. Either variant takes it, as does any page with a demo shell.
+- `/demo?variant=tool-drawer`, a second take (`ToolDrawerDemoShell`). On a phone: `/emcee2` fills the screen with nothing over it.
   Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its frame): a `?`
   for the info, and a gear opening the tools in a drawer from the bottom, with tabs
   along its bottom edge, after the drawer in dimensional-reduction-exploration's v6.0. Swiped down, the drawer

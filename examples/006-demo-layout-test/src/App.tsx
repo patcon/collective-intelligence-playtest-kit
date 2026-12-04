@@ -5,7 +5,6 @@ import { PageLoading } from './pages/PageLoading.tsx';
 const Demo = lazy(() => import('./pages/Demo.tsx').then((m) => ({ default: m.Demo })));
 const Landing = lazy(() => import('./pages/Landing.tsx').then((m) => ({ default: m.Landing })));
 const Compare = lazy(() => import('./pages/Compare.tsx').then((m) => ({ default: m.Compare })));
-const Demo2 = lazy(() => import('./pages/Demo2.tsx').then((m) => ({ default: m.Demo2 })));
 const Emcee = lazy(() => import('./pages/Emcee.tsx').then((m) => ({ default: m.Emcee })));
 const Participate = lazy(() => import('./pages/Participate.tsx').then((m) => ({ default: m.Participate })));
 const Present = lazy(() => import('./pages/Present.tsx').then((m) => ({ default: m.Present })));
@@ -23,8 +22,6 @@ function Page() {
       return <Emcee withPreview />;
     case '/demo':
       return <Demo />;
-    case '/demo2':
-      return <Demo2 />;
     case '/compare':
       return <Compare />;
     default:

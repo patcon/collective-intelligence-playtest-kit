@@ -22,12 +22,12 @@ const DEMOS: ReadonlyArray<Choice> = [
   },
   {
     description: 'On a phone: just the emcee’s page, with its own participant preview, and a gear in its header opening the tools in a drawer.',
-    href: '/demo2',
+    href: '/demo?variant=tool-drawer',
     title: 'Demo 2: tool drawer',
   },
   {
     description: 'Demo 2, but on desktop the projection screen isn’t one of the phone’s turns: a tab lowers it in from above, and the phone stands in front of it.',
-    href: '/demo2?layout=pull-down',
+    href: '/demo?variant=tool-drawer&layout=pull-down',
     title: 'Demo 2: pull-down screen',
   },
   {
