@@ -11,11 +11,11 @@ import { TallyList } from './TallyList.tsx';
 
 const { RoomProvider, useRoomSend } = tallyRoom;
 
-/** What the emcee can share: this page, a participant's, and the room's shared screen. */
+/** What the emcee can share: a participant's page (shown first), the room's shared screen, and this page. */
 const SHARE_PAGES = [
-  { label: 'Emcee', path: '/emcee' },
   { label: 'Participate', path: '/participate' },
   { label: 'Presentation', path: '/present' },
+  { label: 'Emcee', path: '/emcee' },
 ].map(({ label, path }) => ({ label, url: new URL(path, window.location.origin).href }));
 
 function Tallies() {
