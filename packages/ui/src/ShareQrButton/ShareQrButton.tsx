@@ -1,6 +1,6 @@
 import { Button, Dialog, LinkButton, Tabs } from '@cloudflare/kumo';
 import { ArrowSquareOutIcon, QrCodeIcon } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useState } from 'react';
 import { renderSVG } from 'uqr';
 import { CopyButton } from '../CopyButton/CopyButton.tsx';
@@ -25,6 +25,8 @@ export interface ShareQrButtonProps {
   pages?: ReadonlyArray<SharePage>;
   /** At the top of the screen, saying what the code is for. */
   title?: string;
+  /** The button that opens it, as Base UI's `render`. Defaults to the QR code icon button (`QrCodeButton`). */
+  trigger?: ComponentProps<typeof Dialog.Trigger>['render'];
 }
 
 function thisPage(): string {
@@ -44,10 +46,10 @@ const FULL_SCREEN =
  * else can scan it from across a table, or you can carry on from another device. For the corner of a
  * page meant to be used on a phone.
  */
-export function ShareQrButton({ url, pages = [], title = 'Share this page' }: ShareQrButtonProps) {
+export function ShareQrButton({ url, pages = [], title = 'Share this page', trigger = (props) => <QrCodeButton {...props} /> }: ShareQrButtonProps) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger render={(props) => <QrCodeButton {...props} />} />
+      <Dialog.Trigger render={trigger} />
       <Dialog className={FULL_SCREEN} size="sm">
         {pages.length > 1 ? <ShareQrPages pages={pages} title={title} /> : <ShareQrContent title={title} url={pages[0]?.url ?? url ?? thisPage()} />}
       </Dialog>

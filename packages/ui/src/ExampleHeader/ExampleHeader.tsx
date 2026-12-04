@@ -1,5 +1,6 @@
-import { GithubLogoIcon, HouseIcon } from '@phosphor-icons/react';
+import { GithubLogoIcon, HouseIcon, ShareNetworkIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
+import { ShareQrButton } from '../ShareQrButton/ShareQrButton.tsx';
 
 /** The repo's examples folder on GitHub; an example's source is its subfolder. */
 const EXAMPLES_URL = 'https://github.com/patcon/collective-intelligence-playtest-kit/tree/main/examples';
@@ -20,15 +21,18 @@ export interface ExampleHeaderProps {
   children?: ReactNode;
   /** Where the home icon goes. Defaults to the landing page (`VITE_LANDING_URL`); without one there's no home icon. */
   backHref?: string;
+  /** A page to share, such as the example's `/demo`: a share icon after the GitHub link opens a QR code for it. */
+  shareUrl?: string;
 }
 
 const ICON_LINK = 'flex size-8 shrink-0 items-center justify-center rounded-md text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default';
 
 /**
  * An example's page header: home to the landing page, its title (and a badge), and right after them a
- * link to its source on GitHub. Nothing's pushed to the far right, so it sits well in a dialog, beside its close button.
+ * link to its source on GitHub, and a QR code to share it, if given a `shareUrl`. Nothing's pushed to
+ * the far right, so it sits well in a dialog, beside its close button.
  */
-export function ExampleHeader({ title, example, badge, children, backHref = landingUrl() }: ExampleHeaderProps) {
+export function ExampleHeader({ title, example, badge, children, backHref = landingUrl(), shareUrl }: ExampleHeaderProps) {
   return (
     <header className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
@@ -49,6 +53,17 @@ export function ExampleHeader({ title, example, badge, children, backHref = land
         >
           <GithubLogoIcon size={20} />
         </a>
+        {shareUrl && (
+          <ShareQrButton
+            title={`Share ${title}`}
+            trigger={(props) => (
+              <button {...props} aria-label="Share with a QR code" className={ICON_LINK} title="Share with a QR code" type="button">
+                <ShareNetworkIcon size={20} />
+              </button>
+            )}
+            url={shareUrl}
+          />
+        )}
       </div>
       {children && <div className="max-w-2xl text-sm text-kumo-subtle">{children}</div>}
     </header>

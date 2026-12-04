@@ -1,6 +1,6 @@
 import { Badge } from '@cloudflare/kumo';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { ExampleHeader } from './ExampleHeader.tsx';
 
 const meta = {
@@ -34,5 +34,15 @@ export const WithDescription: Story = {
 export const NoLandingPage: Story = {
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('link', { name: 'All examples' })).toBeNull();
+  },
+};
+
+/** With a page to share, a share icon after the GitHub link opens a QR code for it. */
+export const WithShare: Story = {
+  args: { shareUrl: 'https://example.test/demo' },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Share with a QR code' }));
+    const code = await screen.findByRole('img', { name: 'QR code for https://example.test/demo' });
+    await waitFor(() => expect(code).toBeVisible(), { timeout: 5000 });
   },
 };
