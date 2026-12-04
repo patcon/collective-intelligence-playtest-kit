@@ -50,9 +50,25 @@ _Avoid_: present (that's only the route), big screen, projector view
 What the presentation shows, set by the host: `text-wayfinding` (the activity's name), `participant-readonly` (a participant's screen), or the activity's own custom view (in the tap counter, `particles`).
 _Avoid_: present mode, display mode
 
-**Demo layout**:
-How a `/demo` page on desktop shows the devices beside the info and tools: `carousel` (one device at a time, the switch cycling through the phones and then the presentation's projection screen) `pull-down` (the phones take turns, and the projection screen is lowered in behind them on demand), or `all-devices` (all at once, as in a room: the screen at the front, the emcee's phone by it, a participant's nearer, in the audience, and a button to swap the phones' places). Set by `DemoShell`'s `layout`, or `?layout=` in the page's address.
-_Avoid_: presentation layout (presentation mode is something else), demo mode
+**Demo shell**:
+A `/demo` page around an app's own pages, each in an iframe, as if on a device of its own: on desktop, the devices beside the demo's info and tools; on a phone, as its mobile layout has it. `DemoShell` in code, with its forms on it (`DemoShell.Desktop`, `DemoShell.MobileTabs`, `DemoShell.MobileToolDrawer`).
+_Avoid_: demo page (that's only the route), wrapper, harness
+
+**Desktop layout**:
+How the demo shell shows its devices on desktop: `carousel` (one device at a time, the switch cycling through the phones and then the projection screen), `pull-down-screen` (the phones take turns, and the projection screen is lowered in behind them on demand), or `all-devices` (all at once, as in a room: the screen at the front, the emcee's phone by it, a participant's nearer, in the audience, and a button to swap the phones' places). Without a presentation, it's a carousel of the phones. Set by `DemoShell`'s `desktopLayout`, or `?desktop=` in the page's address; each is a variant of `DeviceStage` (`DeviceStage.Carousel`, `DeviceStage.PullDownScreen`, `DeviceStage.AllDevices`).
+_Avoid_: demo layout (there are two), presentation layout (presentation mode is something else), demo mode
+
+**Mobile layout**:
+How the demo shell looks on a phone: `tabs` (the emcee's page with a row of tabs for the tools above it, and a participant's page in a drawer below), or `tool-drawer` (the emcee's page alone, its own header opening the tools in a drawer; it previews a participant's view itself). Set by `DemoShell`'s `mobileLayout`, or `?mobile=` in the page's address.
+_Avoid_: variant, take, phone layout ("phone" is the drawn device)
+
+**Device**:
+A phone or a projection screen drawn on the demo shell's desktop stage, showing one of the app's pages in an iframe. `Device` in code (`Device.Phone`, `Device.Projector`). "Phone" means only this drawn device; the shell's narrow form is "mobile".
+_Avoid_: frame (that's only an iframe), mockup
+
+**Projection screen**:
+The device that shows the presentation, on a stand: `kind: 'projector'` in code.
+_Avoid_: presentation (that's the page it shows), projector view, big screen
 
 **Read-only**:
 Connected to a room only to look: not counted, and can't act (the room's `viewer` role). The UI calls this "lurking"; code says `readOnly`.
