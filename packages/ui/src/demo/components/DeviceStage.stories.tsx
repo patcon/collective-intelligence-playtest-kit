@@ -50,6 +50,11 @@ export const TwoScreen: Story = {
   },
 };
 
+/** The phone, once it has stopped sliding; null while it slides. */
+function stillPhone(canvasElement: HTMLElement): Element | null {
+  return canvasElement.querySelector('figure')?.parentElement?.matches(':not([data-moving])') ? canvasElement.querySelector('figure') : null;
+}
+
 /** Three pages: the button cycles through them all and back to the first. */
 export const ThreeScreen: Story = {
   name: 'Three-screen',
@@ -65,10 +70,9 @@ export const ThreeScreen: Story = {
       ['Emcee', 'participant'],
     ]) {
       await userEvent.click(button);
-      await waitFor(() => expect(canvas.getByRole('figure', { name: `${showing}'s phone` })).toBeVisible());
+      await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: 3000 });
+      await expect(canvas.getByRole('figure', { name: `${showing}'s phone` })).toBeVisible();
       await expect(button).toHaveTextContent(`Switch to ${next}`);
-      // Let the phone finish sliding back, as a person would, before the next press.
-      await new Promise((resolve) => setTimeout(resolve, 400));
     }
   },
 };
@@ -87,5 +91,24 @@ export const Centred: Story = {
     const outer = stage.getBoundingClientRect();
     const inner = phone.getBoundingClientRect();
     await expect(Math.abs(inner.top - outer.top - (outer.bottom - inner.bottom))).toBeLessThan(2);
+  },
+};
+
+/** A second press as the phone slides back is ignored, rather than leaving it off the side of the page. */
+export const PressedAgainMidSlide: Story = {
+  name: 'Pressed again mid-slide',
+  args: {
+    devices: [EMCEE, PARTICIPANT],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: /^Switch to/ });
+    await userEvent.click(button);
+    await waitFor(() => expect(canvas.getByRole('figure', { name: "Participant's phone" })).toBeVisible());
+    await userEvent.click(button);
+    // Back where it started: its left edge within the stage, not off past the right of it.
+    const stage = canvasElement.getBoundingClientRect();
+    await waitFor(() => expect(canvas.getByRole('figure').getBoundingClientRect().right).toBeLessThanOrEqual(stage.right), { timeout: 3000 });
+    await expect(canvas.getByRole('figure', { name: "Participant's phone" })).toBeVisible();
   },
 };

@@ -19,6 +19,9 @@ export interface StageDevice {
   address?: string;
 }
 
+/** Where the phone is in a switch: off the side and back, as the next device. */
+type Motion = 'still' | 'leaving' | 'returning';
+
 /** Room left under the phone for the switch button, which hangs over its bottom edge. */
 const BUTTON_ROOM = 24;
 
@@ -36,7 +39,7 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
   const [ref, available] = useElementSize();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [showing, setShowing] = useState(0);
-  const [away, setAway] = useState(false);
+  const [motion, setMotion] = useState<Motion>('still');
   const cycles = devices.length > 1;
   const buttonRoom = cycles ? BUTTON_ROOM : 0;
   const scale = phoneScale({ height: available.height - buttonRoom, width: available.width });
@@ -45,22 +48,30 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
   const current = devices[showing] ?? devices[0];
   const next = (showing + 1) % devices.length;
 
-  /** Ignored while the phone is away; not disabled, since a disabled button fades and shows the bezel through it. */
+  /**
+   * Ignored until the phone is back where it was: a press as it slid back would send it off again
+   * mid-slide, and it could stay there. Not disabled, since a disabled button fades and shows the bezel through it.
+   */
   const swap = () => {
-    if (away) {
+    if (motion !== 'still') {
       return;
     }
     if (reduceMotion) {
       setShowing(next);
     } else {
-      setAway(true);
+      setMotion('leaving');
     }
   };
-  /** Once the phone is off the side of the page, change what's on it and bring it back. */
+  /** Once the phone is off the side of the page, change what's on it and bring it back; once back, it's still. */
   const onTransitionEnd = (event: TransitionEvent) => {
-    if (away && event.target === event.currentTarget) {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (motion === 'leaving') {
       setShowing(next);
-      setAway(false);
+      setMotion('returning');
+    } else {
+      setMotion('still');
     }
   };
 
@@ -68,7 +79,8 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
     <div className={cn('flex size-full min-h-0 items-center justify-center', className)} ref={ref}>
       <div className="relative" style={{ height: height * scale + buttonRoom, width: width * scale }}>
         <div
-          className={cn('transition-[translate] duration-300 ease-in-out', away && 'translate-x-[calc(100%+4rem)]')}
+          className={cn('transition-[translate] duration-300 ease-in-out', motion === 'leaving' && 'translate-x-[calc(100%+4rem)]')}
+          data-moving={motion === 'still' ? undefined : ''}
           onTransitionEnd={onTransitionEnd}
           style={{ height: height * scale, width: width * scale }}
         >
