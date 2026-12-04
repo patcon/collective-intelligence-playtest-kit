@@ -40,13 +40,18 @@ export interface DemoShellProps {
   emcee: RouteSrc;
   /** A participant's page: in a drawer on a phone, and the phone's other side on desktop. */
   participate: RouteSrc;
+  /**
+   * The room's shared page, for a projector or a TV: on desktop, a projection screen the stage cycles
+   * to after the phones. Not shown on a phone.
+   */
+  present?: RouteSrc;
   /** Demo-only screens: tabs beside the emcee's on a phone, panels beside the phone on desktop. */
   tools?: ReadonlyArray<DemoTool>;
   /**
    * What the desktop phone's address bar shows and opens for each page, if not the page's own: for a
    * stand-in page, such as a story's, the address it stands in for.
    */
-  addresses?: { emcee?: string; participate?: string };
+  addresses?: { emcee?: string; participate?: string; present?: string };
 }
 
 /** `ToolDrawerDemoShell` shows only the emcee's page, which brings its own participant preview. */
