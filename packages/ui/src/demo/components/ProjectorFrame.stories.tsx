@@ -1,0 +1,47 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
+import { storyPage } from '../storyPages.ts';
+import { ProjectorFrame } from './ProjectorFrame.tsx';
+
+const DEVICE = { address: 'https://example.com/present', kind: 'projector', label: 'Presentation', src: storyPage('Presentation', '#ddd6fe') } as const;
+
+/**
+ * A projection screen on a stand, for the room's shared page: laid out at 1280×720 and shrunk to fit,
+ * with its address under it.
+ */
+const meta = {
+  component: ProjectorFrame,
+  title: 'Demo/ProjectorFrame',
+  tags: ['!autodocs'],
+  parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story) => (
+      <div className="relative m-4">
+        <Story />
+      </div>
+    ),
+  ],
+  args: { device: DEVICE, hidden: false, room: { height: 600, width: 448 } },
+} satisfies Meta<typeof ProjectorFrame>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** In a phone-sized column, as on the desktop demo: small, 16:9, its address readable under it. */
+export const InAColumn: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const screen = canvas.getByTitle('Presentation view').getBoundingClientRect();
+    await expect(screen.width / screen.height).toBeCloseTo(16 / 9, 1);
+    await expect(screen.width).toBeLessThanOrEqual(448);
+    await expect(canvas.getByRole('link', { name: /example\.com\/present/ })).toHaveAttribute('href', 'https://example.com/present');
+  },
+};
+
+/** Room to spare: life size, and no bigger. */
+export const LifeSize: Story = {
+  args: { room: { height: 2000, width: 2000 } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByTitle('Presentation view').getBoundingClientRect().width).toBeCloseTo(1280, 0);
+  },
+};

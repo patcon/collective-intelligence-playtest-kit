@@ -4,36 +4,28 @@ import type { TransitionEvent } from 'react';
 import { useElementSize } from '../hooks/useElementSize.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
 import { cn } from '../lib/cn.ts';
-import { PHONE_BEZEL, PHONE_VIEWPORT, phoneScale } from '../lib/phoneScale.ts';
 import { Button } from '../shadcn/button.tsx';
-import type { RouteSrc } from '../types.ts';
-import { PhoneUrlBar } from './PhoneUrlBar.tsx';
-import { RouteFrame } from './RouteFrame.tsx';
+import type { StageDevice, StageRoom } from '../types.ts';
+import { PhoneFrame, phoneBox } from './PhoneFrame.tsx';
+import { ProjectorFrame, projectorBox } from './ProjectorFrame.tsx';
 
-export interface StageDevice {
-  label: string;
-  src: RouteSrc;
-  /** The bezel's colour classes, so each device reads as a different phone, such as `bg-neutral-900`. */
-  frameClassName?: string;
-  /** What the address bar shows and opens, if not `src`: for a stand-in page, such as a story's, the address it stands in for. */
-  address?: string;
-}
+export type { StageDevice } from '../types.ts';
 
-/** Where the phone is in a switch: off the side and back, as the next device. */
+/** Where the device is in a switch: off the side and back, as the next one. */
 type Motion = 'still' | 'leaving' | 'returning';
 
-/** Room left under the phone for the switch button, which hangs over its bottom edge. */
+/** Room left under the device for the switch button, which hangs over its bottom edge. */
 const BUTTON_ROOM = 24;
 
 /** One page, or two or three to cycle through. */
 export type StageDevices = readonly [StageDevice] | readonly [StageDevice, StageDevice] | readonly [StageDevice, StageDevice, StageDevice];
 
 /**
- * A phone showing a page at a real phone's size (`PHONE_VIEWPORT`), shrunk to fit the space it's
- * given and centred in it. Given more than one page, a button under it slides the phone off the side
- * of the page and back as the next, round to the first again, so whatever holds the stage should clip
- * it at the page's edge. Every page stays loaded; the hidden ones are only invisible. An address bar
- * along the top opens the page showing in a new tab.
+ * A device showing a page, shrunk to fit the space it's given and centred in it: a phone at a real
+ * phone's size (`PhoneFrame`), or a projection screen (`ProjectorFrame`). Given more than one, a
+ * button under it slides the device off the side of the page and back as the next, round to the first
+ * again, so whatever holds the stage should clip it at the page's edge. Every page stays loaded, each
+ * in its own device; the hidden ones are only invisible. Each device's address opens its page in a new tab.
  */
 export function DeviceStage({ devices, className }: { devices: StageDevices; className?: string }) {
   const [ref, available] = useElementSize();
@@ -42,14 +34,13 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
   const [motion, setMotion] = useState<Motion>('still');
   const cycles = devices.length > 1;
   const buttonRoom = cycles ? BUTTON_ROOM : 0;
-  const scale = phoneScale({ height: available.height - buttonRoom, width: available.width });
-  const width = PHONE_VIEWPORT.width + 2 * PHONE_BEZEL;
-  const height = PHONE_VIEWPORT.height + 2 * PHONE_BEZEL;
+  const room: StageRoom = { height: available.height - buttonRoom, width: available.width };
   const current = devices[showing] ?? devices[0];
+  const box = current.kind === 'projector' ? projectorBox(room) : phoneBox(room);
   const next = (showing + 1) % devices.length;
 
   /**
-   * Ignored until the phone is back where it was: a press as it slid back would send it off again
+   * Ignored until the device is back where it was: a press as it slid back would send it off again
    * mid-slide, and it could stay there. Not disabled, since a disabled button fades and shows the bezel through it.
    */
   const swap = () => {
@@ -62,7 +53,7 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
       setMotion('leaving');
     }
   };
-  /** Once the phone is off the side of the page, change what's on it and bring it back; once back, it's still. */
+  /** Once the device is off the side of the page, change to the next and bring it back; once back, it's still. */
   const onTransitionEnd = (event: TransitionEvent) => {
     if (event.target !== event.currentTarget) {
       return;
@@ -77,32 +68,17 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
 
   return (
     <div className={cn('flex size-full min-h-0 items-center justify-center', className)} ref={ref}>
-      <div className="relative" style={{ height: height * scale + buttonRoom, width: width * scale }}>
+      <div className="relative" style={{ height: box.height + buttonRoom, width: box.width }}>
         <div
-          className={cn('transition-[translate] duration-300 ease-in-out', motion === 'leaving' && 'translate-x-[calc(100%+4rem)]')}
+          className={cn('relative transition-[translate] duration-300 ease-in-out', motion === 'leaving' && 'translate-x-[calc(100%+4rem)]')}
           data-moving={motion === 'still' ? undefined : ''}
           onTransitionEnd={onTransitionEnd}
-          style={{ height: height * scale, width: width * scale }}
+          style={{ height: box.height, width: box.width }}
         >
-          <figure
-            aria-label={`${current.label}'s phone`}
-            className={cn('origin-top-left rounded-[3.5rem] bg-neutral-900 shadow-xl ring-1 ring-black/20', current.frameClassName)}
-            style={{ height, padding: PHONE_BEZEL, transform: `scale(${scale})`, width }}
-          >
-            <div className="flex size-full flex-col overflow-hidden rounded-[2.75rem] bg-background">
-              <PhoneUrlBar src={current.address ?? current.src} />
-              <div className="relative min-h-0 flex-1">
-                {devices.map((device, index) => (
-                  <RouteFrame
-                    className={cn('absolute inset-0', index !== showing && 'invisible')}
-                    key={device.src}
-                    src={device.src}
-                    title={`${device.label} view`}
-                  />
-                ))}
-              </div>
-            </div>
-          </figure>
+          {devices.map((device, index) => {
+            const Frame = device.kind === 'projector' ? ProjectorFrame : PhoneFrame;
+            return <Frame device={device} hidden={index !== showing} key={device.src} room={room} />;
+          })}
         </div>
         {cycles && (
           <Button className="absolute bottom-0 left-1/2 -translate-x-1/2 shadow-md" onClick={swap} variant="secondary">

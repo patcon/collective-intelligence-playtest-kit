@@ -4,7 +4,7 @@ import { storyPage } from '../storyPages.ts';
 
 // Stand-in pages, each with the address it stands in for, for the phone's address bar.
 const EMCEE = { address: 'https://example.com/emcee', label: 'Emcee', src: storyPage('Emcee', '#fde68a') };
-const PRESENTATION = { address: 'https://example.com/present', label: 'Presentation', src: storyPage('Presentation', '#ddd6fe') };
+const PRESENTATION = { address: 'https://example.com/present', kind: 'projector', label: 'Presentation', src: storyPage('Presentation', '#ddd6fe') } as const;
 const PARTICIPANT = { address: 'https://example.com/participate', frameClassName: 'bg-sky-900', label: 'Participant', src: storyPage('Participant', '#bfdbfe') };
 import { DeviceStage } from './DeviceStage.tsx';
 
@@ -55,7 +55,7 @@ function stillPhone(canvasElement: HTMLElement): Element | null {
   return canvasElement.querySelector('figure')?.parentElement?.matches(':not([data-moving])') ? canvasElement.querySelector('figure') : null;
 }
 
-/** Three pages: the button cycles through them all and back to the first. */
+/** Two phones and a projection screen: the button cycles through them all and back to the first. */
 export const ThreeScreen: Story = {
   name: 'Three-screen',
   args: {
@@ -71,7 +71,7 @@ export const ThreeScreen: Story = {
     ]) {
       await userEvent.click(button);
       await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: 3000 });
-      await expect(canvas.getByRole('figure', { name: `${showing}'s phone` })).toBeVisible();
+      await expect(canvas.getByRole('figure', { name: new RegExp(`^${showing}`) })).toBeVisible();
       await expect(button).toHaveTextContent(`Switch to ${next}`);
     }
   },

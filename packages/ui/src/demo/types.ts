@@ -3,6 +3,24 @@ import type { ReactNode } from 'react';
 /** A page for one of the demo's phones, by path or URL. It's shown in an iframe, so it runs as it would on its own. */
 export type RouteSrc = string;
 
+/** One device on a `DeviceStage`: what it is, what it shows, and what it's called. */
+export interface StageDevice {
+  label: string;
+  src: RouteSrc;
+  /** A phone (the default), or a projection screen, for the room's shared page. */
+  kind?: 'phone' | 'projector';
+  /** The phone's bezel colour classes, so each reads as a different phone, such as `bg-neutral-900`. */
+  frameClassName?: string;
+  /** What the address shows and opens, if not `src`: for a stand-in page, such as a story's, the address it stands in for. */
+  address?: string;
+}
+
+/** The space a device is shrunk to fit, in CSS pixels. */
+export interface StageRoom {
+  width: number;
+  height: number;
+}
+
 /**
  * A demo-only screen, such as a simulator: rendered by the shell itself, not in an iframe. Any state
  * that must outlive switching away from it belongs to the page that renders the shell, not to `content`.
