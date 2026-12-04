@@ -41,6 +41,6 @@ export { PhoneHeader } from './PhoneHeader/PhoneHeader.tsx';
 export type { PhoneHeaderProps } from './PhoneHeader/PhoneHeader.tsx';
 export { RoomStatusDot } from './RoomStatusDot/RoomStatusDot.tsx';
 export { ShareQrButton } from './ShareQrButton/ShareQrButton.tsx';
-export type { ShareQrButtonProps } from './ShareQrButton/ShareQrButton.tsx';
+export type { SharePage, ShareQrButtonProps } from './ShareQrButton/ShareQrButton.tsx';
 export { StartScreen } from './StartScreen/StartScreen.tsx';
 export type { StartScreenProps } from './StartScreen/StartScreen.tsx';

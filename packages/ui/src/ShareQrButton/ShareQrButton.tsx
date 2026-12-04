@@ -1,7 +1,15 @@
-import { Button, Dialog, LinkButton } from '@cloudflare/kumo';
+import { Button, Dialog, LinkButton, Tabs } from '@cloudflare/kumo';
 import { ArrowSquareOutIcon, QrCodeIcon } from '@phosphor-icons/react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { renderSVG } from 'uqr';
 import { CopyButton } from '../CopyButton/CopyButton.tsx';
+
+/** A page to share, and what its tab says. */
+export interface SharePage {
+  label: string;
+  url: string;
+}
 
 export interface ShareQrButtonProps {
   /**
@@ -9,6 +17,11 @@ export interface ShareQrButtonProps {
    * this page's own state (a preview's `#observe`), not something to hand someone else.
    */
   url?: string;
+  /**
+   * Several pages to choose between, a tab for each, starting on the first: such as an emcee's, a
+   * participant's and the room's shared screen. Given these, `url` is ignored.
+   */
+  pages?: ReadonlyArray<SharePage>;
   /** At the top of the screen, saying what the code is for. */
   title?: string;
 }
@@ -30,18 +43,25 @@ const FULL_SCREEN =
  * else can scan it from across a table, or you can carry on from another device. For the corner of a
  * page meant to be used on a phone.
  */
-export function ShareQrButton({ url, title = 'Share this page' }: ShareQrButtonProps) {
+export function ShareQrButton({ url, pages = [], title = 'Share this page' }: ShareQrButtonProps) {
   return (
     <Dialog.Root>
       <Dialog.Trigger render={(props) => <Button {...props} aria-label="Show QR code" icon={QrCodeIcon} shape="square" variant="ghost" />} />
       <Dialog className={FULL_SCREEN} size="sm">
-        <ShareQrContent title={title} url={url ?? thisPage()} />
+        {pages.length > 1 ? <ShareQrPages pages={pages} title={title} /> : <ShareQrContent title={title} url={pages[0]?.url ?? url ?? thisPage()} />}
       </Dialog>
     </Dialog.Root>
   );
 }
 
-function ShareQrContent({ url, title }: { url: string; title: string }) {
+/** The code for whichever of `pages` is chosen in the tabs above it. */
+function ShareQrPages({ pages, title }: { pages: ReadonlyArray<SharePage>; title: string }) {
+  const [url, setUrl] = useState(pages[0]?.url ?? '');
+  const tabs = <Tabs onValueChange={setUrl} tabs={pages.map((page) => ({ label: page.label, value: page.url }))} value={url} variant="segmented" />;
+  return <ShareQrContent tabs={tabs} title={title} url={url} />;
+}
+
+function ShareQrContent({ url, title, tabs }: { url: string; title: string; tabs?: ReactNode }) {
   const src = `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(url))}`;
   return (
     <>
@@ -52,6 +72,7 @@ function ShareQrContent({ url, title }: { url: string; title: string }) {
         <Dialog.Title className="text-2xl font-semibold text-kumo-default">{title}</Dialog.Title>
         <Dialog.Description className="text-sm text-kumo-subtle">Scan with another phone’s camera to open it there.</Dialog.Description>
       </header>
+      {tabs}
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">
         <img
           alt={`QR code for ${url}`}
