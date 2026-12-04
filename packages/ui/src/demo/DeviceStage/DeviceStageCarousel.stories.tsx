@@ -5,16 +5,16 @@ import { storyPage } from '../storyPages.ts';
 // Stand-in pages, each with the address it stands in for, for the phone's address bar.
 const EMCEE = { address: 'https://example.com/emcee', label: 'Emcee', src: storyPage('Emcee', '#fde68a') };
 const PRESENTATION = { address: 'https://example.com/present', kind: 'projector', label: 'Presentation', src: storyPage('Presentation', '#ddd6fe') } as const;
-const PARTICIPANT = { address: 'https://example.com/participate', frameClassName: 'bg-sky-900', label: 'Participant', src: storyPage('Participant', '#bfdbfe') };
-import { DeviceStage } from './DeviceStage.tsx';
+const PARTICIPANT = { address: 'https://example.com/participate', bezelClassName: 'bg-sky-900', label: 'Participant', src: storyPage('Participant', '#bfdbfe') };
+import { DeviceStageCarousel } from './DeviceStageCarousel.tsx';
 
 /**
  * A phone showing a page at a real phone's size, shrunk to fit and centred. With more than one page,
  * a button under it swings the phone round to the next.
  */
 const meta = {
-  component: DeviceStage,
-  title: 'Demo/DeviceStage',
+  component: DeviceStageCarousel,
+  title: 'Demo/DeviceStageCarousel',
   // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
@@ -26,7 +26,7 @@ const meta = {
     ),
   ],
   args: { devices: [EMCEE] },
-} satisfies Meta<typeof DeviceStage>;
+} satisfies Meta<typeof DeviceStageCarousel>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { demoPanelRequested } from './demoFrame.ts';
+import { demoPanelRequested } from './demoIframe.ts';
 
 describe('demoPanelRequested', () => {
   it('reads which panel a frame asks for', () => {

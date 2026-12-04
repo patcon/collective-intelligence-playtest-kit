@@ -4,7 +4,7 @@ import { PhoneBody } from './PhoneBody.tsx';
 
 /**
  * A phone at a real phone's size, with a view drawn straight on its screen, as `002-matchmaking`'s
- * `/demo` shows the emcee's. `PhoneFrame` puts a page in one instead, shrunk to fit.
+ * `/demo` shows the emcee's. `DevicePhone` puts a page in one instead, shrunk to fit.
  */
 const meta = {
   component: PhoneBody,

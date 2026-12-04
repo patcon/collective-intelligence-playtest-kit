@@ -1,9 +1,9 @@
 import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { cn } from '../lib/cn.ts';
-import type { RouteSrc } from '../types.ts';
+import type { PageSrc } from '../types.ts';
 
 /** A page's address without its scheme, opening the page in a new tab: a device's address bar, or its caption. */
-export function AddressLink({ src, className }: { src: RouteSrc; className?: string }) {
+export function AddressLink({ src, className }: { src: PageSrc; className?: string }) {
   const url = new URL(src, window.location.href).href;
   return (
     <a

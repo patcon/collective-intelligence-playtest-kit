@@ -1,7 +1,7 @@
 /**
  * The takes on the demo page, picked by `?variant=` on `/demo`: `tabs` (`DemoShell`: on a phone, tabs
  * for the emcee's page and the tools, with a participant's page in a drawer) and `tool-drawer`
- * (`ToolDrawerDemoShell`: on a phone, just `/emcee2`, with the tools in a drawer of its own).
+ * (`DemoShellToolDrawer`: on a phone, just `/emcee2`, with the tools in a drawer of its own).
  */
 export const DEMO_VARIANTS = ['tabs', 'tool-drawer'] as const;
 export type DemoVariant = (typeof DEMO_VARIANTS)[number];

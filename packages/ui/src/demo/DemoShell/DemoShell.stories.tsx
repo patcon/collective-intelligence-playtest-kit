@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { DemoShell } from './DemoShell.tsx';
-import { storyPage as page } from './storyPages.ts';
+import { storyPage as page } from '../storyPages.ts';
 
 const meta = {
   component: DemoShell,
@@ -11,7 +11,7 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: {
     // The addresses the stand-in pages stand in for, for the phone's address bar.
-    addresses: { emcee: 'https://example.com/emcee', participate: 'https://example.com/participate' },
+    addresses: { emcee: 'https://example.com/emcee', participant: 'https://example.com/participate' },
     emcee: page('Emcee', '#fde68a'),
     info: (
       <div>
@@ -19,7 +19,7 @@ const meta = {
         <p className="text-sm text-muted-foreground">What the demo is, in a line or two.</p>
       </div>
     ),
-    participate: page('Participant', '#bfdbfe'),
+    participant: page('Participant', '#bfdbfe'),
     tools: [{ content: <p>Start and stop controls go here.</p>, id: 'simulator', label: 'Simulator' }],
   },
 } satisfies Meta<typeof DemoShell>;
@@ -39,13 +39,13 @@ export const DesktopTwoScreen: Story = {
   },
 };
 
-/** The `pull-down` layout: the phones beside the info, and a tab to lower the projection screen in behind them. */
+/** The `pull-down-screen` layout: the phones beside the info, and a tab to lower the projection screen in behind them. */
 export const DesktopPullDown: Story = {
-  name: 'Desktop, pull-down',
+  name: 'Desktop, pull-down-screen',
   args: {
-    addresses: { emcee: 'https://example.com/emcee', participate: 'https://example.com/participate', present: 'https://example.com/present' },
-    layout: 'pull-down',
-    present: page('Presentation', '#ddd6fe'),
+    addresses: { emcee: 'https://example.com/emcee', participant: 'https://example.com/participate', presentation: 'https://example.com/present' },
+    layout: 'pull-down-screen',
+    presentation: page('Presentation', '#ddd6fe'),
   },
   globals: { viewport: { isRotated: false, value: 'tablet' } },
   play: async ({ canvasElement }) => {
@@ -63,9 +63,9 @@ export const DesktopPullDown: Story = {
 export const DesktopAllDevices: Story = {
   name: 'Desktop, all devices',
   args: {
-    addresses: { emcee: 'https://example.com/emcee', participate: 'https://example.com/participate', present: 'https://example.com/present' },
+    addresses: { emcee: 'https://example.com/emcee', participant: 'https://example.com/participate', presentation: 'https://example.com/present' },
     layout: 'all-devices',
-    present: page('Presentation', '#ddd6fe'),
+    presentation: page('Presentation', '#ddd6fe'),
   },
   globals: { viewport: { isRotated: false, value: 'tablet' } },
   play: async ({ canvasElement }) => {

@@ -1,7 +1,7 @@
-import { DesktopDemo } from './components/DesktopDemo.tsx';
-import { MobileDemo } from './components/MobileDemo.tsx';
-import { useMediaQuery } from './hooks/useMediaQuery.ts';
-import type { DemoShellProps } from './types.ts';
+import { DemoShellDesktop } from './DemoShellDesktop.tsx';
+import { DemoShellMobileTabs } from './DemoShellMobileTabs.tsx';
+import { useMediaQuery } from '../hooks/useMediaQuery.ts';
+import type { DemoShellProps } from '../types.ts';
 
 /**
  * A demo's `/demo` page, around the app's own pages rather than inside them: on a phone it looks
@@ -11,5 +11,5 @@ import type { DemoShellProps } from './types.ts';
  */
 export function DemoShell(props: DemoShellProps) {
   const wide = useMediaQuery('(min-width: 768px)');
-  return wide ? <DesktopDemo {...props} /> : <MobileDemo {...props} />;
+  return wide ? <DemoShellDesktop {...props} /> : <DemoShellMobileTabs {...props} />;
 }

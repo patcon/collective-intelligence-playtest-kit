@@ -1,4 +1,4 @@
-import type { StageRoom } from '../types.ts';
+import type { Dimensions } from '../types.ts';
 import { PROJECTOR_BEZEL, PROJECTOR_SIZE, PROJECTOR_VIEWPORT } from './deviceSizes.ts';
 import { fitScale, fittedSize } from './fitScale.ts';
 
@@ -8,23 +8,23 @@ import { fitScale, fittedSize } from './fitScale.ts';
  */
 export const ADDRESS_BAR = { above: 14, height: 28 } as const;
 
-/** The room left for the projection screen once its address bar has its own, above it. */
-export function screenRoom(room: StageRoom): StageRoom {
-  return { height: room.height - ADDRESS_BAR.above, width: room.width };
+/** The space left for the projection screen once its address bar has its own, above it. */
+export function screenFit(fit: Dimensions): Dimensions {
+  return { height: fit.height - ADDRESS_BAR.above, width: fit.width };
 }
 
-/** The projection screen's size once shrunk to fit `room`, its stand and the address bar over it included. */
-export function projectorBox(room: StageRoom): StageRoom {
-  const screen = fittedSize(PROJECTOR_SIZE, screenRoom(room));
+/** The projection screen's size once shrunk to fit `fit`, its stand and the address bar over it included. */
+export function projectorBox(fit: Dimensions): Dimensions {
+  const screen = fittedSize(PROJECTOR_SIZE, screenFit(fit));
   return { height: screen.height + ADDRESS_BAR.above, width: screen.width };
 }
 
-/** Where the screen itself is (its bezel included, not its stand), down from the top of `projectorBox(room)`. */
+/** Where the screen itself is (its bezel included, not its stand), down from the top of `projectorBox(fit)`. */
 export interface ProjectorScreen {
   top: number;
   height: number;
 }
 
-export function projectorScreen(room: StageRoom): ProjectorScreen {
-  return { height: (PROJECTOR_VIEWPORT.height + 2 * PROJECTOR_BEZEL) * fitScale(PROJECTOR_SIZE, screenRoom(room)), top: ADDRESS_BAR.above };
+export function projectorScreen(fit: Dimensions): ProjectorScreen {
+  return { height: (PROJECTOR_VIEWPORT.height + 2 * PROJECTOR_BEZEL) * fitScale(PROJECTOR_SIZE, screenFit(fit)), top: ADDRESS_BAR.above };
 }

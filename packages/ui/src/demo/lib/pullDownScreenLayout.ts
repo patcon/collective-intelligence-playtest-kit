@@ -1,4 +1,4 @@
-import type { StageRoom } from '../types.ts';
+import type { Dimensions } from '../types.ts';
 import { projectorScreen } from './projectorBox.ts';
 
 /** How far up the lowered screen the shrunk phone reaches, in front of it: a share of the screen's height. */
@@ -10,7 +10,7 @@ export const PHONE_OVERLAP = 0.15;
  * phone's top reaches `PHONE_OVERLAP` of the way up from the screen's bottom edge, standing in front of
  * it without hiding much of it.
  */
-export function phoneScaleUnderScreen(area: StageRoom, stageTop = 0): number {
+export function phoneScaleUnderScreen(area: Dimensions, stageTop = 0): number {
   const stageHeight = area.height - stageTop;
   if (stageHeight <= 0) {
     return 1;

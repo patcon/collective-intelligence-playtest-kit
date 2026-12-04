@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { storyPage } from '../storyPages.ts';
-import { PullDownStage } from './PullDownStage.tsx';
+import { DeviceStagePullDownScreen } from './DeviceStagePullDownScreen.tsx';
 
 // Stand-in pages, each with the address it stands in for.
-const EMCEE = { address: 'https://example.com/emcee', frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: storyPage('Emcee', '#fde68a') };
+const EMCEE = { address: 'https://example.com/emcee', bezelClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: storyPage('Emcee', '#fde68a') };
 const PARTICIPANT = { address: 'https://example.com/participate', label: 'Participant', src: storyPage('Participant', '#bfdbfe') };
 const PRESENTATION = { address: 'https://example.com/present', kind: 'projector', label: 'Presentation', src: storyPage('Presentation', '#ddd6fe') } as const;
 
@@ -13,8 +13,8 @@ const PRESENTATION = { address: 'https://example.com/present', kind: 'projector'
  * the phones shrink into the bottom right corner, in front of it.
  */
 const meta = {
-  component: PullDownStage,
-  title: 'Demo/PullDownStage',
+  component: DeviceStagePullDownScreen,
+  title: 'Demo/DeviceStagePullDownScreen',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -25,8 +25,8 @@ const meta = {
       </div>
     ),
   ],
-  args: { phones: [EMCEE, PARTICIPANT], screen: PRESENTATION },
-} satisfies Meta<typeof PullDownStage>;
+  args: { phones: [EMCEE, PARTICIPANT], presentation: PRESENTATION },
+} satisfies Meta<typeof DeviceStagePullDownScreen>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

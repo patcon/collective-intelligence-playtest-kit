@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { storyPage } from '../storyPages.ts';
-import { ProjectorFrame } from './ProjectorFrame.tsx';
+import { DeviceProjector } from './DeviceProjector.tsx';
 
 const DEVICE = { address: 'https://example.com/present', kind: 'projector', label: 'Presentation', src: storyPage('Presentation', '#ddd6fe') } as const;
 
@@ -10,8 +10,8 @@ const DEVICE = { address: 'https://example.com/present', kind: 'projector', labe
  * with its address in a bar on its top edge.
  */
 const meta = {
-  component: ProjectorFrame,
-  title: 'Demo/ProjectorFrame',
+  component: DeviceProjector,
+  title: 'Demo/DeviceProjector',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -21,8 +21,8 @@ const meta = {
       </div>
     ),
   ],
-  args: { device: DEVICE, hidden: false, room: { height: 600, width: 448 } },
-} satisfies Meta<typeof ProjectorFrame>;
+  args: { device: DEVICE, hidden: false, fit: { height: 600, width: 448 } },
+} satisfies Meta<typeof DeviceProjector>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -45,7 +45,7 @@ export const InAColumn: Story = {
 
 /** Room to spare: life size, and no bigger. */
 export const LifeSize: Story = {
-  args: { room: { height: 2000, width: 2000 } },
+  args: { fit: { height: 2000, width: 2000 } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByTitle('Presentation view').getBoundingClientRect().width).toBeCloseTo(1280, 0);
   },

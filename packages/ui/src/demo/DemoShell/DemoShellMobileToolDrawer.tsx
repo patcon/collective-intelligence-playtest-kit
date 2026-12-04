@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useDemoPanelRequests } from '../hooks/useDemoPanelRequests.ts';
 import { useToolDrawer } from '../hooks/useToolDrawer.ts';
-import type { ToolDrawerDemoShellProps } from '../types.ts';
-import { InfoDialog } from './InfoDialog.tsx';
-import { RouteFrame } from './RouteFrame.tsx';
-import { ToolDrawer } from './ToolDrawer.tsx';
+import type { DemoShellToolDrawerProps } from '../types.ts';
+import { InfoDialog } from '../components/InfoDialog.tsx';
+import { PageIframe } from '../components/PageIframe.tsx';
+import { ToolDrawer } from '../components/ToolDrawer.tsx';
 
 /**
  * The demo on a phone, second take: the emcee's page alone fills the screen (the participant's is
@@ -14,7 +14,7 @@ import { ToolDrawer } from './ToolDrawer.tsx';
  * squeeze toggle is on: then the page stops above it, open or tucked away, its edge moving as the
  * drawer does.
  */
-export function MobileToolDrawerDemo({ info, emcee, tools = [] }: ToolDrawerDemoShellProps) {
+export function DemoShellMobileToolDrawer({ info, emcee, tools = [] }: DemoShellToolDrawerProps) {
   const drawer = useToolDrawer();
   const [infoOpen, setInfoOpen] = useState(false);
   const toggleInfo = useCallback(() => setInfoOpen((open) => !open), []);
@@ -26,7 +26,7 @@ export function MobileToolDrawerDemo({ info, emcee, tools = [] }: ToolDrawerDemo
         className="absolute inset-x-0 top-0 transition-[bottom] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={{ bottom: drawer.room }}
       >
-        <RouteFrame demoControls ref={frameRef} src={emcee} title="Emcee view" />
+        <PageIframe demoControls ref={frameRef} src={emcee} title="Emcee view" />
       </div>
       <ToolDrawer {...drawer.drawerProps} tools={tools} />
       <InfoDialog info={info} onOpenChange={setInfoOpen} open={infoOpen} />

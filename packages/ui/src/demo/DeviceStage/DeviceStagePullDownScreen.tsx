@@ -4,25 +4,25 @@ import { useElementSize } from '../hooks/useElementSize.ts';
 import { cn } from '../lib/cn.ts';
 import { DEVICE_MOTION } from '../lib/deviceMotion.ts';
 import { projectorBox } from '../lib/projectorBox.ts';
-import { phoneScaleUnderScreen } from '../lib/pullDownLayout.ts';
+import { phoneScaleUnderScreen } from '../lib/pullDownScreenLayout.ts';
 import { Button } from '../shadcn/button.tsx';
-import type { StageDevice } from '../types.ts';
-import { DeviceStage } from './DeviceStage.tsx';
-import type { StageDevices } from './DeviceStage.tsx';
-import { ProjectorFrame } from './ProjectorFrame.tsx';
+import type { DemoDevice } from '../types.ts';
+import { DeviceStageCarousel } from './DeviceStageCarousel.tsx';
+import type { CarouselDevices } from './DeviceStageCarousel.tsx';
+import { DeviceProjector } from '../Device/DeviceProjector.tsx';
 
 /** Room along the top for the tab that lowers the screen, so it sits on neither the phone nor the lowered screen's address bar. */
 const TAB_ROOM = 32;
 
 /**
- * The phones on a `DeviceStage`, and a projection screen (`screen`) that a tab on the top edge lowers
+ * The phones on a `DeviceStageCarousel`, and a projection screen (`presentation`) that a tab on the top edge lowers
  * into the stage from above, and raises again. Lowered, the screen hangs at the top, and the phones
  * shrink into the bottom right corner, in front of it. The screen's page stays loaded while it's up,
  * so it's live the moment it comes down. Whatever holds the stage should clip it at the page's edge,
- * as for a `DeviceStage`: this clips only above its top, so the phone's shadow still shows below it.
+ * as for a `DeviceStageCarousel`: this clips only above its top, so the phone's shadow still shows below it.
  * The tab hangs from the stage's top edge: for it to hang from the window's, start the stage there.
  */
-export function PullDownStage({ phones, screen, className }: { phones: StageDevices; screen: StageDevice; className?: string }) {
+export function DeviceStagePullDownScreen({ phones, presentation, className }: { phones: CarouselDevices; presentation: DemoDevice; className?: string }) {
   const [ref, area] = useElementSize();
   const [down, setDown] = useState(false);
   // The screen hangs below the tab.
@@ -42,14 +42,14 @@ export function PullDownStage({ phones, screen, className }: { phones: StageDevi
           width: box.width,
         }}
       >
-        <ProjectorFrame device={screen} hidden={false} room={screenArea} />
+        <DeviceProjector device={presentation} hidden={false} fit={screenArea} />
       </div>
       {/* In front of the screen, but letting clicks through to it but for the phone and its button. */}
       <div
         className={cn('pointer-events-none absolute inset-x-0 bottom-0 origin-bottom-right', DEVICE_MOTION)}
         style={{ top: TAB_ROOM, transform: down ? `scale(${phoneScaleUnderScreen(area, TAB_ROOM)})` : undefined }}
       >
-        <DeviceStage className="justify-center *:pointer-events-auto" devices={phones} />
+        <DeviceStageCarousel className="justify-center *:pointer-events-auto" devices={phones} />
       </div>
       <Button
         aria-pressed={down}

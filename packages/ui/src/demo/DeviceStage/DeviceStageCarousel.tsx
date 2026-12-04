@@ -7,11 +7,11 @@ import { cn } from '../lib/cn.ts';
 import { phoneBox } from '../lib/phoneBox.ts';
 import { projectorBox } from '../lib/projectorBox.ts';
 import { Button } from '../shadcn/button.tsx';
-import type { StageDevice, StageRoom } from '../types.ts';
-import { PhoneFrame } from './PhoneFrame.tsx';
-import { ProjectorFrame } from './ProjectorFrame.tsx';
+import type { DemoDevice, Dimensions } from '../types.ts';
+import { DevicePhone } from '../Device/DevicePhone.tsx';
+import { DeviceProjector } from '../Device/DeviceProjector.tsx';
 
-export type { StageDevice } from '../types.ts';
+export type { DemoDevice } from '../types.ts';
 
 /** Where the device is in a switch: off the side and back, as the next one. */
 type Motion = 'still' | 'leaving' | 'returning';
@@ -21,7 +21,7 @@ const SLIDE_CLEARANCE = 48;
 
 /**
  * How far right `element` must move to be wholly past the right edge of the window, in its own pixels:
- * fewer than the window's if something holding the stage shrinks it, as `PullDownStage` does.
+ * fewer than the window's if something holding the stage shrinks it, as `DeviceStagePullDownScreen` does.
  */
 function distanceOffScreen(element: HTMLElement | null): number {
   if (!element) {
@@ -32,25 +32,25 @@ function distanceOffScreen(element: HTMLElement | null): number {
   return (document.documentElement.clientWidth - left + SLIDE_CLEARANCE) / scale;
 }
 
-/** A device's size, shrunk to fit `room`. */
-function boxOf(device: StageDevice, room: StageRoom): StageRoom {
-  return device.kind === 'projector' ? projectorBox(room) : phoneBox(room);
+/** A device's size, shrunk to fit `fit`. */
+function boxOf(device: DemoDevice, fit: Dimensions): Dimensions {
+  return device.kind === 'projector' ? projectorBox(fit) : phoneBox(fit);
 }
 
 /** Room left under the device for the switch button, which hangs over its bottom edge. */
 const BUTTON_ROOM = 24;
 
 /** One page, or two or three to cycle through. */
-export type StageDevices = readonly [StageDevice] | readonly [StageDevice, StageDevice] | readonly [StageDevice, StageDevice, StageDevice];
+export type CarouselDevices = readonly [DemoDevice] | readonly [DemoDevice, DemoDevice] | readonly [DemoDevice, DemoDevice, DemoDevice];
 
 /**
  * A device showing a page, shrunk to fit the space it's given and centred in it: a phone at a real
- * phone's size (`PhoneFrame`), or a projection screen (`ProjectorFrame`). Given more than one, a
+ * phone's size (`DevicePhone`), or a projection screen (`DeviceProjector`). Given more than one, a
  * button under it slides the device right off the window and back as the next, round to the first
  * again, so whatever holds the stage should clip it at the page's edge. Every page stays loaded, each
  * in its own device; the hidden ones are only invisible. Each device's address opens its page in a new tab.
  */
-export function DeviceStage({ devices, className }: { devices: StageDevices; className?: string }) {
+export function DeviceStageCarousel({ devices, className }: { devices: CarouselDevices; className?: string }) {
   const [ref, available] = useElementSize();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [showing, setShowing] = useState(0);
@@ -59,11 +59,11 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
   const [slide, setSlide] = useState(0);
   const cycles = devices.length > 1;
   const buttonRoom = cycles ? BUTTON_ROOM : 0;
-  const room: StageRoom = { height: available.height - buttonRoom, width: available.width };
+  const fit: Dimensions = { height: available.height - buttonRoom, width: available.width };
   const current = devices[showing] ?? devices[0];
-  const box = boxOf(current, room);
+  const box = boxOf(current, fit);
   // As tall as the tallest device, so the button under it stays put whichever is showing.
-  const height = Math.max(...devices.map((device) => boxOf(device, room).height));
+  const height = Math.max(...devices.map((device) => boxOf(device, fit).height));
   const next = (showing + 1) % devices.length;
 
   /**
@@ -107,11 +107,11 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
           style={{ height, translate: motion === 'leaving' ? `${slide}px` : undefined, width: box.width }}
         >
           {devices.map((device, index) => {
-            const Frame = device.kind === 'projector' ? ProjectorFrame : PhoneFrame;
+            const Frame = device.kind === 'projector' ? DeviceProjector : DevicePhone;
             // Each centred top to bottom in the tallest one's height.
             return (
-              <div className="absolute left-0" key={device.src} style={{ top: (height - boxOf(device, room).height) / 2 }}>
-                <Frame device={device} hidden={index !== showing} room={room} />
+              <div className="absolute left-0" key={device.src} style={{ top: (height - boxOf(device, fit).height) / 2 }}>
+                <Frame device={device} hidden={index !== showing} fit={fit} />
               </div>
             );
           })}

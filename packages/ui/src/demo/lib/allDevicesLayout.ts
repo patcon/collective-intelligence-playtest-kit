@@ -1,7 +1,7 @@
-import type { StageRoom } from '../types.ts';
+import type { Dimensions } from '../types.ts';
 import { phoneBox } from './phoneBox.ts';
 import { projectorScreen } from './projectorBox.ts';
-import { PHONE_OVERLAP } from './pullDownLayout.ts';
+import { PHONE_OVERLAP } from './pullDownScreenLayout.ts';
 
 /** Where a phone goes, from a phone fitted to the whole area (`phoneBox`) at its top left: moved, then shrunk. */
 export interface Placement {
@@ -16,7 +16,7 @@ export interface AllDevicesLayout {
   byScreen: Placement;
   /** In the audience: bigger, nearer, at the bottom on the left. */
   inAudience: Placement;
-  /** The only phone: in the bottom right corner, in front of the screen, as the `pull-down` layout has it lowered. */
+  /** The only phone: in the bottom right corner, in front of the screen, as the `pull-down-screen` layout has it lowered. */
   alone: Placement;
 }
 
@@ -26,12 +26,12 @@ const BY_SCREEN = { height: 0.42, overlap: 0.2, width: 0.4 };
 const IN_AUDIENCE = { height: 0.6, width: 0.55 };
 
 /** The scale that makes `base` `height` tall, or `maxWidth` wide if that's narrower. */
-function scaleTo(base: StageRoom, height: number, maxWidth: number): number {
+function scaleTo(base: Dimensions, height: number, maxWidth: number): number {
   return base.height > 0 && base.width > 0 ? Math.min(height / base.height, maxWidth / base.width) : 0;
 }
 
-/** Where the phones go in `area`, under a projection screen at its top (`ProjectorFrame`, fitted to `area`). */
-export function allDevicesLayout(area: StageRoom): AllDevicesLayout {
+/** Where the phones go in `area`, under a projection screen at its top (`DeviceProjector`, fitted to `area`). */
+export function allDevicesLayout(area: Dimensions): AllDevicesLayout {
   const base = phoneBox(area);
   const screen = projectorScreen(area);
 

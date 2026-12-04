@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { projectorScreen } from './projectorBox.ts';
-import { PHONE_OVERLAP, phoneScaleUnderScreen } from './pullDownLayout.ts';
+import { PHONE_OVERLAP, phoneScaleUnderScreen } from './pullDownScreenLayout.ts';
 
 // The desktop demo's stage column: 28rem wide, on a laptop's screen.
 const AREA = { height: 900, width: 448 };

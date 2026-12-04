@@ -1,24 +1,24 @@
 import type { ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
 import { PHONE_BEZEL, PHONE_SIZE } from '../lib/deviceSizes.ts';
-import type { RouteSrc } from '../types.ts';
-import { AddressLink } from './AddressLink.tsx';
+import type { PageSrc } from '../types.ts';
+import { AddressLink } from '../components/AddressLink.tsx';
 
 export interface PhoneBodyProps {
   /** Names the phone for screen readers. */
   label: string;
   /** The page's address, in the address bar, which opens it in a new tab. */
-  address: RouteSrc;
+  address: PageSrc;
   /** Can recolour the bezel, such as `bg-sky-900`. */
   className?: string;
-  /** What's on the screen, under the address bar: a page in a `RouteFrame`, or the view itself. It scrolls if taller. */
+  /** What's on the screen, under the address bar: a page in a `PageIframe`, or the view itself. It scrolls if taller. */
   children: ReactNode;
 }
 
 /**
  * A phone at a real phone's size (`PHONE_SIZE`, bezel included): a dark bezel round a rounded screen,
  * with a browser's address bar along its top. To show it smaller, shrink the picture of it with
- * `ScaledToFit`, as `PhoneFrame` does, so what's on its screen still lays out as on a phone.
+ * `ScaledToFit`, as `DevicePhone` does, so what's on its screen still lays out as on a phone.
  */
 export function PhoneBody({ label, address, className, children }: PhoneBodyProps) {
   return (

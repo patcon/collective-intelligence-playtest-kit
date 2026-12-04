@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { storyPage } from '../storyPages.ts';
-import { PhoneFrame } from './PhoneFrame.tsx';
+import { DevicePhone } from './DevicePhone.tsx';
 
 const DEVICE = { address: 'https://example.com/emcee', label: 'Emcee', src: storyPage('Emcee', '#fde68a') };
 
@@ -10,8 +10,8 @@ const DEVICE = { address: 'https://example.com/emcee', label: 'Emcee', src: stor
  * opens the page in a new tab.
  */
 const meta = {
-  component: PhoneFrame,
-  title: 'Demo/PhoneFrame',
+  component: DevicePhone,
+  title: 'Demo/DevicePhone',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
   decorators: [
@@ -21,13 +21,13 @@ const meta = {
       </div>
     ),
   ],
-  args: { device: DEVICE, hidden: false, room: { height: 600, width: 448 } },
-} satisfies Meta<typeof PhoneFrame>;
+  args: { device: DEVICE, hidden: false, fit: { height: 600, width: 448 } },
+} satisfies Meta<typeof DevicePhone>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Shorter than a phone: shrunk to the room's height, its address bar opening the address it stands in for. */
+/** Shorter than a phone: shrunk to the space's height, its address bar opening the address it stands in for. */
 export const Shrunk: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -40,7 +40,7 @@ export const Shrunk: Story = {
 
 /** Room to spare: life size (the screen plus its bezel), and no bigger. */
 export const LifeSize: Story = {
-  args: { room: { height: 2000, width: 2000 } },
+  args: { fit: { height: 2000, width: 2000 } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('figure', { name: "Emcee's phone" }).getBoundingClientRect().width).toBeCloseTo(414, 0);
   },

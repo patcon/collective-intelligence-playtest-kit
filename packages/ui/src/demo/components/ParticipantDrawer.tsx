@@ -1,8 +1,8 @@
 import { CaretDownIcon, CaretUpIcon } from '@phosphor-icons/react';
 import { Button } from '../shadcn/button.tsx';
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle, DrawerTrigger } from '../shadcn/drawer.tsx';
-import type { RouteSrc } from '../types.ts';
-import { RouteFrame } from './RouteFrame.tsx';
+import type { PageSrc } from '../types.ts';
+import { PageIframe } from './PageIframe.tsx';
 
 /** Fractions of the screen's height the drawer rests at: a peek, half, and the whole screen, where it opens. */
 const SNAP_POINTS = [0.3, 0.6, 1];
@@ -13,7 +13,7 @@ const SNAP_POINTS = [0.3, 0.6, 1];
  * behind still works while the drawer rests low. Only the drawer's header drags: an iframe keeps its
  * own touches.
  */
-export function ParticipateDrawer({ src, label = 'Participant' }: { src: RouteSrc; label?: string }) {
+export function ParticipantDrawer({ src, label = 'Participant' }: { src: PageSrc; label?: string }) {
   return (
     <Drawer defaultSnapPoint={1} disablePointerDismissal modal={false} snapPoints={SNAP_POINTS}>
       <DrawerTrigger className="flex h-9 shrink-0 items-center justify-center gap-1.5 border-t border-border bg-background text-xs font-medium text-muted-foreground hover:text-foreground">
@@ -35,7 +35,7 @@ export function ParticipateDrawer({ src, label = 'Participant' }: { src: RouteSr
         }
         keepMounted
       >
-        <RouteFrame className="min-h-0 flex-1" src={src} title={`${label} view`} />
+        <PageIframe className="min-h-0 flex-1" src={src} title={`${label} view`} />
       </DrawerContent>
     </Drawer>
   );

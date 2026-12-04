@@ -7,12 +7,12 @@ import { cn } from '../lib/cn.ts';
 import { DEVICE_MOTION } from '../lib/deviceMotion.ts';
 import { projectorBox } from '../lib/projectorBox.ts';
 import { Button } from '../shadcn/button.tsx';
-import type { StageDevice } from '../types.ts';
-import { PhoneFrame } from './PhoneFrame.tsx';
-import { ProjectorFrame } from './ProjectorFrame.tsx';
+import type { DemoDevice } from '../types.ts';
+import { DevicePhone } from '../Device/DevicePhone.tsx';
+import { DeviceProjector } from '../Device/DeviceProjector.tsx';
 
 /** The emcee's phone, and a participant's if there is one. */
-export type AllDevicesPhones = readonly [StageDevice] | readonly [StageDevice, StageDevice];
+export type AllDevicesPhones = readonly [DemoDevice] | readonly [DemoDevice, DemoDevice];
 
 /** Each phone's place: the emcee's by the screen and the participant's in the audience, or the other way round. */
 function placesOf(phones: AllDevicesPhones, swapped: boolean, layout: ReturnType<typeof allDevicesLayout>): Array<Placement> {
@@ -23,12 +23,12 @@ function placesOf(phones: AllDevicesPhones, swapped: boolean, layout: ReturnType
 }
 
 /**
- * Every device at once, as in a room: the projection screen (`screen`) at the front, hanging at the top;
+ * Every device at once, as in a room: the projection screen (`presentation`) at the front, hanging at the top;
  * the emcee's phone by it, small and a little in front of its bottom edge; and a participant's, bigger
  * and nearer, in the audience at the bottom left. A button swaps the two phones' places. With only the
- * emcee's phone, it stands in front of the screen's bottom right corner, as in a lowered `PullDownStage`.
+ * emcee's phone, it stands in front of the screen's bottom right corner, as in a lowered `DeviceStagePullDownScreen`.
  */
-export function AllDevicesStage({ phones, screen }: { phones: AllDevicesPhones; screen: StageDevice }) {
+export function DeviceStageAllDevices({ phones, presentation }: { phones: AllDevicesPhones; presentation: DemoDevice }) {
   const [ref, area] = useElementSize();
   const [swapped, setSwapped] = useState(false);
   const layout = allDevicesLayout(area);
@@ -37,7 +37,7 @@ export function AllDevicesStage({ phones, screen }: { phones: AllDevicesPhones; 
   return (
     <div className="relative min-h-0" ref={ref}>
       <div className="absolute top-0" style={{ left: (area.width - box.width) / 2 }}>
-        <ProjectorFrame device={screen} hidden={false} room={area} />
+        <DeviceProjector device={presentation} hidden={false} fit={area} />
       </div>
       {/* Only once measured, so they first appear in place, rather than flying in from the top left. */}
       {area.height > 0 &&
@@ -50,7 +50,7 @@ export function AllDevicesStage({ phones, screen }: { phones: AllDevicesPhones; 
               key={device.src}
               style={{ transform: `translate(${place.x}px, ${place.y}px) scale(${place.scale})`, zIndex: place === layout.inAudience ? 2 : 1 }}
             >
-              <PhoneFrame device={device} hidden={false} room={area} />
+              <DevicePhone device={device} hidden={false} fit={area} />
             </div>
           );
         })}

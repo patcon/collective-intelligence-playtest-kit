@@ -1,8 +1,8 @@
 import { PuzzlePieceIcon, RobotIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { STAND_IN_EMCEE_SRC, storyPage } from './storyPages.ts';
-import { ToolDrawerDemoShell } from './ToolDrawerDemoShell.tsx';
+import { STAND_IN_EMCEE_SRC, storyPage } from '../storyPages.ts';
+import { DemoShellToolDrawer } from './DemoShellToolDrawer.tsx';
 
 /**
  * 006's `/demo?variant=tool-drawer` shell, around a stand-in emcee page (`Demo/Stand-ins`) put together from the kit, loaded
@@ -11,8 +11,8 @@ import { ToolDrawerDemoShell } from './ToolDrawerDemoShell.tsx';
  * a phone of it beside the info and tools.
  */
 const meta = {
-  component: ToolDrawerDemoShell,
-  title: 'Demo/ToolDrawerDemoShell',
+  component: DemoShellToolDrawer,
+  title: 'Demo/DemoShellToolDrawer',
   // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
@@ -31,7 +31,7 @@ const meta = {
       { content: <p className="text-sm text-muted-foreground">Another tool would go here.</p>, icon: <PuzzlePieceIcon />, id: 'placeholder', label: 'Placeholder' },
     ],
   },
-} satisfies Meta<typeof ToolDrawerDemoShell>;
+} satisfies Meta<typeof DemoShellToolDrawer>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -52,8 +52,8 @@ export const DesktopOneScreen: Story = {
 export const DesktopTwoScreen: Story = {
   name: 'Desktop, two-screen',
   args: {
-    addresses: { emcee: 'https://example.com/emcee', participate: 'https://example.com/participate' },
-    participate: storyPage('Participant', '#bfdbfe'),
+    addresses: { emcee: 'https://example.com/emcee', participant: 'https://example.com/participate' },
+    participant: storyPage('Participant', '#bfdbfe'),
   },
   globals: { viewport: { isRotated: false, value: 'tablet' } },
   play: async ({ canvasElement }) => {
@@ -61,13 +61,13 @@ export const DesktopTwoScreen: Story = {
   },
 };
 
-/** The `pull-down` layout: the phone alone, and a tab to lower the projection screen in behind it. */
+/** The `pull-down-screen` layout: the phone alone, and a tab to lower the projection screen in behind it. */
 export const DesktopPullDown: Story = {
-  name: 'Desktop, pull-down',
+  name: 'Desktop, pull-down-screen',
   args: {
-    addresses: { emcee: 'https://example.com/emcee', present: 'https://example.com/present' },
-    layout: 'pull-down',
-    present: storyPage('Presentation', '#ddd6fe'),
+    addresses: { emcee: 'https://example.com/emcee', presentation: 'https://example.com/present' },
+    layout: 'pull-down-screen',
+    presentation: storyPage('Presentation', '#ddd6fe'),
   },
   globals: { viewport: { isRotated: false, value: 'tablet' } },
   play: async ({ canvasElement }) => {
