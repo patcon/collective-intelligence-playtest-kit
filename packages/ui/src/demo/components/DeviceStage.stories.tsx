@@ -50,6 +50,9 @@ export const TwoScreen: Story = {
   },
 };
 
+/** How long a story waits for a slide to finish: generous, as animations crawl while other stories run. */
+const SETTLE_MS = 10_000;
+
 /** The phone, once it has stopped sliding; null while it slides. */
 function stillPhone(canvasElement: HTMLElement): Element | null {
   return canvasElement.querySelector('figure')?.parentElement?.matches(':not([data-moving])') ? canvasElement.querySelector('figure') : null;
@@ -70,7 +73,7 @@ export const ThreeScreen: Story = {
       ['Emcee', 'participant'],
     ]) {
       await userEvent.click(button);
-      await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: 3000 });
+      await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: SETTLE_MS });
       await expect(canvas.getByRole('figure', { name: new RegExp(`^${showing}`) })).toBeVisible();
       await expect(button).toHaveTextContent(`Switch to ${next}`);
     }
@@ -108,7 +111,7 @@ export const PressedAgainMidSlide: Story = {
     await userEvent.click(button);
     // Back where it started: its left edge within the stage, not off past the right of it.
     const stage = canvasElement.getBoundingClientRect();
-    await waitFor(() => expect(canvas.getByRole('figure').getBoundingClientRect().right).toBeLessThanOrEqual(stage.right), { timeout: 3000 });
+    await waitFor(() => expect(canvas.getByRole('figure').getBoundingClientRect().right).toBeLessThanOrEqual(stage.right), { timeout: SETTLE_MS });
     await expect(canvas.getByRole('figure', { name: "Participant's phone" })).toBeVisible();
   },
 };
@@ -129,6 +132,6 @@ export const LeavesTheWindow: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /^Switch to/ }));
     const slide = Number.parseFloat(slider.style.translate);
     await expect(left + slide).toBeGreaterThan(document.documentElement.clientWidth);
-    await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: 3000 });
+    await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: SETTLE_MS });
   },
 };
