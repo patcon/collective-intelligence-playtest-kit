@@ -11,6 +11,13 @@ import { TallyList } from './TallyList.tsx';
 
 const { RoomProvider, useRoomSend } = tallyRoom;
 
+/** What the emcee can share: this page (`/emcee` or `/emcee2`), a participant's, and the room's shared screen. */
+const SHARE_PAGES = [
+  { label: 'Emcee', path: window.location.pathname },
+  { label: 'Participate', path: '/participate' },
+  { label: 'Presentation', path: '/present' },
+].map(({ label, path }) => ({ label, url: new URL(path, window.location.origin).href }));
+
 function Tallies() {
   const send = useRoomSend();
   const people = useTally();
@@ -78,6 +85,7 @@ function EmceeScreen({ withPreview }: { withPreview: boolean }) {
           <ColorModeToggle />
         </>
       }
+      sharePages={SHARE_PAGES}
       status={tallyRoom.useRoomStatus()}
       title="Emcee"
     >
