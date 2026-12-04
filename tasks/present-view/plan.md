@@ -90,7 +90,7 @@ alongside anything after T1.
 - [ ] `/demo`, `/demo2` desktop: Emcee → Participant → Presentation → Emcee; grid unchanged
 
 ### Phase 5: Share tabs and docs
-- [ ] T12: `ShareQrButton` `pages` tabs; `PhoneHeader` `sharePages`
+- [x] T12: `ShareQrButton` `pages` tabs; `PhoneHeader` `sharePages`
 - [ ] T13: `/emcee` and `/emcee2` pass Emcee / Participate / Presentation
 - [ ] T14: GLOSSARY, example README, spec status
 
