@@ -62,7 +62,7 @@ alongside anything after T1.
 - [ ] `/demo`, `/demo2`, `/compare` look and behave exactly as before
 
 ### Phase 2: Mode end to end
-- [ ] T3: Presentation mode in the room (state, event, messages, host-only)
+- [x] T3: Presentation mode in the room (state, event, messages, host-only)
 - [ ] T4: `/present` route with `Presentation`: `text-wayfinding` and `participant-readonly` views
 - [ ] T5: Presentation demo tool replaces Placeholder
 
