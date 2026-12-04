@@ -3,6 +3,7 @@ import { Agent } from 'agents';
 import type { Connection, ConnectionContext, WSMessage } from 'agents';
 import { isRole, parseClientMessage } from '../src/room/protocol.ts';
 import type { Role, ToClient } from '../src/room/protocol.ts';
+import { isPresentationMode } from '../src/room/presentationMode.ts';
 import { INITIAL_TALLY, reduce } from '../src/room/tallyRoom.ts';
 import type { TallyEvent, TallyState } from '../src/room/tallyRoom.ts';
 
@@ -26,8 +27,14 @@ export class TallyRoom extends Agent<RoomEnv, TallyState> {
     return false;
   }
 
-  /** After a restart the sockets are gone without a close: anyone not here now has left. */
+  /**
+   * After a restart the sockets are gone without a close: anyone not here now has left. State kept
+   * from before rooms had a presentation mode gets the initial one, or clients would reject the tallies.
+   */
   onStart(): void {
+    if (!isPresentationMode(this.state.presentation)) {
+      this.setState({ ...this.state, presentation: INITIAL_TALLY.presentation });
+    }
     const live = new Set(this.participantIds());
     for (const tally of this.state.people) {
       if (tally.connected && !live.has(tally.id)) {
@@ -57,6 +64,8 @@ export class TallyRoom extends Agent<RoomEnv, TallyState> {
       this.apply({ id: connection.id, type: 'increment' });
     } else if (msg?.type === 'reset' && role === 'host') {
       this.apply({ type: 'reset' });
+    } else if (msg?.type === 'presentation' && role === 'host') {
+      this.apply({ mode: msg.mode, type: 'presentation' });
     }
   }
 
@@ -69,7 +78,7 @@ export class TallyRoom extends Agent<RoomEnv, TallyState> {
   }
 
   private message(): string {
-    const msg: ToClient = { people: this.state.people, type: 'tally' };
+    const msg: ToClient = { people: this.state.people, presentation: this.state.presentation, type: 'tally' };
     return JSON.stringify(msg);
   }
 

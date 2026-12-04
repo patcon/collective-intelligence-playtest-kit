@@ -1,5 +1,7 @@
 // From `/server`, which has nothing that needs a browser, since the Worker reads messages with this too.
 import { parseJsonObject } from '@playtest-kit/common/server';
+import { isPresentationMode } from './presentationMode.ts';
+import type { PresentationMode } from './presentationMode.ts';
 import type { Tally } from './tallyRoom.ts';
 
 export type { Tally } from './tallyRoom.ts';
@@ -23,13 +25,17 @@ export function isRole(value: unknown): value is Role {
 /** On `/participate`, this hash opens the page as a viewer rather than a participant (as a lurking emcee would). */
 export const OBSERVE_HASH = '#observe';
 
-/** What a client sends: a participant taps; the host resets. The room ignores the other role's. */
-export type ClientMessage = { type: 'increment' } | { type: 'reset' };
+/**
+ * What a client sends: a participant taps; the host resets, or sets what `/present` shows. The room
+ * ignores each from any other role.
+ */
+export type ClientMessage = { type: 'increment' } | { type: 'reset' } | { type: 'presentation'; mode: PresentationMode };
 
 /** The room → everyone, on joining and after every change. */
 export interface ToClient {
   type: 'tally';
   people: ReadonlyArray<Tally>;
+  presentation: PresentationMode;
 }
 
 /** The id prefix of simulated participants, so the emcee can tell them from people. */
@@ -44,7 +50,10 @@ export function isSimId(id: string): boolean {
 }
 
 export function parseClientMessage(raw: string): ClientMessage | null {
-  const msg: { type?: unknown } | null = parseJsonObject(raw);
+  const msg: { type?: unknown; mode?: unknown } | null = parseJsonObject(raw);
+  if (msg?.type === 'presentation') {
+    return isPresentationMode(msg.mode) ? { mode: msg.mode, type: 'presentation' } : null;
+  }
   return msg?.type === 'increment' || msg?.type === 'reset' ? { type: msg.type } : null;
 }
 
@@ -57,9 +66,9 @@ function isTally(value: unknown): value is Tally {
 }
 
 export function parseToClient(raw: string): ToClient | null {
-  const msg: { type?: unknown; people?: unknown } | null = parseJsonObject(raw);
-  if (msg?.type !== 'tally' || !Array.isArray(msg.people) || !msg.people.every(isTally)) {
+  const msg: { type?: unknown; people?: unknown; presentation?: unknown } | null = parseJsonObject(raw);
+  if (msg?.type !== 'tally' || !Array.isArray(msg.people) || !msg.people.every(isTally) || !isPresentationMode(msg.presentation)) {
     return null;
   }
-  return { people: msg.people, type: 'tally' };
+  return { people: msg.people, presentation: msg.presentation, type: 'tally' };
 }
