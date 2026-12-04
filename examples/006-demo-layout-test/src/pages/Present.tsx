@@ -2,29 +2,29 @@ import { RoomStatusDot } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { Presentation } from '../presentation/Presentation.tsx';
 import { tallyRoom } from '../room/client.ts';
-import type { PresentationMode } from '../room/presentationMode.ts';
 import { ROOM } from '../room/protocol.ts';
+import type { ToClient } from '../room/protocol.ts';
 import { PageLoading } from './PageLoading.tsx';
 
 const { RoomProvider, useRoomMessages, useRoomStatus } = tallyRoom;
 
-/** The presentation mode as the room last sent it, or null until it has. */
-function usePresentationMode(): PresentationMode | null {
-  const [mode, setMode] = useState<PresentationMode | null>(null);
-  useRoomMessages((msg) => setMode(msg.presentation));
-  return mode;
+/** The room as it last said: who's here, and what to show. Null until it has. */
+function useRoomSnapshot(): ToClient | null {
+  const [snapshot, setSnapshot] = useState<ToClient | null>(null);
+  useRoomMessages(setSnapshot);
+  return snapshot;
 }
 
 /** The page inside the room: whatever the host has it show, and a dot, so a dropped connection shows. */
 function PresentScreen() {
-  const mode = usePresentationMode();
+  const room = useRoomSnapshot();
   const status = useRoomStatus();
-  if (!mode) {
+  if (!room) {
     return <PageLoading />;
   }
   return (
     <>
-      <Presentation mode={mode} />
+      <Presentation mode={room.presentation} people={room.people} />
       <span className="absolute top-4 right-4">
         <RoomStatusDot status={status} />
       </span>

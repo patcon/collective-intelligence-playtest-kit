@@ -1,18 +1,19 @@
 import { ParticipantView } from '../pages/ParticipantView.tsx';
 import { DEFAULT_PRESENTATION_MODE } from '../room/presentationMode.ts';
 import type { PresentationMode } from '../room/presentationMode.ts';
+import type { Tally } from '../room/protocol.ts';
+import { ParticleField } from './particles/ParticleField.tsx';
 import { PresentationText } from './PresentationText.tsx';
 
-/** Until the particles are drawn: says what will be here. */
-function ParticlesStandIn() {
-  return <p className="flex size-full items-center justify-center text-2xl text-kumo-subtle">Particles</p>;
+export interface PresentationProps {
+  /** Who's in the room, as it last said. */
+  people: ReadonlyArray<Tally>;
+  /** What to show. Without one, the activity's name, the one view every activity has. */
+  mode?: PresentationMode;
 }
 
-/**
- * What the room's shared screen shows in `mode`, filling what holds it. Told no mode, it names the
- * activity, the one view every activity has.
- */
-export function Presentation({ mode = DEFAULT_PRESENTATION_MODE }: { mode?: PresentationMode }) {
+/** What the room's shared screen shows in `mode`, filling what holds it. */
+export function Presentation({ people, mode = DEFAULT_PRESENTATION_MODE }: PresentationProps) {
   switch (mode) {
     case 'text-wayfinding':
       return <PresentationText />;
@@ -24,6 +25,6 @@ export function Presentation({ mode = DEFAULT_PRESENTATION_MODE }: { mode?: Pres
         </div>
       );
     case 'particles':
-      return <ParticlesStandIn />;
+      return <ParticleField people={people} />;
   }
 }
