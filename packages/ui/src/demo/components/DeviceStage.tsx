@@ -10,10 +10,10 @@ import type { RouteSrc } from '../types.ts';
 import { PhoneUrlBar } from './PhoneUrlBar.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
 
-export interface PhoneSide {
+export interface StageDevice {
   label: string;
   src: RouteSrc;
-  /** The bezel's colour classes, so each side reads as a different phone, such as `bg-neutral-900`. */
+  /** The bezel's colour classes, so each device reads as a different phone, such as `bg-neutral-900`. */
   frameClassName?: string;
   /** What the address bar shows and opens, if not `src`: for a stand-in page, such as a story's, the address it stands in for. */
   address?: string;
@@ -23,7 +23,7 @@ export interface PhoneSide {
 const BUTTON_ROOM = 24;
 
 /** One page, or two to switch between. */
-export type PhoneSides = readonly [PhoneSide] | readonly [PhoneSide, PhoneSide];
+export type StageDevices = readonly [StageDevice] | readonly [StageDevice, StageDevice];
 
 /**
  * A phone showing a page at a real phone's size (`PHONE_VIEWPORT`), shrunk to fit the space it's
@@ -31,17 +31,17 @@ export type PhoneSides = readonly [PhoneSide] | readonly [PhoneSide, PhoneSide];
  * other page, so whatever holds the stage should clip it at the page's edge. Both pages stay loaded; the
  * hidden one is only invisible. An address bar along the top opens the page showing in a new tab.
  */
-export function PhoneStage({ sides, className }: { sides: PhoneSides; className?: string }) {
+export function DeviceStage({ devices, className }: { devices: StageDevices; className?: string }) {
   const [ref, available] = useElementSize();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [showing, setShowing] = useState<0 | 1>(0);
   const [away, setAway] = useState(false);
-  const other = sides[1];
+  const other = devices[1];
   const buttonRoom = other ? BUTTON_ROOM : 0;
   const scale = phoneScale({ height: available.height - buttonRoom, width: available.width });
   const width = PHONE_VIEWPORT.width + 2 * PHONE_BEZEL;
   const height = PHONE_VIEWPORT.height + 2 * PHONE_BEZEL;
-  const current = sides[showing] ?? sides[0];
+  const current = devices[showing] ?? devices[0];
   const next = showing === 0 && other ? 1 : 0;
 
   /** Ignored while the phone is away; not disabled, since a disabled button fades and shows the bezel through it. */
@@ -79,12 +79,12 @@ export function PhoneStage({ sides, className }: { sides: PhoneSides; className?
             <div className="flex size-full flex-col overflow-hidden rounded-[2.75rem] bg-background">
               <PhoneUrlBar src={current.address ?? current.src} />
               <div className="relative min-h-0 flex-1">
-                {sides.map((side, index) => (
+                {devices.map((device, index) => (
                   <RouteFrame
                     className={cn('absolute inset-0', index !== showing && 'invisible')}
-                    key={side.src}
-                    src={side.src}
-                    title={`${side.label} view`}
+                    key={device.src}
+                    src={device.src}
+                    title={`${device.label} view`}
                   />
                 ))}
               </div>
@@ -94,7 +94,7 @@ export function PhoneStage({ sides, className }: { sides: PhoneSides; className?
         {other && (
           <Button className="absolute bottom-0 left-1/2 -translate-x-1/2 shadow-md" onClick={swap} variant="secondary">
             <ArrowsLeftRightIcon />
-            {`Switch to ${(sides[next] ?? other).label.toLowerCase()}`}
+            {`Switch to ${(devices[next] ?? other).label.toLowerCase()}`}
           </Button>
         )}
       </div>

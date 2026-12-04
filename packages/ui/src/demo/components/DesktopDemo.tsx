@@ -1,6 +1,6 @@
 import type { DemoShellProps } from '../types.ts';
-import { PhoneStage } from './PhoneStage.tsx';
-import type { PhoneSide } from './PhoneStage.tsx';
+import { DeviceStage } from './DeviceStage.tsx';
+import type { StageDevice } from './DeviceStage.tsx';
 
 /** Without `participate`, the phone shows only the emcee's page, with no switch. */
 export type DesktopDemoProps = Omit<DemoShellProps, 'participate'> & { participate?: DemoShellProps['participate'] };
@@ -12,7 +12,7 @@ export type DesktopDemoProps = Omit<DemoShellProps, 'participate'> & { participa
  * between them, and on a wider one the tools sit side by side, as many as fit.
  */
 export function DesktopDemo({ info, emcee, participate, tools = [], addresses = {} }: DesktopDemoProps) {
-  const emceeSide: PhoneSide = { address: addresses.emcee, frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: emcee };
+  const emceeDevice: StageDevice = { address: addresses.emcee, frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: emcee };
   return (
     <div className="grid h-dvh grid-cols-[minmax(0,56rem)_minmax(0,28rem)] justify-center gap-8 overflow-hidden bg-background p-6 text-foreground">
       {/* Room inside its scrolling edge (padded, and pulled out by as much), so what reaches past it isn't cut off: the header's home icon, focus rings. */}
@@ -29,9 +29,9 @@ export function DesktopDemo({ info, emcee, participate, tools = [], addresses = 
           </div>
         )}
       </div>
-      <PhoneStage
+      <DeviceStage
         className="justify-center"
-        sides={participate ? [emceeSide, { address: addresses.participate, frameClassName: 'bg-neutral-900', label: 'Participant', src: participate }] : [emceeSide]}
+        devices={participate ? [emceeDevice, { address: addresses.participate, frameClassName: 'bg-neutral-900', label: 'Participant', src: participate }] : [emceeDevice]}
       />
     </div>
   );

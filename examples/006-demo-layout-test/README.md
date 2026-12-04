@@ -9,7 +9,7 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 ## Pages
 
 - `/`: a landing page, picking `/demo`, `/demo2`, or `/compare`, with links to the pages on their own.
-- `/compare`: `/demo` and `/demo2` as phones side by side (`PhoneStage`), to try their phone layouts together.
+- `/compare`: `/demo` and `/demo2` as phones side by side (`DeviceStage`), to try their phone layouts together.
 - `/demo`, on a phone (narrower than 768px): looks like `/emcee`, with two additions.
   - A thin row of tabs above it: **Emcee** and **Simulator**, and a `?` button opening the title and description.
   - A **Participant** strip below it, opening `/participate` in a drawer from the bottom. It opens full height
