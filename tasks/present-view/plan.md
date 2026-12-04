@@ -63,7 +63,7 @@ alongside anything after T1.
 
 ### Phase 2: Mode end to end
 - [x] T3: Presentation mode in the room (state, event, messages, host-only)
-- [ ] T4: `/present` route with `Presentation`: `text-wayfinding` and `participant-readonly` views
+- [x] T4: `/present` route with `Presentation`: `text-wayfinding` and `participant-readonly` views
 - [ ] T5: Presentation demo tool replaces Placeholder
 
 ### Checkpoint B: mode switching works
