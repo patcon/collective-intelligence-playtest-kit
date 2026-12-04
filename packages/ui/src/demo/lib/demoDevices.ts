@@ -4,7 +4,7 @@ import type { DemoDevices, DemoShellBaseProps } from '../types.ts';
 type DevicePages = Pick<DemoShellBaseProps, 'emcee' | 'participant' | 'presentation' | 'addresses'>;
 
 /** The emcee's phone's bezel, so it reads as a different phone from a participant's. */
-const EMCEE_BEZEL = 'bg-[#5c1f1f]';
+const EMCEE_BEZEL = 'bg-[#c42b2b]';
 const PARTICIPANT_BEZEL = 'bg-neutral-900';
 
 /** The shell's pages as devices: the emcee's phone, and a participant's and the projection screen if there are pages for them. */
