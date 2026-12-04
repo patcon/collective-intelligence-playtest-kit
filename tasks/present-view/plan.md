@@ -82,7 +82,7 @@ alongside anything after T1.
 - [ ] Review with human (the look) before the shell
 
 ### Phase 4: Desktop shell
-- [ ] T9: `DeviceStage` cycles one to three devices, vertically centred
+- [x] T9: `DeviceStage` cycles one to three devices, vertically centred
 - [ ] T10: `ProjectorFrame`, `projectorScale`, `kind: 'projector'`
 - [ ] T11: `DemoShellProps.present`; `DesktopDemo` adds the Presentation device; `Demo`/`Demo2` pass `/present`
 
