@@ -17,8 +17,8 @@ export function Compare() {
         <ColorModeToggle />
       </header>
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-4">
-        <DeviceStage.Carousel className="justify-end" devices={[{ label: 'Demo 1', src: '/demo' }]} />
-        <DeviceStage.Carousel className="justify-start" devices={[{ label: 'Demo 2', src: '/demo?mobile=tool-drawer' }]} />
+        <DeviceStage.Carousel className="justify-end" devices={[{ label: 'Demo 1', src: '/demo?mobile=tabs' }]} />
+        <DeviceStage.Carousel className="justify-start" devices={[{ label: 'Demo 2', src: '/demo' }]} />
       </div>
     </main>
   );

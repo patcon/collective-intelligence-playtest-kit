@@ -12,32 +12,32 @@ interface Choice {
 const DEMOS: ReadonlyArray<Choice> = [
   {
     description: 'On a phone: tabs across the top for the emcee’s page and the tools, with a participant’s page in a drawer from the bottom.',
-    href: '/demo',
+    href: '/demo?mobile=tabs',
     title: 'Demo 1: tabs',
   },
   {
     description: 'Demo 1, but on desktop the projection screen isn’t one of the phone’s turns: a tab lowers it in from above, and the phone stands in front of it.',
-    href: '/demo?desktop=pull-down-screen',
+    href: '/demo?mobile=tabs&desktop=pull-down-screen',
     title: 'Demo 1: pull-down screen',
   },
   {
     description: 'Demo 1, but on desktop every device at once, as in a room: the screen at the front, the emcee’s phone by it, and a participant’s in the audience.',
-    href: '/demo?desktop=all-devices',
+    href: '/demo?mobile=tabs&desktop=all-devices',
     title: 'Demo 1: all devices',
   },
   {
     description: 'On a phone: just the emcee’s page, with its own participant preview, and a gear in its header opening the tools in a drawer.',
-    href: '/demo?mobile=tool-drawer',
+    href: '/demo',
     title: 'Demo 2: tool drawer',
   },
   {
     description: 'Demo 2, but on desktop the projection screen isn’t one of the phone’s turns: a tab lowers it in from above, and the phone stands in front of it.',
-    href: '/demo?mobile=tool-drawer&desktop=pull-down-screen',
+    href: '/demo?desktop=pull-down-screen',
     title: 'Demo 2: pull-down screen',
   },
   {
     description: 'Demo 2, but on desktop every device at once, as in a room: the screen at the front, the emcee’s phone by it, and a participant’s in the audience.',
-    href: '/demo?mobile=tool-drawer&desktop=all-devices',
+    href: '/demo?desktop=all-devices',
     title: 'Demo 2: all devices',
   },
   {

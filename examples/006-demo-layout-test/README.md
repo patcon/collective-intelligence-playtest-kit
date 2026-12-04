@@ -10,12 +10,12 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 
 - `/`: a landing page, picking a mobile layout of `/demo` (each also with `?desktop=pull-down-screen` or `?desktop=all-devices`), or `/compare`, with links to the pages on their own.
 - `/compare`: both mobile layouts of `/demo` as phones side by side (`DeviceStage.Carousel`), to try them together.
-- `/demo` (or `/demo?mobile=tabs`), on a phone (narrower than 768px): looks like `/emcee`, with two additions.
+- `/demo?mobile=tabs`, on a phone (narrower than 768px): looks like `/emcee`, with two additions.
   - A thin row of tabs above it: **Emcee**, **Simulator** and **Presentation**, and a `?` button opening the title and description.
   - A **Participant** strip below it, opening `/participate` in a drawer from the bottom. It opens full height
     and drags down by its header to rest at 60% or 30%, with the emcee's page still usable behind it.
   - Every screen stays loaded while another shows, so the drawer is the same participant each time.
-- `/demo`, on desktop: the title, description, Simulator and Presentation on the left; on the right, a phone
+- `/demo?mobile=tabs`, on desktop: the title, description, Simulator and Presentation on the left; on the right, a phone
   showing `/emcee` at a real phone's size (390 × 844, shrunk to fit). The switch under it slides the device off
   the window and back as the next: `/participate`, then `/present` on a projection screen (laid out at
   1280 × 720, shrunk to fit), then `/emcee` again. That's the `carousel` desktop layout.
@@ -25,14 +25,14 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 - `/demo?desktop=all-devices`, on desktop: every device at once, as in a room. `/present`'s screen hangs at the top;
   the emcee's phone stands by it, small and a little in front of its bottom edge; a participant's, bigger and
   nearer, is in the audience at the bottom left. **Switch places** swaps the two phones. Either mobile layout takes it.
-- `/demo?mobile=tool-drawer`, a second take (`DemoShell`'s `tool-drawer` mobile layout). On a phone: `/emcee2` fills the screen with nothing over it.
+- `/demo` (or `/demo?mobile=tool-drawer`), a second take and now the default (`DemoShell`'s `tool-drawer` mobile layout). On a phone: `/emcee2` fills the screen with nothing over it.
   Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its iframe): a `?`
   for the info, and a gear opening the tools in a drawer from the bottom, with tabs
   along its bottom edge, after the drawer in dimensional-reduction-exploration's v6.0. Swiped down, the drawer
   tucks away as a bar along the bottom (still there over the Preview), and swiped down again it hides. It covers
   the page, unless the squeeze toggle in its header is on (off at first): then the page makes room for it. On desktop, a phone of `/emcee2` beside the
   Simulator and Presentation, switching to a participant's phone (`/participate`), then `/present` on a projection
-  screen, as `/demo` does. On a phone, the participant's page is only the emcee's own Preview.
+  screen, as `/demo?mobile=tabs` does. On a phone, the participant's page is only the emcee's own Preview.
 - `/emcee`: a light/dark/auto toggle in its header (`ColorModeToggle`, on `/emcee2` too, demo or not), everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
   zeroes everyone and drops anyone gone.
 - `/emcee2`: `/emcee` with a **Preview** button, sliding a participant's view in from the left over the whole

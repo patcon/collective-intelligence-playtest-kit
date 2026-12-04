@@ -7,11 +7,11 @@ export const DESKTOP_LAYOUTS = ['carousel', 'pull-down-screen', 'all-devices'] a
 export type DesktopLayout = (typeof DESKTOP_LAYOUTS)[number];
 
 /**
- * How the demo looks on a phone: `tabs` puts the emcee's page and the tools in tabs, with a
- * participant's page in a drawer; `tool-drawer` fills the screen with the emcee's page, whose header
- * opens the tools in a drawer.
+ * How the demo looks on a phone: `tool-drawer` fills the screen with the emcee's page, whose header
+ * opens the tools in a drawer; `tabs` puts the emcee's page and the tools in tabs, with a
+ * participant's page in a drawer.
  */
-export const MOBILE_LAYOUTS = ['tabs', 'tool-drawer'] as const;
+export const MOBILE_LAYOUTS = ['tool-drawer', 'tabs'] as const;
 export type MobileLayout = (typeof MOBILE_LAYOUTS)[number];
 
 /** The demo's layout on each kind of screen. */
@@ -27,7 +27,7 @@ function oneOf<T extends string>(options: readonly [T, ...Array<T>], value: stri
 
 /**
  * The layouts a query string asks for (`?desktop=pull-down-screen&mobile=tool-drawer`), each the
- * first of its kind (`carousel`, `tabs`) if it names none we have.
+ * first of its kind (`carousel`, `tool-drawer`) if it names none we have.
  */
 export function demoLayoutsFrom(search: string): DemoLayouts {
   const params = new URLSearchParams(search);

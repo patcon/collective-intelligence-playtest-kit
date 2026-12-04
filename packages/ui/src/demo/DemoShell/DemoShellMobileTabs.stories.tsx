@@ -13,6 +13,7 @@ const meta = {
     // The addresses the stand-in pages stand in for, for the phone's address bar.
     addresses: { emcee: 'https://example.com/emcee', participant: 'https://example.com/participate' },
     emcee: page('Emcee', '#fde68a'),
+    mobileLayout: 'tabs',
     info: (
       <div>
         <h1 className="text-xl font-semibold">A demo</h1>

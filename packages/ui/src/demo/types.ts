@@ -83,10 +83,11 @@ export interface DemoShellMobileTabsProps extends DemoShellBaseProps {
 }
 
 /**
- * The demo shell, which on a phone takes `mobileLayout`'s form (`tabs` if not given), and on desktop,
+ * The demo shell, which on a phone takes `mobileLayout`'s form (`tool-drawer` if not given), and on desktop,
  * `desktopLayout`'s. Either, if not given, can be asked for in the page's query string
  * (`?desktop=pull-down-screen&mobile=tool-drawer`; see `demoLayoutsFrom`). With `tool-drawer`, the
- * emcee's page brings its own participant preview, so `participant` is only for the desktop phone's other side.
+ * emcee's page brings its own participant preview, so `participant` is only for the desktop phone's
+ * other side; `tabs` puts it in a drawer, so needs one.
  */
 export type DemoShellProps = DemoShellDesktopProps &
-  ({ mobileLayout?: Extract<MobileLayout, 'tabs'>; participant: PageSrc } | { mobileLayout: Extract<MobileLayout, 'tool-drawer'> });
+  ({ mobileLayout?: Extract<MobileLayout, 'tool-drawer'> } | { mobileLayout: Extract<MobileLayout, 'tabs'>; participant: PageSrc });

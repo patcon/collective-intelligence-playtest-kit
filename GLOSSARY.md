@@ -59,7 +59,7 @@ How the demo shell shows its devices on desktop: `carousel` (one device at a tim
 _Avoid_: demo layout (there are two), presentation layout (presentation mode is something else), demo mode
 
 **Mobile layout**:
-How the demo shell looks on a phone: `tabs` (the emcee's page with a row of tabs for the tools above it, and a participant's page in a drawer below), or `tool-drawer` (the emcee's page alone, its own header opening the tools in a drawer; it previews a participant's view itself). Set by `DemoShell`'s `mobileLayout`, or `?mobile=` in the page's address.
+How the demo shell looks on a phone: `tool-drawer`, the default (the emcee's page alone, its own header opening the tools in a drawer; it previews a participant's view itself), or `tabs` (the emcee's page with a row of tabs for the tools above it, and a participant's page in a drawer below). Set by `DemoShell`'s `mobileLayout`, or `?mobile=` in the page's address.
 _Avoid_: variant, take, phone layout ("phone" is the drawn device)
 
 **Device**:
