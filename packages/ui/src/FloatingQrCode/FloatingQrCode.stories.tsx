@@ -26,7 +26,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Put away: only a faint button in the corner. */
+/** Put away: only the QR code button, in the top left corner, as on every screen. */
 export const Hidden: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -35,7 +35,7 @@ export const Hidden: Story = {
   },
 };
 
-/** Brought out: in the bottom right corner, drawn in the text colour on nothing; its background and close buttons show on hover. */
+/** Brought out: in the bottom right corner, drawn in the text colour on nothing; its background button shows on hover, and the corner button puts it away again. */
 export const Shown: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -45,6 +45,8 @@ export const Shown: Story = {
     await expect(background).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(background);
     await expect(background).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Hide QR code' }));
+    await expect(canvas.queryByRole('img', { name: `QR code for ${URL}` })).toBeNull();
   },
 };
 

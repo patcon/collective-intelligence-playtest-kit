@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { renderSVG } from 'uqr';
 import { CopyButton } from '../CopyButton/CopyButton.tsx';
+import { QrCodeButton } from '../QrCodeButton/QrCodeButton.tsx';
 
 /** A page to share, and what its tab says. */
 export interface SharePage {
@@ -46,7 +47,7 @@ const FULL_SCREEN =
 export function ShareQrButton({ url, pages = [], title = 'Share this page' }: ShareQrButtonProps) {
   return (
     <Dialog.Root>
-      <Dialog.Trigger render={(props) => <Button {...props} aria-label="Show QR code" icon={QrCodeIcon} shape="square" variant="ghost" />} />
+      <Dialog.Trigger render={(props) => <QrCodeButton {...props} />} />
       <Dialog className={FULL_SCREEN} size="sm">
         {pages.length > 1 ? <ShareQrPages pages={pages} title={title} /> : <ShareQrContent title={title} url={pages[0]?.url ?? url ?? thisPage()} />}
       </Dialog>

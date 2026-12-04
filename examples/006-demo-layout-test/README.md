@@ -46,7 +46,7 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
   a participant's screen read-only (`participant-readonly`), or particles (`particles`, where this demo starts):
   one per person here, flying in from an edge as they join, sending out a ring as they tap, and off the screen as
   they leave, with no names or numbers. With reduced motion, the particles fade in and out where they are.
-  A faint QR button in the bottom left corner brings out a QR code for `/participate` (`FloatingQrCode`), drawn
+  The QR code button in the top left corner, as on the other screens, brings out a QR code for `/participate` (`FloatingQrCode`), drawn
   in the text colour on nothing, so it inverts with the colour mode; drag it anywhere, resize it from its corner
   (or use the arrow keys and `+`/`-`), and switch on a background behind it for a busy screen. Where it is lasts
   the browser session.

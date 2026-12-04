@@ -50,6 +50,8 @@ export { JoinParticipatePanel } from './JoinParticipatePanel/JoinParticipatePane
 export type { JoinParticipatePanelProps } from './JoinParticipatePanel/JoinParticipatePanel.tsx';
 export { JoinQrCode } from './JoinQrCode/JoinQrCode.tsx';
 export { FloatingQrCode } from './FloatingQrCode/FloatingQrCode.tsx';
+export { QrCodeButton } from './QrCodeButton/QrCodeButton.tsx';
+export type { QrCodeButtonProps } from './QrCodeButton/QrCodeButton.tsx';
 export type { FloatingQrCodeProps } from './FloatingQrCode/FloatingQrCode.tsx';
 export { NewTabLink } from './NewTabLink/NewTabLink.tsx';
 export { RoomStatusBadge } from './RoomStatusBadge/RoomStatusBadge.tsx';

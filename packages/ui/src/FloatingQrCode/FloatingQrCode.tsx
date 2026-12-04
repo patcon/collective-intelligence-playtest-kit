@@ -1,8 +1,9 @@
 import { Button } from '@cloudflare/kumo';
-import { QrCodeIcon, SquareIcon, XIcon } from '@phosphor-icons/react';
+import { SquareIcon } from '@phosphor-icons/react';
 import type { KeyboardEvent } from 'react';
 import { useElementSize } from '../demo/hooks/useElementSize.ts';
 import { cn } from '../demo/lib/cn.ts';
+import { QR_CODE_BUTTON_CORNER, QrCodeButton } from '../QrCodeButton/QrCodeButton.tsx';
 import { usePointerDrag } from './hooks/usePointerDrag.ts';
 import { useSessionState } from './hooks/useSessionState.ts';
 import { INITIAL_FLOATING_QR_STATE, parseFloatingQrState } from './lib/floatingQrState.ts';
@@ -76,7 +77,6 @@ function PlacedQrCode({ url, area, state, onChange }: { url: string; area: Area;
           size="sm"
           variant="ghost"
         />
-        <Button aria-label="Hide QR code" icon={XIcon} onClick={() => onChange({ ...state, open: false })} shape="square" size="sm" variant="ghost" />
       </div>
       {/* For the pointer only: the keyboard resizes with + and -. */}
       <div aria-hidden className={cn('absolute -right-1.5 -bottom-1.5 size-4 cursor-nwse-resize touch-none rounded-full border-2 border-kumo-line bg-kumo-base', ON_DEMAND)} {...resize} />
@@ -85,8 +85,9 @@ function PlacedQrCode({ url, area, state, onChange }: { url: string; area: Area;
 }
 
 /**
- * A QR code to put up on a shared screen, for people to scan from across the room. A faint button in
- * the bottom left corner brings it out; then it can be dragged anywhere and resized from its corner.
+ * A QR code to put up on a shared screen, for people to scan from across the room. The QR code button
+ * in the top left corner, where every screen has it (`QrCodeButton`), brings it out and puts it away;
+ * out, it can be dragged anywhere and resized from its corner.
  * It's drawn in the text colour on nothing, so it blends in and inverts with the colour mode, unless
  * its background is switched on, for a busy screen behind it. Where it is, and whether it's out, last
  * the browser session (`storageKey`). Fills what holds it, which should be positioned, and lets clicks through but on its own parts.
@@ -97,17 +98,13 @@ export function FloatingQrCode({ url, storageKey }: FloatingQrCodeProps) {
   return (
     <div className="pointer-events-none absolute inset-0" ref={ref}>
       {state.open && area.width > 0 && <PlacedQrCode area={area} onChange={setState} state={state} url={url} />}
-      {!state.open && (
-        <Button
-          aria-label="Show QR code"
-          className="pointer-events-auto absolute bottom-4 left-4 opacity-40 hover:opacity-100 focus-visible:opacity-100"
-          icon={QrCodeIcon}
-          onClick={() => setState({ ...state, open: true })}
-          shape="square"
-          size="sm"
-          variant="ghost"
+      <div className={cn(QR_CODE_BUTTON_CORNER, 'pointer-events-auto')}>
+        <QrCodeButton
+          aria-expanded={state.open}
+          aria-label={state.open ? 'Hide QR code' : 'Show QR code'}
+          onClick={() => setState({ ...state, open: !state.open })}
         />
-      )}
+      </div>
     </div>
   );
 }
