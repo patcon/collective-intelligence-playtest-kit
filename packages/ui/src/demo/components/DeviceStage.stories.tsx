@@ -53,9 +53,24 @@ export const TwoScreen: Story = {
 /** How long a story waits for a slide to finish: generous, as animations crawl while other stories run. */
 const SETTLE_MS = 10_000;
 
+/** Where `element`'s middle is, side to side. */
+function centreOf(element: Element): number {
+  const { left, width } = element.getBoundingClientRect();
+  return left + width / 2;
+}
+
 /** The phone, once it has stopped sliding; null while it slides. */
 function stillPhone(canvasElement: HTMLElement): Element | null {
-  return canvasElement.querySelector('figure')?.parentElement?.matches(':not([data-moving])') ? canvasElement.querySelector('figure') : null;
+  return canvasElement.querySelector('[data-device-slide]:not([data-moving])');
+}
+
+/** The box that slides the device away and back. */
+function slideOf(canvasElement: HTMLElement): HTMLElement {
+  const slide = canvasElement.querySelector<HTMLElement>('[data-device-slide]');
+  if (!slide) {
+    throw new Error('expected the sliding box');
+  }
+  return slide;
 }
 
 /** Two phones and a projection screen: the button cycles through them all and back to the first. */
@@ -67,6 +82,10 @@ export const ThreeScreen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: /^Switch to/ });
+    // The button stays put whichever device is showing, a phone or the shorter projector: measured once the stage has laid out.
+    await waitFor(() => expect(canvas.getByRole('figure').getBoundingClientRect().height).toBeGreaterThan(100));
+    const { top } = button.getBoundingClientRect();
+    const middle = centreOf(button);
     for (const [showing, next] of [
       ['Participant', 'presentation'],
       ['Presentation', 'emcee'],
@@ -76,6 +95,12 @@ export const ThreeScreen: Story = {
       await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: SETTLE_MS });
       await expect(canvas.getByRole('figure', { name: new RegExp(`^${showing}`) })).toBeVisible();
       await expect(button).toHaveTextContent(`Switch to ${next}`);
+      // Its label (and so its width) changes, but not its middle.
+      await expect({ middle: Math.round(centreOf(button)), showing, top: Math.round(button.getBoundingClientRect().top) }).toEqual({
+        middle: Math.round(middle),
+        showing,
+        top: Math.round(top),
+      });
     }
   },
 };
@@ -87,7 +112,7 @@ export const Centred: Story = {
   },
   play: async ({ canvasElement }) => {
     const stage = canvasElement.querySelector(':scope > div > div');
-    const phone = within(canvasElement).getByRole('figure').parentElement?.parentElement;
+    const phone = slideOf(canvasElement).parentElement;
     if (!stage || !phone) {
       throw new Error('expected the stage and the phone');
     }
@@ -124,10 +149,7 @@ export const LeavesTheWindow: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const slider = canvas.getByRole('figure').parentElement;
-    if (!slider) {
-      throw new Error('expected the sliding box');
-    }
+    const slider = slideOf(canvasElement);
     const left = slider.getBoundingClientRect().left;
     await userEvent.click(canvas.getByRole('button', { name: /^Switch to/ }));
     const slide = Number.parseFloat(slider.style.translate);

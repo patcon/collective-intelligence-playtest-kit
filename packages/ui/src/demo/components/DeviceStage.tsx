@@ -22,6 +22,11 @@ function distanceOffScreen(element: HTMLElement | null): number {
   return element ? document.documentElement.clientWidth - element.getBoundingClientRect().left + SLIDE_CLEARANCE : 0;
 }
 
+/** A device's size, shrunk to fit `room`. */
+function boxOf(device: StageDevice, room: StageRoom): StageRoom {
+  return device.kind === 'projector' ? projectorBox(room) : phoneBox(room);
+}
+
 /** Room left under the device for the switch button, which hangs over its bottom edge. */
 const BUTTON_ROOM = 24;
 
@@ -46,7 +51,9 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
   const buttonRoom = cycles ? BUTTON_ROOM : 0;
   const room: StageRoom = { height: available.height - buttonRoom, width: available.width };
   const current = devices[showing] ?? devices[0];
-  const box = current.kind === 'projector' ? projectorBox(room) : phoneBox(room);
+  const box = boxOf(current, room);
+  // As tall as the tallest device, so the button under it stays put whichever is showing.
+  const height = Math.max(...devices.map((device) => boxOf(device, room).height));
   const next = (showing + 1) % devices.length;
 
   /**
@@ -80,17 +87,23 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
 
   return (
     <div className={cn('flex size-full min-h-0 items-center justify-center', className)} ref={ref}>
-      <div className="relative" style={{ height: box.height + buttonRoom, width: box.width }}>
+      <div className="relative" style={{ height: height + buttonRoom, width: box.width }}>
         <div
           className="relative transition-[translate] duration-300 ease-in-out"
+          data-device-slide=""
           data-moving={motion === 'still' ? undefined : ''}
           onTransitionEnd={onTransitionEnd}
           ref={slider}
-          style={{ height: box.height, translate: motion === 'leaving' ? `${slide}px` : undefined, width: box.width }}
+          style={{ height, translate: motion === 'leaving' ? `${slide}px` : undefined, width: box.width }}
         >
           {devices.map((device, index) => {
             const Frame = device.kind === 'projector' ? ProjectorFrame : PhoneFrame;
-            return <Frame device={device} hidden={index !== showing} key={device.src} room={room} />;
+            // Each centred top to bottom in the tallest one's height.
+            return (
+              <div className="absolute left-0" key={device.src} style={{ top: (height - boxOf(device, room).height) / 2 }}>
+                <Frame device={device} hidden={index !== showing} room={room} />
+              </div>
+            );
           })}
         </div>
         {cycles && (
