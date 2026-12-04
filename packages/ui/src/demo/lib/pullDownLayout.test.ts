@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { projectorScreenHeight } from './projectorBox.ts';
+import { projectorScreen } from './projectorBox.ts';
 import { PHONE_OVERLAP, phoneScaleUnderScreen } from './pullDownLayout.ts';
 
 // The desktop demo's stage column: 28rem wide, on a laptop's screen.
@@ -7,10 +7,10 @@ const AREA = { height: 900, width: 448 };
 
 describe('phoneScaleUnderScreen', () => {
   it("brings the phone's top just up over the screen's bottom edge", () => {
-    const screen = projectorScreenHeight(AREA);
+    const screen = projectorScreen(AREA);
     const phoneTop = AREA.height * (1 - phoneScaleUnderScreen(AREA));
-    expect(phoneTop).toBeCloseTo(screen * (1 - PHONE_OVERLAP));
-    expect(phoneTop).toBeLessThan(screen);
+    expect(phoneTop).toBeCloseTo(screen.top + screen.height * (1 - PHONE_OVERLAP));
+    expect(phoneTop).toBeLessThan(screen.top + screen.height);
   });
 
   it('shrinks the phone, but not away', () => {
@@ -19,10 +19,11 @@ describe('phoneScaleUnderScreen', () => {
     expect(scale).toBeLessThan(1);
   });
 
-  it('counts from where the stage starts, below the top of the area', () => {
+  it('hangs the screen from where the stage starts, below the top of the area', () => {
     const scale = phoneScaleUnderScreen(AREA, 32);
     const phoneTop = AREA.height - (AREA.height - 32) * scale;
-    expect(phoneTop).toBeCloseTo(projectorScreenHeight(AREA) * (1 - PHONE_OVERLAP));
+    const screen = projectorScreen({ height: AREA.height - 32, width: AREA.width });
+    expect(phoneTop).toBeCloseTo(32 + screen.top + screen.height * (1 - PHONE_OVERLAP));
   });
 
   it('leaves the phone be before there is any room measured', () => {

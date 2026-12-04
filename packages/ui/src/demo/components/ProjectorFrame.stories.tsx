@@ -7,7 +7,7 @@ const DEVICE = { address: 'https://example.com/present', kind: 'projector', labe
 
 /**
  * A projection screen on a stand, for the room's shared page: laid out at 1280×720 and shrunk to fit,
- * with its address under it.
+ * with its address in a bar on its top edge.
  */
 const meta = {
   component: ProjectorFrame,
@@ -27,14 +27,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** In a phone-sized column, as on the desktop demo: small, 16:9, its address readable under it. */
+/** In a phone-sized column, as on the desktop demo: small, 16:9, its address bar readable across its top edge. */
 export const InAColumn: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const screen = canvas.getByTitle('Presentation view').getBoundingClientRect();
     await expect(screen.width / screen.height).toBeCloseTo(16 / 9, 1);
     await expect(screen.width).toBeLessThanOrEqual(448);
-    await expect(canvas.getByRole('link', { name: /example\.com\/present/ })).toHaveAttribute('href', 'https://example.com/present');
+    const bar = canvas.getByRole('link', { name: /example\.com\/present/ });
+    await expect(bar).toHaveAttribute('href', 'https://example.com/present');
+    // Half above the screen (its bezel is just above the page), half over it.
+    const { top, bottom } = bar.getBoundingClientRect();
+    await expect(top).toBeLessThan(screen.top);
+    await expect(bottom).toBeGreaterThan(screen.top);
   },
 };
 

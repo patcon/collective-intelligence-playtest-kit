@@ -11,7 +11,7 @@ import { DeviceStage } from './DeviceStage.tsx';
 import type { StageDevices } from './DeviceStage.tsx';
 import { ProjectorFrame } from './ProjectorFrame.tsx';
 
-/** Room above the phones for the tab that lowers the screen, so it doesn't sit on the phone. */
+/** Room along the top for the tab that lowers the screen, so it sits on neither the phone nor the lowered screen's address bar. */
 const TAB_ROOM = 32;
 
 /**
@@ -24,16 +24,24 @@ const TAB_ROOM = 32;
 export function PullDownStage({ phones, screen }: { phones: StageDevices; screen: StageDevice }) {
   const [ref, area] = useElementSize();
   const [down, setDown] = useState(false);
-  const box = projectorBox(area);
+  // The screen hangs below the tab.
+  const screenArea = { height: area.height - TAB_ROOM, width: area.width };
+  const box = projectorBox(screenArea);
   return (
     <div className="relative min-h-0 [clip-path:inset(0_-100vw_-100vh_-100vw)]" ref={ref}>
       {/* Above the stage's top edge (and its shadow with it) until lowered, out of reach of the keyboard and screen readers. */}
       <div
-        className={cn('absolute top-0', DEVICE_MOTION)}
+        className={cn('absolute', DEVICE_MOTION)}
         inert={!down}
-        style={{ height: box.height, left: (area.width - box.width) / 2, transform: down ? undefined : 'translateY(calc(-100% - 2rem))', width: box.width }}
+        style={{
+          height: box.height,
+          left: (area.width - box.width) / 2,
+          top: TAB_ROOM,
+          transform: down ? undefined : `translateY(calc(-100% - ${TAB_ROOM}px - 2rem))`,
+          width: box.width,
+        }}
       >
-        <ProjectorFrame device={screen} hidden={false} room={area} />
+        <ProjectorFrame device={screen} hidden={false} room={screenArea} />
       </div>
       {/* In front of the screen, but letting clicks through to it but for the phone and its button. */}
       <div

@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { allDevicesLayout } from './allDevicesLayout.ts';
 import type { Placement } from './allDevicesLayout.ts';
 import { phoneBox } from './phoneBox.ts';
-import { projectorScreenHeight } from './projectorBox.ts';
+import { projectorScreen } from './projectorBox.ts';
 
 // The desktop demo's stage column: 28rem wide, on a laptop's screen.
 const AREA = { height: 852, width: 448 };
 const BASE = phoneBox(AREA);
-const SCREEN = projectorScreenHeight(AREA);
+const { top: SCREEN_TOP, height: SCREEN_HEIGHT } = projectorScreen(AREA);
+const SCREEN_BOTTOM = SCREEN_TOP + SCREEN_HEIGHT;
 
 /** Where a phone ends up, on the page. */
 function boxOf({ x, y, scale }: Placement) {
@@ -20,8 +21,8 @@ describe('allDevicesLayout', () => {
   const inAudience = boxOf(layout.inAudience);
 
   it('stands the phone by the screen a little in front of its bottom edge, on the right', () => {
-    expect(byScreen.top).toBeLessThan(SCREEN);
-    expect(byScreen.top).toBeGreaterThan(SCREEN / 2);
+    expect(byScreen.top).toBeLessThan(SCREEN_BOTTOM);
+    expect(byScreen.top).toBeGreaterThan(SCREEN_TOP + SCREEN_HEIGHT / 2);
     expect(byScreen.right).toBeCloseTo(AREA.width);
   });
 
@@ -42,7 +43,7 @@ describe('allDevicesLayout', () => {
 
   it('puts a phone on its own in the corner, as the lowered pull-down screen has it', () => {
     const alone = boxOf(layout.alone);
-    expect(alone.top).toBeLessThan(SCREEN);
+    expect(alone.top).toBeLessThan(SCREEN_BOTTOM);
     expect(alone.bottom).toBeCloseTo(AREA.height);
     expect(alone.right).toBeCloseTo(AREA.width);
   });
