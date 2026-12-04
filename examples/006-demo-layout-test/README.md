@@ -25,19 +25,19 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 - `/demo?desktop=all-devices`, on desktop: every device at once, as in a room. `/present`'s screen hangs at the top;
   the emcee's phone stands by it, small and a little in front of its bottom edge; a participant's, bigger and
   nearer, is in the audience at the bottom left. **Switch places** swaps the two phones. Either mobile layout takes it.
-- `/demo` (or `/demo?mobile=tool-drawer`), a second take and now the default (`DemoShell`'s `tool-drawer` mobile layout). On a phone: `/emcee2` fills the screen with nothing over it.
+- `/demo` (or `/demo?mobile=tool-drawer`), a second take and now the default (`DemoShell`'s `tool-drawer` mobile layout). On a phone: `/emcee` fills the screen with nothing over it.
   Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its iframe): a `?`
   for the info, and a gear opening the tools in a drawer from the bottom, with tabs
   along its bottom edge, after the drawer in dimensional-reduction-exploration's v6.0. Swiped down, the drawer
   tucks away as a bar along the bottom (still there over the Preview), and swiped down again it hides. It covers
-  the page, unless the squeeze toggle in its header is on (off at first): then the page makes room for it. On desktop, a phone of `/emcee2` beside the
+  the page, unless the squeeze toggle in its header is on (off at first): then the page makes room for it. On desktop, a phone of `/emcee` beside the
   Simulator and Presentation, switching to a participant's phone (`/participate`), then `/present` on a projection
   screen, as `/demo?mobile=tabs` does. On a phone, the participant's page is only the emcee's own Preview.
-- `/emcee`: a light/dark/auto toggle in its header (`ColorModeToggle`, on `/emcee2` too, demo or not), everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
+- `/emcee`: a light/dark/auto toggle in its header (`ColorModeToggle`, demo or not), everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
   zeroes everyone and drops anyone gone.
-- `/emcee2`: `/emcee` with a **Preview** button, sliding a participant's view in from the left over the whole
+  A **Preview** button in its header slides a participant's view in from the left over the whole
   screen (`PreviewSheet`). It's the view itself (`ParticipantView`, as `/participate` shows), with its own
-  connection to the room, not the page in a frame. It opens lurking (`readOnly` in code): joining as a viewer, not counted, with Tap
+  connection to the room, not the page in an iframe. It opens lurking (`readOnly` in code): joining as a viewer, not counted, with Tap
   disabled. The eye in its header switches to visible, a participant like any other, who stays connected once the
   preview closes. It looks as `/participate` does (its QR code opens `/participate`), without the demo's `?` and gear.
 - `/participate#observe`: `/participate` lurking, as a viewer.

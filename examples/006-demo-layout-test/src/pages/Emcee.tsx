@@ -11,9 +11,9 @@ import { TallyList } from './TallyList.tsx';
 
 const { RoomProvider, useRoomSend } = tallyRoom;
 
-/** What the emcee can share: this page (`/emcee` or `/emcee2`), a participant's, and the room's shared screen. */
+/** What the emcee can share: this page, a participant's, and the room's shared screen. */
 const SHARE_PAGES = [
-  { label: 'Emcee', path: window.location.pathname },
+  { label: 'Emcee', path: '/emcee' },
   { label: 'Participate', path: '/participate' },
   { label: 'Presentation', path: '/present' },
 ].map(({ label, path }) => ({ label, url: new URL(path, window.location.origin).href }));
@@ -64,24 +64,24 @@ function Preview() {
 }
 
 /**
- * `/emcee`: everyone's taps at a glance, a reset, and the light/dark/auto toggle. `/emcee2` (`withPreview`) adds a Preview button
- * for the participant's page, for demo shells that don't show it themselves.
+ * `/emcee`: everyone's taps at a glance, a reset, the light/dark/auto toggle, and a Preview of a
+ * participant's view.
  */
-export function Emcee({ withPreview = false }: { withPreview?: boolean }) {
+export function Emcee() {
   return (
     <RoomProvider role="host" room={ROOM}>
-      <EmceeScreen withPreview={withPreview} />
+      <EmceeScreen />
     </RoomProvider>
   );
 }
 
 /** The page inside the room, so its header's dot can follow the connection. */
-function EmceeScreen({ withPreview }: { withPreview: boolean }) {
+function EmceeScreen() {
   return (
     <EmceeLayout
       actions={
         <>
-          {withPreview && <Preview />}
+          <Preview />
           <ColorModeToggle />
         </>
       }

@@ -18,8 +18,6 @@ function Page() {
       return <Emcee />;
     case '/present':
       return <Present />;
-    case '/emcee2':
-      return <Emcee withPreview />;
     case '/demo':
       return <Demo />;
     case '/compare':

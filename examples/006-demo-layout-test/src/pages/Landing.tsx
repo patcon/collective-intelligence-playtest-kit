@@ -47,7 +47,7 @@ const DEMOS: ReadonlyArray<Choice> = [
   },
 ];
 
-const PAGES = ['/emcee', '/emcee2', '/participate'];
+const PAGES = ['/emcee', '/participate'];
 
 /** `/`: what this example has to look at, the two takes on the demo page above all, or both at once. */
 export function Landing() {
