@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useDemoPanelRequests } from '../hooks/useDemoPanelRequests.ts';
 import { useToolDrawer } from '../hooks/useToolDrawer.ts';
-import type { DemoShellToolDrawerProps } from '../types.ts';
+import type { DemoShellBaseProps } from '../types.ts';
 import { InfoDialog } from '../components/InfoDialog.tsx';
 import { PageIframe } from '../components/PageIframe.tsx';
 import { ToolDrawer } from '../components/ToolDrawer.tsx';
@@ -14,7 +14,7 @@ import { ToolDrawer } from '../components/ToolDrawer.tsx';
  * squeeze toggle is on: then the page stops above it, open or tucked away, its edge moving as the
  * drawer does.
  */
-export function DemoShellMobileToolDrawer({ info, emcee, tools = [] }: DemoShellToolDrawerProps) {
+export function DemoShellMobileToolDrawer({ info, emcee, tools = [] }: DemoShellBaseProps) {
   const drawer = useToolDrawer();
   const [infoOpen, setInfoOpen] = useState(false);
   const toggleInfo = useCallback(() => setInfoOpen((open) => !open), []);

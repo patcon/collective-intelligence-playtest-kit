@@ -14,7 +14,7 @@ const PRESENTATION = { address: 'https://example.com/present', kind: 'projector'
  */
 const meta = {
   component: DeviceStagePullDownScreen,
-  title: 'Demo/DeviceStagePullDownScreen',
+  title: 'Demo/DeviceStage/PullDownScreen',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
   decorators: [

@@ -14,7 +14,7 @@ import { DeviceStageCarousel } from './DeviceStageCarousel.tsx';
  */
 const meta = {
   component: DeviceStageCarousel,
-  title: 'Demo/DeviceStageCarousel',
+  title: 'Demo/DeviceStage/Carousel',
   // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },

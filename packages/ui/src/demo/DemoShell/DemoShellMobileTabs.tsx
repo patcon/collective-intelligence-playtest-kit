@@ -1,5 +1,5 @@
 import { Tabs } from '@base-ui/react/tabs';
-import type { DemoShellProps } from '../types.ts';
+import type { DemoShellMobileTabsProps } from '../types.ts';
 import { ColorModeButton } from '../components/ColorModeButton.tsx';
 import { InfoDialog } from '../components/InfoDialog.tsx';
 import { ParticipantDrawer } from '../components/ParticipantDrawer.tsx';
@@ -15,7 +15,7 @@ const TAB_CLASS =
  * tools and a strip below it opening the participant's page in a drawer. Every tab's panel stays
  * mounted, so the emcee's page keeps running while a tool shows.
  */
-export function DemoShellMobileTabs({ info, emcee, participant, tools = [] }: DemoShellProps) {
+export function DemoShellMobileTabs({ info, emcee, participant, tools = [] }: DemoShellMobileTabsProps) {
   const tabs = [{ id: EMCEE, label: 'Emcee' }, ...tools];
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">

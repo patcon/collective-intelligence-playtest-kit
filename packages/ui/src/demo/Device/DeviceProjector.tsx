@@ -1,7 +1,7 @@
 import { cn } from '../lib/cn.ts';
 import { PROJECTOR_BEZEL, PROJECTOR_SIZE, PROJECTOR_STAND, PROJECTOR_VIEWPORT } from '../lib/deviceSizes.ts';
 import { ADDRESS_BAR, projectorBox, screenFit } from '../lib/projectorBox.ts';
-import type { DemoDevice, Dimensions } from '../types.ts';
+import type { DeviceProps } from '../types.ts';
 import { AddressLink } from '../components/AddressLink.tsx';
 import { PageIframe } from '../components/PageIframe.tsx';
 import { ScaledToFit } from '../components/ScaledToFit.tsx';
@@ -14,7 +14,7 @@ const FOOT_HEIGHT = 10;
  * it. Its address, in a bar on its top edge as a browser's would be, opens the page in a new tab.
  * `hidden` only makes it invisible: its page stays loaded.
  */
-export function DeviceProjector({ device, fit, hidden }: { device: DemoDevice; fit: Dimensions; hidden: boolean }) {
+export function DeviceProjector({ device, fit, hidden }: DeviceProps) {
   return (
     <div className={cn('absolute top-0 left-0', hidden && 'invisible')} style={{ paddingTop: ADDRESS_BAR.above, width: projectorBox(fit).width }}>
       <ScaledToFit fit={screenFit(fit)} size={PROJECTOR_SIZE}>

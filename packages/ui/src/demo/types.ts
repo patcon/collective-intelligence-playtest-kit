@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import type { DemoLayout } from './lib/demoLayout.ts';
+import type { DesktopLayout, MobileLayout } from './lib/demoLayouts.ts';
 
-/** A page for one of the demo's phones, by path or URL. It's shown in an iframe, so it runs as it would on its own. */
+/** A page for one of the demo's devices, by path or URL. It's shown in an iframe, so it runs as it would on its own. */
 export type PageSrc = string;
 
-/** One device on a `DeviceStageCarousel`: what it is, what it shows, and what it's called. */
+/** One device on a stage: what it is, what it shows, and what it's called. */
 export interface DemoDevice {
   label: string;
   src: PageSrc;
@@ -16,7 +16,23 @@ export interface DemoDevice {
   address?: string;
 }
 
-/** The space a device is shrunk to fit, in CSS pixels. */
+/** The demo's devices, by role: the emcee's phone, and whichever of a participant's phone and the projection screen there are. */
+export interface DemoDevices {
+  emcee: DemoDevice;
+  participant?: DemoDevice;
+  presentation?: DemoDevice;
+}
+
+/** A device on a stage, showing its page. */
+export interface DeviceProps {
+  device: DemoDevice;
+  /** The space it's shrunk to fit. */
+  fit: Dimensions;
+  /** Only invisible: its page stays loaded. */
+  hidden: boolean;
+}
+
+/** A width and height, in CSS pixels, such as the space a device is shrunk to fit. */
 export interface Dimensions {
   width: number;
   height: number;
@@ -34,36 +50,43 @@ export interface DemoTool {
   icon?: ReactNode;
 }
 
-export interface DemoShellProps {
+/** What every form of the demo shell takes. */
+export interface DemoShellBaseProps {
   /** The demo's title and description: on the page on desktop, behind a `?` button on a phone. */
   info: ReactNode;
   /** The emcee's page: the phone's main screen. */
   emcee: PageSrc;
-  /** A participant's page: in a drawer on a phone, and the phone's other side on desktop. */
-  participant: PageSrc;
+  /** A participant's page: the phone's other side on desktop, and in the `tabs` mobile layout, in a drawer. */
+  participant?: PageSrc;
   /**
-   * The room's shared page, for a projector or a TV: on desktop, a projection screen, where `layout`
-   * puts it. Not shown on a phone.
+   * The room's shared page, for a projector or a TV: on desktop, a projection screen, where
+   * `desktopLayout` puts it. Not shown on a phone.
    */
   presentation?: PageSrc;
-  /**
-   * How the desktop demo shows its devices (see `DEMO_LAYOUTS`): the projection screen one of a
-   * carousel's, after the phones; lowered behind them on demand; or all of them at once, as in a
-   * room. If not given, the page's query
-   * string can ask for one (`?layout=pull-down-screen`); otherwise it's a carousel.
-   */
-  layout?: DemoLayout;
-  /** Demo-only screens: tabs beside the emcee's on a phone, panels beside the phone on desktop. */
+  /** Demo-only screens: beside the phone on desktop; on a phone, tabs or a drawer, as `mobileLayout` has them. */
   tools?: ReadonlyArray<DemoTool>;
   /**
-   * What the desktop phone's address bar shows and opens for each page, if not the page's own: for a
+   * What the desktop devices' address bars show and open for each page, if not the page's own: for a
    * stand-in page, such as a story's, the address it stands in for.
    */
   addresses?: { emcee?: string; participant?: string; presentation?: string };
 }
 
+/** The desktop shell: the base, and how it shows its devices (`carousel` if not given). */
+export interface DemoShellDesktopProps extends DemoShellBaseProps {
+  desktopLayout?: DesktopLayout;
+}
+
+/** The `tabs` mobile shell puts the participant's page in a drawer, so it needs one. */
+export interface DemoShellMobileTabsProps extends DemoShellBaseProps {
+  participant: PageSrc;
+}
+
 /**
- * On a phone, `DemoShellToolDrawer` shows only the emcee's page, which brings its own participant
- * preview; so a participant's page (`participant`) is optional, and only for the desktop phone's other side.
+ * The demo shell, which on a phone takes `mobileLayout`'s form (`tabs` if not given), and on desktop,
+ * `desktopLayout`'s. Either, if not given, can be asked for in the page's query string
+ * (`?desktop=pull-down-screen&mobile=tool-drawer`; see `demoLayoutsFrom`). With `tool-drawer`, the
+ * emcee's page brings its own participant preview, so `participant` is only for the desktop phone's other side.
  */
-export type DemoShellToolDrawerProps = Omit<DemoShellProps, 'participant'> & { participant?: PageSrc };
+export type DemoShellProps = DemoShellDesktopProps &
+  ({ mobileLayout?: Extract<MobileLayout, 'tabs'>; participant: PageSrc } | { mobileLayout: Extract<MobileLayout, 'tool-drawer'> });

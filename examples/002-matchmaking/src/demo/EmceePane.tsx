@@ -64,7 +64,7 @@ const PHASE_BADGE: Record<RoomSnapshot['phase'], { variant: 'primary' | 'seconda
 /**
  * The emcee's pane, phone-width and filling its screen: how many are ready and how the round is going
  * at the top, and the controls to move back and forward at the bottom (see `EmceeControls`). Start activity never waits for every group. In the
- * lobby, `GroupSegmentWizard` sets how the room divides. It has no frame of its own: `/demo` puts it in a `PhoneBody`.
+ * lobby, `GroupSegmentWizard` sets how the room divides. It has no frame of its own: `/demo` puts it in a `Device.PhoneBody`.
  */
 export function EmceePane({ snapshot, onCommand, onConfig }: EmceePaneProps) {
   const progress = progressOf(snapshot);

@@ -8,10 +8,7 @@ import { phoneBox } from '../lib/phoneBox.ts';
 import { projectorBox } from '../lib/projectorBox.ts';
 import { Button } from '../shadcn/button.tsx';
 import type { DemoDevice, Dimensions } from '../types.ts';
-import { DevicePhone } from '../Device/DevicePhone.tsx';
-import { DeviceProjector } from '../Device/DeviceProjector.tsx';
-
-export type { DemoDevice } from '../types.ts';
+import { Device } from '../Device/Device.tsx';
 
 /** Where the device is in a switch: off the side and back, as the next one. */
 type Motion = 'still' | 'leaving' | 'returning';
@@ -107,11 +104,10 @@ export function DeviceStageCarousel({ devices, className }: { devices: CarouselD
           style={{ height, translate: motion === 'leaving' ? `${slide}px` : undefined, width: box.width }}
         >
           {devices.map((device, index) => {
-            const Frame = device.kind === 'projector' ? DeviceProjector : DevicePhone;
             // Each centred top to bottom in the tallest one's height.
             return (
               <div className="absolute left-0" key={device.src} style={{ top: (height - boxOf(device, fit).height) / 2 }}>
-                <Frame device={device} hidden={index !== showing} fit={fit} />
+                <Device device={device} fit={fit} hidden={index !== showing} />
               </div>
             );
           })}

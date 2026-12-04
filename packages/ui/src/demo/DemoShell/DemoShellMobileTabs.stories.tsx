@@ -5,7 +5,7 @@ import { storyPage as page } from '../storyPages.ts';
 
 const meta = {
   component: DemoShell,
-  title: 'Demo/DemoShell',
+  title: 'Demo/DemoShell/MobileTabs',
   // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
@@ -44,7 +44,7 @@ export const DesktopPullDown: Story = {
   name: 'Desktop, pull-down-screen',
   args: {
     addresses: { emcee: 'https://example.com/emcee', participant: 'https://example.com/participate', presentation: 'https://example.com/present' },
-    layout: 'pull-down-screen',
+    desktopLayout: 'pull-down-screen',
     presentation: page('Presentation', '#ddd6fe'),
   },
   globals: { viewport: { isRotated: false, value: 'tablet' } },
@@ -64,7 +64,7 @@ export const DesktopAllDevices: Story = {
   name: 'Desktop, all devices',
   args: {
     addresses: { emcee: 'https://example.com/emcee', participant: 'https://example.com/participate', presentation: 'https://example.com/present' },
-    layout: 'all-devices',
+    desktopLayout: 'all-devices',
     presentation: page('Presentation', '#ddd6fe'),
   },
   globals: { viewport: { isRotated: false, value: 'tablet' } },

@@ -2,17 +2,17 @@ import { PuzzlePieceIcon, RobotIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { STAND_IN_EMCEE_SRC, storyPage } from '../storyPages.ts';
-import { DemoShellToolDrawer } from './DemoShellToolDrawer.tsx';
+import { DemoShell } from './DemoShell.tsx';
 
 /**
- * 006's `/demo?variant=tool-drawer` shell, around a stand-in emcee page (`Demo/Stand-ins`) put together from the kit, loaded
+ * 006's `/demo?mobile=tool-drawer` shell, around a stand-in emcee page (`Demo/Stand-ins`) put together from the kit, loaded
  * into its frame as a real page would be. On a phone, the page fills the screen, and its header's `?`
  * and gear open the shell's info and tools drawer; its Preview shows a participant's view. On desktop,
  * a phone of it beside the info and tools.
  */
 const meta = {
-  component: DemoShellToolDrawer,
-  title: 'Demo/DemoShellToolDrawer',
+  component: DemoShell,
+  title: 'Demo/DemoShell/MobileToolDrawer',
   // No docs page: it shows every story inline, in one page, where what's fixed to the screen (a drawer, a sheet) or fills its height covers the page rather than its own story.
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
@@ -20,6 +20,7 @@ const meta = {
     // The addresses the stand-in pages stand in for, for the phone's address bar.
     addresses: { emcee: 'https://example.com/emcee' },
     emcee: STAND_IN_EMCEE_SRC,
+    mobileLayout: 'tool-drawer',
     info: (
       <div>
         <h1 className="text-xl font-semibold">A demo</h1>
@@ -31,7 +32,7 @@ const meta = {
       { content: <p className="text-sm text-muted-foreground">Another tool would go here.</p>, icon: <PuzzlePieceIcon />, id: 'placeholder', label: 'Placeholder' },
     ],
   },
-} satisfies Meta<typeof DemoShellToolDrawer>;
+} satisfies Meta<typeof DemoShell>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -66,7 +67,7 @@ export const DesktopPullDown: Story = {
   name: 'Desktop, pull-down-screen',
   args: {
     addresses: { emcee: 'https://example.com/emcee', presentation: 'https://example.com/present' },
-    layout: 'pull-down-screen',
+    desktopLayout: 'pull-down-screen',
     presentation: storyPage('Presentation', '#ddd6fe'),
   },
   globals: { viewport: { isRotated: false, value: 'tablet' } },

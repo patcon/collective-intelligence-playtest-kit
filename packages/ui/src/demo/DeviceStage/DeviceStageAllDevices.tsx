@@ -28,14 +28,14 @@ function placesOf(phones: AllDevicesPhones, swapped: boolean, layout: ReturnType
  * and nearer, in the audience at the bottom left. A button swaps the two phones' places. With only the
  * emcee's phone, it stands in front of the screen's bottom right corner, as in a lowered `DeviceStagePullDownScreen`.
  */
-export function DeviceStageAllDevices({ phones, presentation }: { phones: AllDevicesPhones; presentation: DemoDevice }) {
+export function DeviceStageAllDevices({ phones, presentation, className }: { phones: AllDevicesPhones; presentation: DemoDevice; className?: string }) {
   const [ref, area] = useElementSize();
   const [swapped, setSwapped] = useState(false);
   const layout = allDevicesLayout(area);
   const places = placesOf(phones, swapped, layout);
   const box = projectorBox(area);
   return (
-    <div className="relative min-h-0" ref={ref}>
+    <div className={cn('relative min-h-0', className)} ref={ref}>
       <div className="absolute top-0" style={{ left: (area.width - box.width) / 2 }}>
         <DeviceProjector device={presentation} hidden={false} fit={area} />
       </div>

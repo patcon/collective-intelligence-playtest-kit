@@ -11,7 +11,7 @@ const DEVICE = { address: 'https://example.com/present', kind: 'projector', labe
  */
 const meta = {
   component: DeviceProjector,
-  title: 'Demo/DeviceProjector',
+  title: 'Demo/Device/Projector',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
   decorators: [

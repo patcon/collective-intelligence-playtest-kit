@@ -8,7 +8,7 @@ import { PhoneBody } from './PhoneBody.tsx';
  */
 const meta = {
   component: PhoneBody,
-  title: 'Demo/PhoneBody',
+  title: 'Demo/Device/PhoneBody',
   args: {
     address: 'https://example.com/emcee',
     children: (

@@ -11,7 +11,7 @@ const DEVICE = { address: 'https://example.com/emcee', label: 'Emcee', src: stor
  */
 const meta = {
   component: DevicePhone,
-  title: 'Demo/DevicePhone',
+  title: 'Demo/Device/Phone',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
   decorators: [
