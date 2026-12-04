@@ -1,25 +1,12 @@
 import { cn } from '../lib/cn.ts';
 import { PROJECTOR_BEZEL, PROJECTOR_SIZE, PROJECTOR_STAND, PROJECTOR_VIEWPORT } from '../lib/deviceSizes.ts';
-import { fittedSize } from '../lib/fitScale.ts';
+import { projectorBox, screenRoom } from '../lib/projectorBox.ts';
 import type { StageDevice, StageRoom } from '../types.ts';
 import { AddressLink } from './AddressLink.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
 import { ScaledToFit } from './ScaledToFit.tsx';
 
-/** Room under the screen for its address, which stays readable rather than shrinking with the picture. */
-const CAPTION_ROOM = 32;
 const FOOT_HEIGHT = 10;
-
-/** The room left for the screen once its address has its own. */
-function screenRoom(room: StageRoom): StageRoom {
-  return { height: room.height - CAPTION_ROOM, width: room.width };
-}
-
-/** The screen's size once shrunk to fit `room`, its address under it included. */
-export function projectorBox(room: StageRoom): StageRoom {
-  const screen = fittedSize(PROJECTOR_SIZE, screenRoom(room));
-  return { height: screen.height + CAPTION_ROOM, width: screen.width };
-}
 
 /**
  * A screen on a stand showing `device`'s page, as a projector or a TV would for a room: the page lays

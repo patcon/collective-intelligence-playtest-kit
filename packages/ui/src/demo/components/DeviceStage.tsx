@@ -4,10 +4,11 @@ import type { TransitionEvent } from 'react';
 import { useElementSize } from '../hooks/useElementSize.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
 import { cn } from '../lib/cn.ts';
+import { projectorBox } from '../lib/projectorBox.ts';
 import { Button } from '../shadcn/button.tsx';
 import type { StageDevice, StageRoom } from '../types.ts';
 import { PhoneFrame, phoneBox } from './PhoneFrame.tsx';
-import { ProjectorFrame, projectorBox } from './ProjectorFrame.tsx';
+import { ProjectorFrame } from './ProjectorFrame.tsx';
 
 export type { StageDevice } from '../types.ts';
 
