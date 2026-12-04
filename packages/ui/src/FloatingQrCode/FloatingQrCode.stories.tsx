@@ -15,7 +15,7 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="relative h-dvh overflow-hidden bg-kumo-base">
-        <p className="p-6 text-4xl font-semibold text-kumo-default">Tap counter</p>
+        <p className="px-6 pt-16 text-4xl font-semibold text-kumo-default">Tap counter</p>
         <Story />
       </div>
     ),

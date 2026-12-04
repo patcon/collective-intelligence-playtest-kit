@@ -23,12 +23,17 @@ export interface FloatingQrCodeProps {
 /** Shown on hover or focus only, so the code is all there is the rest of the time. */
 const ON_DEMAND = 'opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100';
 
+/** Modules of blank margin around the code on its background tile, inside the tile's edge. */
+const QUIET_ZONE = 2;
+
 /** Room above the code for its buttons, which sit outside it so as not to cover it; below it, if it's nearer the top than this. */
 const TOOLBAR_ROOM = 40;
 
 /** The code, opened: moved by dragging it or with the arrow keys, resized from its corner or with `+` and `-`. */
 function PlacedQrCode({ url, area, state, onChange }: { url: string; area: Area; state: FloatingQrState; onChange: (state: FloatingQrState) => void }) {
-  const { d, size } = qrPath(url);
+  // The quiet zone the code needs is the page itself, unless it's on its tile: drawn only there, so
+  // the code's edge is the box's edge, and its buttons stay as close to it however big it gets.
+  const { d, size } = qrPath(url, state.background ? QUIET_ZONE : 0);
   const box = boxOf(state.placement, area);
   const place = (placement: FloatingQrState['placement']) => onChange({ ...state, placement });
   const move = usePointerDrag({ drag: (from, dx, dy) => place(moved(from, dx, dy, area)), start: () => state.placement });
