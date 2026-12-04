@@ -1,15 +1,9 @@
 import { cn } from '../lib/cn.ts';
 import { PHONE_SIZE } from '../lib/deviceSizes.ts';
-import { fittedSize } from '../lib/fitScale.ts';
 import type { StageDevice, StageRoom } from '../types.ts';
 import { PhoneBody } from './PhoneBody.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
 import { ScaledToFit } from './ScaledToFit.tsx';
-
-/** The phone's size once shrunk to fit `room`. */
-export function phoneBox(room: StageRoom): StageRoom {
-  return fittedSize(PHONE_SIZE, room);
-}
 
 /**
  * A phone showing `device`'s page at a real phone's size (`PHONE_VIEWPORT`), shrunk to fit `room`,

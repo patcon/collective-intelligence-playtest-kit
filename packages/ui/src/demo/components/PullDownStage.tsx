@@ -2,6 +2,7 @@ import { ProjectorScreenIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useElementSize } from '../hooks/useElementSize.ts';
 import { cn } from '../lib/cn.ts';
+import { DEVICE_MOTION } from '../lib/deviceMotion.ts';
 import { projectorBox } from '../lib/projectorBox.ts';
 import { phoneScaleUnderScreen } from '../lib/pullDownLayout.ts';
 import { Button } from '../shadcn/button.tsx';
@@ -9,8 +10,6 @@ import type { StageDevice } from '../types.ts';
 import { DeviceStage } from './DeviceStage.tsx';
 import type { StageDevices } from './DeviceStage.tsx';
 import { ProjectorFrame } from './ProjectorFrame.tsx';
-
-const MOTION = 'transition-transform duration-500 ease-in-out motion-reduce:transition-none';
 
 /** Room above the phones for the tab that lowers the screen, so it doesn't sit on the phone. */
 const TAB_ROOM = 32;
@@ -30,7 +29,7 @@ export function PullDownStage({ phones, screen }: { phones: StageDevices; screen
     <div className="relative min-h-0 [clip-path:inset(0_-100vw_-100vh_-100vw)]" ref={ref}>
       {/* Above the stage's top edge (and its shadow with it) until lowered, out of reach of the keyboard and screen readers. */}
       <div
-        className={cn('absolute top-0', MOTION)}
+        className={cn('absolute top-0', DEVICE_MOTION)}
         inert={!down}
         style={{ height: box.height, left: (area.width - box.width) / 2, transform: down ? undefined : 'translateY(calc(-100% - 2rem))', width: box.width }}
       >
@@ -38,7 +37,7 @@ export function PullDownStage({ phones, screen }: { phones: StageDevices; screen
       </div>
       {/* In front of the screen, but letting clicks through to it but for the phone and its button. */}
       <div
-        className={cn('pointer-events-none absolute inset-x-0 bottom-0 origin-bottom-right', MOTION)}
+        className={cn('pointer-events-none absolute inset-x-0 bottom-0 origin-bottom-right', DEVICE_MOTION)}
         style={{ top: TAB_ROOM, transform: down ? `scale(${phoneScaleUnderScreen(area, TAB_ROOM)})` : undefined }}
       >
         <DeviceStage className="justify-center *:pointer-events-auto" devices={phones} />
