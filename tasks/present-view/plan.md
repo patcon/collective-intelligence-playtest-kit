@@ -55,7 +55,7 @@ alongside anything after T1.
 
 ### Phase 1: Renames (no change in behaviour)
 - [x] T1: `lurking` → `readOnly` in code; UI copy unchanged
-- [ ] T2: `PhoneStage`/`PhoneSide`/`PhoneSides` → `DeviceStage`/`StageDevice`/`StageDevices`
+- [x] T2: `PhoneStage`/`PhoneSide`/`PhoneSides` → `DeviceStage`/`StageDevice`/`StageDevices`
 
 ### Checkpoint A: renames
 - [ ] Both packages: lint, typecheck, tests, stories pass; example builds
