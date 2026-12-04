@@ -50,6 +50,10 @@ _Avoid_: present (that's only the route), big screen, projector view
 What the presentation shows, set by the host: `text-wayfinding` (the activity's name), `participant-readonly` (a participant's screen), or the activity's own custom view (in the tap counter, `particles`).
 _Avoid_: present mode, display mode
 
+**Demo layout**:
+How a `/demo` page on desktop shows the devices beside the info and tools: `carousel` (one device at a time, the switch cycling through the phones and then the presentation's projection screen) or `pull-down` (the phones take turns, and the projection screen is lowered in behind them on demand). Set by `DemoShell`'s `layout`, or `?layout=` in the page's address.
+_Avoid_: presentation layout (presentation mode is something else), demo mode
+
 **Read-only**:
 Connected to a room only to look: not counted, and can't act (the room's `viewer` role). The UI calls this "lurking"; code says `readOnly`.
 _Avoid_: lurking (in code), observing, spectating

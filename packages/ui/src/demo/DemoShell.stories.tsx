@@ -39,6 +39,23 @@ export const DesktopTwoScreen: Story = {
   },
 };
 
+/** The `pull-down` layout: the phones beside the info, and a tab to lower the projection screen in behind them. */
+export const DesktopPullDown: Story = {
+  name: 'Desktop, pull-down',
+  args: {
+    addresses: { emcee: 'https://example.com/emcee', participate: 'https://example.com/participate', present: 'https://example.com/present' },
+    layout: 'pull-down',
+    present: page('Presentation', '#ddd6fe'),
+  },
+  globals: { viewport: { isRotated: false, value: 'tablet' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Lower the screen' })).toBeVisible();
+    // Only the phones take turns: the screen has its own button.
+    await expect(canvas.getByRole('button', { name: 'Switch to participant' })).toBeEnabled();
+  },
+};
+
 /** A phone's screen: the emcee's page, with tabs along the bottom for the tools, and the participant's page in a drawer. */
 export const MobileTwoScreen: Story = {
   name: 'Mobile, two-screen',

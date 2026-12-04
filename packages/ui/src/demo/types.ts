@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { DemoLayout } from './lib/demoLayout.ts';
 
 /** A page for one of the demo's phones, by path or URL. It's shown in an iframe, so it runs as it would on its own. */
 export type RouteSrc = string;
@@ -41,10 +42,16 @@ export interface DemoShellProps {
   /** A participant's page: in a drawer on a phone, and the phone's other side on desktop. */
   participate: RouteSrc;
   /**
-   * The room's shared page, for a projector or a TV: on desktop, a projection screen the stage cycles
-   * to after the phones. Not shown on a phone.
+   * The room's shared page, for a projector or a TV: on desktop, a projection screen, where `layout`
+   * puts it. Not shown on a phone.
    */
   present?: RouteSrc;
+  /**
+   * How the desktop demo shows its devices (see `DEMO_LAYOUTS`): the projection screen one of a
+   * carousel's, after the phones, or lowered behind them on demand. If not given, the page's query
+   * string can ask for one (`?layout=pull-down`); otherwise it's a carousel.
+   */
+  layout?: DemoLayout;
   /** Demo-only screens: tabs beside the emcee's on a phone, panels beside the phone on desktop. */
   tools?: ReadonlyArray<DemoTool>;
   /**

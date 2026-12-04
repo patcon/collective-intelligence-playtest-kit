@@ -1,5 +1,7 @@
+import { demoLayoutFrom } from '../lib/demoLayout.ts';
 import type { DemoShellProps } from '../types.ts';
 import { DeviceStage } from './DeviceStage.tsx';
+import { PullDownStage } from './PullDownStage.tsx';
 import type { StageDevice, StageDevices } from './DeviceStage.tsx';
 
 /** Without `participate`, the phone shows only the emcee's page, with no switch. */
@@ -17,11 +19,12 @@ function stageDevices(emcee: StageDevice, ...others: Array<StageDevice | null>):
 /**
  * The demo on a wide screen: the title, description and any tools on the left, and on the right a
  * device cycling through the emcee's phone, a participant's, and a projection screen with the room's
- * shared page (`present`), each that there is. The two sides stay together, centred,
+ * shared page (`present`), each that there is. In the `pull-down` layout, the device cycles through
+ * the phones only, and the projection screen comes down behind them on demand (`PullDownStage`). The two sides stay together, centred,
  * the left side capped at a readable width: on a narrower screen they share it rather than leave a gap
  * between them, and on a wider one the tools sit side by side, as many as fit.
  */
-export function DesktopDemo({ info, emcee, participate, present, tools = [], addresses = {} }: DesktopDemoProps) {
+export function DesktopDemo({ info, emcee, participate, present, tools = [], addresses = {}, layout = demoLayoutFrom(window.location.search) }: DesktopDemoProps) {
   const emceeDevice: StageDevice = { address: addresses.emcee, frameClassName: 'bg-[#5c1f1f]', label: 'Emcee', src: emcee };
   const participantDevice: StageDevice | null = participate ? { address: addresses.participate, frameClassName: 'bg-neutral-900', label: 'Participant', src: participate } : null;
   const presentationDevice: StageDevice | null = present ? { address: addresses.present, kind: 'projector', label: 'Presentation', src: present } : null;
@@ -41,10 +44,11 @@ export function DesktopDemo({ info, emcee, participate, present, tools = [], add
           </div>
         )}
       </div>
-      <DeviceStage
-        className="justify-center"
-        devices={stageDevices(emceeDevice, participantDevice, presentationDevice)}
-      />
+      {layout === 'pull-down' && presentationDevice ? (
+        <PullDownStage phones={stageDevices(emceeDevice, participantDevice)} screen={presentationDevice} />
+      ) : (
+        <DeviceStage className="justify-center" devices={stageDevices(emceeDevice, participantDevice, presentationDevice)} />
+      )}
     </div>
   );
 }

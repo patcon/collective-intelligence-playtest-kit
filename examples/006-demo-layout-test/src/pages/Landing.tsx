@@ -16,9 +16,19 @@ const DEMOS: ReadonlyArray<Choice> = [
     title: 'Demo 1: tabs',
   },
   {
+    description: 'Demo 1, but on desktop the projection screen isn’t one of the phone’s turns: a tab lowers it in from above, and the phone stands in front of it.',
+    href: '/demo?layout=pull-down',
+    title: 'Demo 1: pull-down screen',
+  },
+  {
     description: 'On a phone: just the emcee’s page, with its own participant preview, and a gear in its header opening the tools in a drawer.',
     href: '/demo2',
     title: 'Demo 2: tool drawer',
+  },
+  {
+    description: 'Demo 2, but on desktop the projection screen isn’t one of the phone’s turns: a tab lowers it in from above, and the phone stands in front of it.',
+    href: '/demo2?layout=pull-down',
+    title: 'Demo 2: pull-down screen',
   },
   {
     description: 'Both demos as phones, next to each other, to try them together.',

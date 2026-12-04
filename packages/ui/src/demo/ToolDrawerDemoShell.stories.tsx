@@ -1,7 +1,7 @@
 import { PuzzlePieceIcon, RobotIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { STAND_IN_EMCEE_SRC } from './storyPages.ts';
+import { STAND_IN_EMCEE_SRC, storyPage } from './storyPages.ts';
 import { ToolDrawerDemoShell } from './ToolDrawerDemoShell.tsx';
 
 /**
@@ -44,6 +44,23 @@ export const DesktopOneScreen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('region', { name: 'Simulator' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: /^Switch to/ })).toBeNull();
+  },
+};
+
+/** The `pull-down` layout: the phone alone, and a tab to lower the projection screen in behind it. */
+export const DesktopPullDown: Story = {
+  name: 'Desktop, pull-down',
+  args: {
+    addresses: { emcee: 'https://example.com/emcee', present: 'https://example.com/present' },
+    layout: 'pull-down',
+    present: storyPage('Presentation', '#ddd6fe'),
+  },
+  globals: { viewport: { isRotated: false, value: 'tablet' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Lower the screen' })).toBeVisible();
+    // The emcee's phone is the only one, so there's nothing to switch to.
     await expect(canvas.queryByRole('button', { name: /^Switch to/ })).toBeNull();
   },
 };
