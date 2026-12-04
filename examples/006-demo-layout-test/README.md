@@ -22,6 +22,9 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 - `/demo?layout=pull-down`, on desktop: the `pull-down` demo layout. The switch goes between the two phones only,
   and a tab on the top edge lowers `/present`'s projection screen in from above; the phone shrinks into the
   corner in front of it, and the tab raises it again. Either variant takes it, as does any page with a demo shell.
+- `/demo?layout=all-devices`, on desktop: every device at once, as in a room. `/present`'s screen hangs at the top;
+  the emcee's phone stands by it, small and a little in front of its bottom edge; a participant's, bigger and
+  nearer, is in the audience at the bottom left. **Switch places** swaps the two phones. Either variant takes it.
 - `/demo?variant=tool-drawer`, a second take (`ToolDrawerDemoShell`). On a phone: `/emcee2` fills the screen with nothing over it.
   Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its frame): a `?`
   for the info, and a gear opening the tools in a drawer from the bottom, with tabs

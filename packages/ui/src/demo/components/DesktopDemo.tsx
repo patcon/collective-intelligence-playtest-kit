@@ -1,5 +1,7 @@
 import { demoLayoutFrom } from '../lib/demoLayout.ts';
+import type { DemoLayout } from '../lib/demoLayout.ts';
 import type { DemoShellProps } from '../types.ts';
+import { AllDevicesStage } from './AllDevicesStage.tsx';
 import { DeviceStage } from './DeviceStage.tsx';
 import { PullDownStage } from './PullDownStage.tsx';
 import type { StageDevice, StageDevices } from './DeviceStage.tsx';
@@ -16,11 +18,24 @@ function stageDevices(emcee: StageDevice, ...others: Array<StageDevice | null>):
   return first ? [emcee, first] : [emcee];
 }
 
+/** The devices, as `layout` shows them; without a presentation, a carousel of the phones. */
+function DemoStage({ layout, emcee, participant, presentation }: { layout: DemoLayout; emcee: StageDevice; participant: StageDevice | null; presentation: StageDevice | null }) {
+  const phones = participant ? ([emcee, participant] as const) : ([emcee] as const);
+  if (presentation && layout === 'pull-down') {
+    return <PullDownStage phones={phones} screen={presentation} />;
+  }
+  if (presentation && layout === 'all-devices') {
+    return <AllDevicesStage phones={phones} screen={presentation} />;
+  }
+  return <DeviceStage className="justify-center" devices={stageDevices(emcee, participant, presentation)} />;
+}
+
 /**
  * The demo on a wide screen: the title, description and any tools on the left, and on the right a
  * device cycling through the emcee's phone, a participant's, and a projection screen with the room's
  * shared page (`present`), each that there is. In the `pull-down` layout, the device cycles through
- * the phones only, and the projection screen comes down behind them on demand (`PullDownStage`). The two sides stay together, centred,
+ * the phones only, and the projection screen comes down behind them on demand (`PullDownStage`); in
+ * `all-devices`, they're all shown at once, as in a room (`AllDevicesStage`). The two sides stay together, centred,
  * the left side capped at a readable width: on a narrower screen they share it rather than leave a gap
  * between them, and on a wider one the tools sit side by side, as many as fit.
  */
@@ -44,11 +59,7 @@ export function DesktopDemo({ info, emcee, participate, present, tools = [], add
           </div>
         )}
       </div>
-      {layout === 'pull-down' && presentationDevice ? (
-        <PullDownStage phones={stageDevices(emceeDevice, participantDevice)} screen={presentationDevice} />
-      ) : (
-        <DeviceStage className="justify-center" devices={stageDevices(emceeDevice, participantDevice, presentationDevice)} />
-      )}
+      <DemoStage emcee={emceeDevice} layout={layout} participant={participantDevice} presentation={presentationDevice} />
     </div>
   );
 }

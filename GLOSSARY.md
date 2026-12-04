@@ -51,7 +51,7 @@ What the presentation shows, set by the host: `text-wayfinding` (the activity's 
 _Avoid_: present mode, display mode
 
 **Demo layout**:
-How a `/demo` page on desktop shows the devices beside the info and tools: `carousel` (one device at a time, the switch cycling through the phones and then the presentation's projection screen) or `pull-down` (the phones take turns, and the projection screen is lowered in behind them on demand). Set by `DemoShell`'s `layout`, or `?layout=` in the page's address.
+How a `/demo` page on desktop shows the devices beside the info and tools: `carousel` (one device at a time, the switch cycling through the phones and then the presentation's projection screen) `pull-down` (the phones take turns, and the projection screen is lowered in behind them on demand), or `all-devices` (all at once, as in a room: the screen at the front, the emcee's phone by it, a participant's nearer, in the audience, and a button to swap the phones' places). Set by `DemoShell`'s `layout`, or `?layout=` in the page's address.
 _Avoid_: presentation layout (presentation mode is something else), demo mode
 
 **Read-only**:

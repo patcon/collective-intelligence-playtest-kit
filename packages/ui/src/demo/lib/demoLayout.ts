@@ -1,8 +1,9 @@
 /**
  * How the desktop demo shows its devices: `carousel` cycles one at a time through the phones and the
- * projection screen; `pull-down` shows the phones, and lowers the projection screen behind them on demand.
+ * projection screen; `pull-down` shows the phones, and lowers the projection screen behind them on
+ * demand; `all-devices` shows them all at once, as in a room.
  */
-export const DEMO_LAYOUTS = ['carousel', 'pull-down'] as const;
+export const DEMO_LAYOUTS = ['carousel', 'pull-down', 'all-devices'] as const;
 export type DemoLayout = (typeof DEMO_LAYOUTS)[number];
 
 function isDemoLayout(value: string | null): value is DemoLayout {

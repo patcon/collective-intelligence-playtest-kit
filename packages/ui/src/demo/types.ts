@@ -48,7 +48,8 @@ export interface DemoShellProps {
   present?: RouteSrc;
   /**
    * How the desktop demo shows its devices (see `DEMO_LAYOUTS`): the projection screen one of a
-   * carousel's, after the phones, or lowered behind them on demand. If not given, the page's query
+   * carousel's, after the phones; lowered behind them on demand; or all of them at once, as in a
+   * room. If not given, the page's query
    * string can ask for one (`?layout=pull-down`); otherwise it's a carousel.
    */
   layout?: DemoLayout;

@@ -56,6 +56,24 @@ export const DesktopPullDown: Story = {
   },
 };
 
+/** The `all-devices` layout: the screen at the front, the emcee's phone by it, and a participant's in the audience. */
+export const DesktopAllDevices: Story = {
+  name: 'Desktop, all devices',
+  args: {
+    addresses: { emcee: 'https://example.com/emcee', participate: 'https://example.com/participate', present: 'https://example.com/present' },
+    layout: 'all-devices',
+    present: page('Presentation', '#ddd6fe'),
+  },
+  globals: { viewport: { isRotated: false, value: 'tablet' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Switch places' })).toBeVisible();
+    await expect(canvas.getByTitle('Presentation view')).toBeVisible();
+    // Nothing takes turns: every device is out at once.
+    await expect(canvas.queryByRole('button', { name: /^Switch to/ })).toBeNull();
+  },
+};
+
 /** A phone's screen: the emcee's page, with tabs along the bottom for the tools, and the participant's page in a drawer. */
 export const MobileTwoScreen: Story = {
   name: 'Mobile, two-screen',

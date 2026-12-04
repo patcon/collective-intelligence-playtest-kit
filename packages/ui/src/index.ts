@@ -16,6 +16,8 @@ export { DeviceStage } from './demo/components/DeviceStage.tsx';
 export type { StageDevice, StageDevices } from './demo/components/DeviceStage.tsx';
 export { DEMO_LAYOUTS } from './demo/lib/demoLayout.ts';
 export type { DemoLayout } from './demo/lib/demoLayout.ts';
+export { AllDevicesStage } from './demo/components/AllDevicesStage.tsx';
+export type { AllDevicesPhones } from './demo/components/AllDevicesStage.tsx';
 export { PullDownStage } from './demo/components/PullDownStage.tsx';
 export { PhoneBody } from './demo/components/PhoneBody.tsx';
 export type { PhoneBodyProps } from './demo/components/PhoneBody.tsx';
