@@ -22,27 +22,28 @@ export interface StageDevice {
 /** Room left under the phone for the switch button, which hangs over its bottom edge. */
 const BUTTON_ROOM = 24;
 
-/** One page, or two to switch between. */
-export type StageDevices = readonly [StageDevice] | readonly [StageDevice, StageDevice];
+/** One page, or two or three to cycle through. */
+export type StageDevices = readonly [StageDevice] | readonly [StageDevice, StageDevice] | readonly [StageDevice, StageDevice, StageDevice];
 
 /**
  * A phone showing a page at a real phone's size (`PHONE_VIEWPORT`), shrunk to fit the space it's
- * given. Given two pages, a button over it slides the phone off the side of the page and back as the
- * other page, so whatever holds the stage should clip it at the page's edge. Both pages stay loaded; the
- * hidden one is only invisible. An address bar along the top opens the page showing in a new tab.
+ * given and centred in it. Given more than one page, a button under it slides the phone off the side
+ * of the page and back as the next, round to the first again, so whatever holds the stage should clip
+ * it at the page's edge. Every page stays loaded; the hidden ones are only invisible. An address bar
+ * along the top opens the page showing in a new tab.
  */
 export function DeviceStage({ devices, className }: { devices: StageDevices; className?: string }) {
   const [ref, available] = useElementSize();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const [showing, setShowing] = useState<0 | 1>(0);
+  const [showing, setShowing] = useState(0);
   const [away, setAway] = useState(false);
-  const other = devices[1];
-  const buttonRoom = other ? BUTTON_ROOM : 0;
+  const cycles = devices.length > 1;
+  const buttonRoom = cycles ? BUTTON_ROOM : 0;
   const scale = phoneScale({ height: available.height - buttonRoom, width: available.width });
   const width = PHONE_VIEWPORT.width + 2 * PHONE_BEZEL;
   const height = PHONE_VIEWPORT.height + 2 * PHONE_BEZEL;
   const current = devices[showing] ?? devices[0];
-  const next = showing === 0 && other ? 1 : 0;
+  const next = (showing + 1) % devices.length;
 
   /** Ignored while the phone is away; not disabled, since a disabled button fades and shows the bezel through it. */
   const swap = () => {
@@ -64,7 +65,7 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
   };
 
   return (
-    <div className={cn('flex size-full min-h-0 items-start justify-center', className)} ref={ref}>
+    <div className={cn('flex size-full min-h-0 items-center justify-center', className)} ref={ref}>
       <div className="relative" style={{ height: height * scale + buttonRoom, width: width * scale }}>
         <div
           className={cn('transition-[translate] duration-300 ease-in-out', away && 'translate-x-[calc(100%+4rem)]')}
@@ -91,10 +92,10 @@ export function DeviceStage({ devices, className }: { devices: StageDevices; cla
             </div>
           </figure>
         </div>
-        {other && (
+        {cycles && (
           <Button className="absolute bottom-0 left-1/2 -translate-x-1/2 shadow-md" onClick={swap} variant="secondary">
             <ArrowsLeftRightIcon />
-            {`Switch to ${(devices[next] ?? other).label.toLowerCase()}`}
+            {`Switch to ${(devices[next] ?? devices[0]).label.toLowerCase()}`}
           </Button>
         )}
       </div>
