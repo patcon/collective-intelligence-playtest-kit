@@ -83,8 +83,8 @@ function PlacedQrCode({ url, area, state, onChange }: { url: string; area: Area;
           variant="ghost"
         />
       </div>
-      {/* For the pointer only: the keyboard resizes with + and -. */}
-      <div aria-hidden className={cn('absolute -right-1.5 -bottom-1.5 size-4 cursor-nwse-resize touch-none rounded-full border-2 border-kumo-line bg-kumo-base', ON_DEMAND)} {...resize} />
+      {/* Off the corner on its diagonal, the same few pixels out at any size. For the pointer only: the keyboard resizes with + and -. */}
+      <div aria-hidden className={cn('absolute -right-5.5 -bottom-5.5 size-4 cursor-nwse-resize touch-none rounded-full border-2 border-kumo-line bg-kumo-base', ON_DEMAND)} {...resize} />
     </div>
   );
 }

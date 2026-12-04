@@ -5,7 +5,7 @@ const AREA = { height: 600, width: 1000 };
 
 describe('boxOf', () => {
   it('puts the default in the bottom right corner, a third of the shorter side across, clear of the edges', () => {
-    expect(boxOf(DEFAULT_QR_PLACEMENT, AREA)).toEqual({ left: 788, size: 200, top: 388 });
+    expect(boxOf(DEFAULT_QR_PLACEMENT, AREA)).toEqual({ left: 776, size: 200, top: 376 });
   });
 
   it('keeps its place, in shares, as the area changes', () => {
@@ -23,7 +23,7 @@ describe('moved', () => {
 
   it('stops short of the edges', () => {
     const placement = { left: 0.1, size: 0.25, top: 0.1 };
-    expect(boxOf(moved(placement, -500, 5000, AREA), AREA)).toEqual({ left: 12, size: 150, top: 438 });
+    expect(boxOf(moved(placement, -500, 5000, AREA), AREA)).toEqual({ left: 24, size: 150, top: 426 });
   });
 });
 
@@ -36,7 +36,7 @@ describe('resized', () => {
   it('stays readable, and no bigger than the room inside the edges', () => {
     const placement = { left: 0.1, size: 0.25, top: 0.1 };
     expect(boxOf(resized(placement, -1000, AREA), AREA).size).toBe(MIN_QR_SIZE);
-    expect(boxOf(resized(placement, 5000, AREA), AREA)).toEqual({ left: 100, size: 576, top: 12 });
+    expect(boxOf(resized(placement, 5000, AREA), AREA)).toEqual({ left: 100, size: 552, top: 24 });
   });
 });
 

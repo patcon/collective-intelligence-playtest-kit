@@ -24,8 +24,8 @@ export interface QrBox {
 /** Smaller than this, a phone across a room can't read it. */
 export const MIN_QR_SIZE = 64;
 
-/** How far it's kept from the area's edges, so its resize handle, at its corner, stays in reach. */
-export const QR_EDGE_MARGIN = 12;
+/** How far it's kept from the area's edges, so its resize handle, just off its corner, stays in reach. */
+export const QR_EDGE_MARGIN = 24;
 
 /** In the bottom right corner, a third of the shorter side across. */
 export const DEFAULT_QR_PLACEMENT: QrPlacement = { left: 1, top: 1, size: 1 / 3 };
