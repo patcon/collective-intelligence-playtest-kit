@@ -1,40 +1,47 @@
-import type { Tally } from '../../room/protocol.ts';
+/**
+ * Whatever a particle stands for, as the caller sees it: an id, whether it's on the screen now, and
+ * how many times it has pulsed, a count that only goes up (or back to zero, which isn't a pulse).
+ */
+export interface ParticleItem {
+  id: string;
+  present: boolean;
+  pulses: number;
+}
 
 /**
- * What happened to one person's particle between two tallies: shown in place (already here when the
- * screen first heard from the room), brought in from an edge, pulsed for tapping, or sent off.
+ * What happened to one particle between two lists of items: shown in place (there when the screen
+ * first saw the list), brought in from an edge, pulsed, or sent off.
  */
 export interface ParticleEvent {
   type: 'appear' | 'arrive' | 'pulse' | 'depart';
   id: string;
 }
 
-/** Each connected person's count, by id: who has a particle. */
-function connectedCounts(people: ReadonlyArray<Tally>): Map<string, number> {
-  return new Map(people.flatMap((tally) => (tally.connected ? [[tally.id, tally.count] as const] : [])));
+/** Each present item's pulse count, by id: which have a particle. */
+function presentPulses(items: ReadonlyArray<ParticleItem>): Map<string, number> {
+  return new Map(items.flatMap((item) => (item.present ? [[item.id, item.pulses] as const] : [])));
 }
 
-function changeFor(id: string, count: number, before: Map<string, number>): ParticleEvent | null {
+function changeFor(id: string, pulses: number, before: Map<string, number>): ParticleEvent | null {
   const previous = before.get(id);
   if (previous === undefined) {
     return { id, type: 'arrive' };
   }
-  // Up by any amount is one pulse: taps between two messages arrive together. Down is a reset, not a tap.
-  return count > previous ? { id, type: 'pulse' } : null;
+  // Up by any amount is one pulse, since several can land between two lists. Down is a reset, not a pulse.
+  return pulses > previous ? { id, type: 'pulse' } : null;
 }
 
 /**
- * The particle events that take the screen from `prev` to `next`, two tallies as the room sent them.
- * `prev` is null for the first, where everyone already here appears in place, so a reload doesn't
- * look like a crowd arriving.
+ * The particle events that take the screen from `prev` to `next`. `prev` is null for the first list,
+ * where everything present appears in place, so a reload doesn't look like a crowd arriving.
  */
-export function diffPeople(prev: ReadonlyArray<Tally> | null, next: ReadonlyArray<Tally>): Array<ParticleEvent> {
-  const after = connectedCounts(next);
+export function diffItems(prev: ReadonlyArray<ParticleItem> | null, next: ReadonlyArray<ParticleItem>): Array<ParticleEvent> {
+  const after = presentPulses(next);
   if (prev === null) {
     return [...after.keys()].map((id) => ({ id, type: 'appear' }));
   }
-  const before = connectedCounts(prev);
-  const changes = [...after].flatMap(([id, count]) => changeFor(id, count, before) ?? []);
+  const before = presentPulses(prev);
+  const changes = [...after].flatMap(([id, pulses]) => changeFor(id, pulses, before) ?? []);
   const departures = [...before.keys()].flatMap((id): Array<ParticleEvent> => (after.has(id) ? [] : [{ id, type: 'depart' }]));
   return [...changes, ...departures];
 }

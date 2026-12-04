@@ -21,7 +21,7 @@ function drawRing(ctx: CanvasRenderingContext2D, at: Particle, ring: Ring, reduc
   ctx.stroke();
 }
 
-/** The world on a canvas already scaled to CSS pixels: a dot per person, and their pulses, in `color`. */
+/** The world on a canvas already scaled to CSS pixels: a dot per particle, and its pulses, in `color`. */
 export function drawWorld(ctx: CanvasRenderingContext2D, world: World, color: string, reducedMotion: boolean) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.fillStyle = color;

@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 import type { RefObject } from 'react';
 import { useAnimationFrame } from '../../hooks/effects/useAnimationFrame.ts';
-import type { Tally } from '../../room/protocol.ts';
 import { drawWorld } from './drawWorld.ts';
-import { diffPeople } from './particleEvents.ts';
+import { diffItems } from './particleEvents.ts';
+import type { ParticleItem } from './particleEvents.ts';
 import { apply, createWorld, step } from './particleWorld.ts';
 import type { Bounds, World } from './particleWorld.ts';
 
@@ -28,13 +28,13 @@ function fit(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, bounds: B
 }
 
 /**
- * Draws `people` on `canvas` as particles, frame by frame, for as long as the calling component is
- * mounted. Each frame first turns any new tally into arrivals, pulses and departures. The colour is
+ * Draws `items` on `canvas` as particles, frame by frame, for as long as the calling component is
+ * mounted. Each frame first turns any new list of items into arrivals, pulses and departures. The colour is
  * the canvas's own CSS `color`, read every frame, so it follows the light/dark mode.
  */
-export function useParticleWorld(canvas: RefObject<HTMLCanvasElement | null>, people: ReadonlyArray<Tally>) {
+export function useParticleWorld(canvas: RefObject<HTMLCanvasElement | null>, items: ReadonlyArray<ParticleItem>) {
   const world = useRef<World>(createWorld());
-  const drawn = useRef<ReadonlyArray<Tally> | null>(null);
+  const drawn = useRef<ReadonlyArray<ParticleItem> | null>(null);
 
   useAnimationFrame((seconds) => {
     const element = canvas.current;
@@ -44,11 +44,11 @@ export function useParticleWorld(canvas: RefObject<HTMLCanvasElement | null>, pe
     }
     const bounds = boundsOf(element);
     const reducedMotion = prefersReducedMotion();
-    if (drawn.current !== people) {
-      for (const event of diffPeople(drawn.current, people)) {
+    if (drawn.current !== items) {
+      for (const event of diffItems(drawn.current, items)) {
         world.current = apply(world.current, event, bounds, Math.random, reducedMotion);
       }
-      drawn.current = people;
+      drawn.current = items;
     }
     world.current = step(world.current, seconds, bounds, reducedMotion);
     fit(element, ctx, bounds);

@@ -4,7 +4,7 @@ import type { ParticleEvent } from './particleEvents.ts';
 
 export type { Bounds } from './edges.ts';
 
-/** One person, as a dot on the shared screen. */
+/** One item, as a dot on the screen. */
 export interface Particle {
   id: string;
   x: number;
@@ -21,7 +21,7 @@ export interface Particle {
   phase: number;
 }
 
-/** A pulse going out from someone's particle, `age` seconds old. */
+/** A pulse going out from a particle, `age` seconds old. */
 export interface Ring {
   id: string;
   age: number;
@@ -74,7 +74,7 @@ function arrive(world: World, event: ParticleEvent, bounds: Bounds, rng: () => n
 
 /**
  * The world after `event`. Arrivals fly in from an edge, unless `reducedMotion`, when they fade in
- * where they'll rest, as appearances do. Events for someone with no particle (a pulse, a departure)
+ * where they'll rest, as appearances do. Events for an id with no particle (a pulse, a departure)
  * change nothing.
  */
 export function apply(world: World, event: ParticleEvent, bounds: Bounds, rng: () => number, reducedMotion = false): World {

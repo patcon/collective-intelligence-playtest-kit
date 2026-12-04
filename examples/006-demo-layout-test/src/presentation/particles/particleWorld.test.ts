@@ -65,13 +65,13 @@ describe('particleWorld', () => {
     expect(run(pulsed, RING_LIFE_S + 0.1).rings).toEqual([]);
   });
 
-  it('ignores a pulse or departure for someone with no particle', () => {
+  it('ignores a pulse or departure for an id with no particle', () => {
     const world = createWorld();
     expect(apply(world, { id: 'x', type: 'pulse' }, BOUNDS, always(0.5))).toEqual(world);
     expect(apply(world, { id: 'x', type: 'depart' }, BOUNDS, always(0.5))).toEqual(world);
   });
 
-  it('turns back someone who rejoins while leaving', () => {
+  it('turns back a particle that arrives again while leaving', () => {
     const resting = run(apply(createWorld(), { id: 'a', type: 'appear' }, BOUNDS, always(0.5)), 1);
     const leaving = apply(resting, { id: 'a', type: 'depart' }, BOUNDS, always(0.5));
     const back = apply(run(leaving, 0.1), { id: 'a', type: 'arrive' }, BOUNDS, always(0.5));
