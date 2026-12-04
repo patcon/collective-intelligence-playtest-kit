@@ -50,7 +50,10 @@ export const DesktopPullDown: Story = {
   globals: { viewport: { isRotated: false, value: 'tablet' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'Lower the screen' })).toBeVisible();
+    const lower = canvas.getByRole('button', { name: 'Lower the screen' });
+    await expect(lower).toBeVisible();
+    // Hanging from the top of the window, like a pull cord from the ceiling.
+    await expect(lower.getBoundingClientRect().top).toBeCloseTo(0, 0);
     // Only the phones take turns: the screen has its own button.
     await expect(canvas.getByRole('button', { name: 'Switch to participant' })).toBeEnabled();
   },

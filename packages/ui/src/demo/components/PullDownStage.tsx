@@ -20,15 +20,16 @@ const TAB_ROOM = 32;
  * shrink into the bottom right corner, in front of it. The screen's page stays loaded while it's up,
  * so it's live the moment it comes down. Whatever holds the stage should clip it at the page's edge,
  * as for a `DeviceStage`: this clips only above its top, so the phone's shadow still shows below it.
+ * The tab hangs from the stage's top edge: for it to hang from the window's, start the stage there.
  */
-export function PullDownStage({ phones, screen }: { phones: StageDevices; screen: StageDevice }) {
+export function PullDownStage({ phones, screen, className }: { phones: StageDevices; screen: StageDevice; className?: string }) {
   const [ref, area] = useElementSize();
   const [down, setDown] = useState(false);
   // The screen hangs below the tab.
   const screenArea = { height: area.height - TAB_ROOM, width: area.width };
   const box = projectorBox(screenArea);
   return (
-    <div className="relative min-h-0 [clip-path:inset(0_-100vw_-100vh_-100vw)]" ref={ref}>
+    <div className={cn('relative min-h-0 [clip-path:inset(0_-100vw_-100vh_-100vw)]', className)} ref={ref}>
       {/* Above the stage's top edge (and its shadow with it) until lowered, out of reach of the keyboard and screen readers. */}
       <div
         className={cn('absolute', DEVICE_MOTION)}

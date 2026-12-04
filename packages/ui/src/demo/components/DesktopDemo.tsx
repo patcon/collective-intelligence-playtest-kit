@@ -22,7 +22,8 @@ function stageDevices(emcee: StageDevice, ...others: Array<StageDevice | null>):
 function DemoStage({ layout, emcee, participant, presentation }: { layout: DemoLayout; emcee: StageDevice; participant: StageDevice | null; presentation: StageDevice | null }) {
   const phones = participant ? ([emcee, participant] as const) : ([emcee] as const);
   if (presentation && layout === 'pull-down') {
-    return <PullDownStage phones={phones} screen={presentation} />;
+    // Up into the page's top padding (`p-6`), so the tab that lowers the screen hangs from the top of the window.
+    return <PullDownStage className="-mt-6" phones={phones} screen={presentation} />;
   }
   if (presentation && layout === 'all-devices') {
     return <AllDevicesStage phones={phones} screen={presentation} />;
