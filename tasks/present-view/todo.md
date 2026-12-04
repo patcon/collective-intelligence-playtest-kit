@@ -327,3 +327,9 @@ header's `sharePages`. `/participate` keeps its single code.
 - [ ] Every spec success criterion checked (1–8)
 - [ ] All checks pass in both packages; the example builds
 - [ ] Ask how the branch should land (no PR)
+
+## Later
+
+- [ ] **Two status dots in `participant-readonly`.** `/present` shows its own connection dot (top-right, green) and the
+      participant header's (grey, read-only) at once. Decide whether to hide one, and which. Raised at Checkpoint B
+      (2026-12-03); deferred by the user.
