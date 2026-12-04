@@ -43,6 +43,26 @@ function rectOf(element: Element): DOMRect {
   return element.getBoundingClientRect();
 }
 
+/** Lowered, a shrunk phone switching still slides right off the window, as a full-size one does. */
+export const LoweredLeavesTheWindow: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Lower the screen' }));
+    await settled(canvasElement);
+    const slider = canvasElement.querySelector<HTMLElement>('[data-device-slide]');
+    if (!slider) {
+      throw new Error('expected the sliding box');
+    }
+    const { left, width } = rectOf(slider);
+    const scale = width / slider.offsetWidth;
+    await expect(scale).toBeLessThan(1);
+    await userEvent.click(canvas.getByRole('button', { name: 'Switch to participant' }));
+    // Its slide is in its own, shrunk pixels: on the window, it goes only as far as that times its scale.
+    await expect(left + Number.parseFloat(slider.style.translate) * scale).toBeGreaterThan(document.documentElement.clientWidth);
+    await settled(canvasElement);
+  },
+};
+
 /** The screen up, out of sight above the stage, its page loaded; the phones at full size. */
 export const ScreenUp: Story = {
   play: async ({ canvasElement }) => {

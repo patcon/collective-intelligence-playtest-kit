@@ -18,9 +18,17 @@ type Motion = 'still' | 'leaving' | 'returning';
 /** How far past the window's right edge a leaving device goes, so its shadow is gone too. */
 const SLIDE_CLEARANCE = 48;
 
-/** How far right `element` must move to be wholly past the right edge of the window. */
+/**
+ * How far right `element` must move to be wholly past the right edge of the window, in its own pixels:
+ * fewer than the window's if something holding the stage shrinks it, as `PullDownStage` does.
+ */
 function distanceOffScreen(element: HTMLElement | null): number {
-  return element ? document.documentElement.clientWidth - element.getBoundingClientRect().left + SLIDE_CLEARANCE : 0;
+  if (!element) {
+    return 0;
+  }
+  const { left, width } = element.getBoundingClientRect();
+  const scale = element.offsetWidth > 0 ? width / element.offsetWidth : 1;
+  return (document.documentElement.clientWidth - left + SLIDE_CLEARANCE) / scale;
 }
 
 /** A device's size, shrunk to fit `room`. */
