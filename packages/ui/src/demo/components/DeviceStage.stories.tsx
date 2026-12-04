@@ -83,7 +83,7 @@ export const ThreeScreen: Story = {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: /^Switch to/ });
     // The button stays put whichever device is showing, a phone or the shorter projector: measured once the stage has laid out.
-    await waitFor(() => expect(canvas.getByRole('figure').getBoundingClientRect().height).toBeGreaterThan(100));
+    await waitFor(() => expect(canvas.getByRole('figure').getBoundingClientRect().height).toBeGreaterThan(100), { timeout: SETTLE_MS });
     const { top } = button.getBoundingClientRect();
     const middle = centreOf(button);
     for (const [showing, next] of [
@@ -132,7 +132,7 @@ export const PressedAgainMidSlide: Story = {
     const canvas = within(canvasElement);
     const button = canvas.getByRole('button', { name: /^Switch to/ });
     await userEvent.click(button);
-    await waitFor(() => expect(canvas.getByRole('figure', { name: "Participant's phone" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole('figure', { name: "Participant's phone" })).toBeVisible(), { timeout: SETTLE_MS });
     await userEvent.click(button);
     // Back where it started: its left edge within the stage, not off past the right of it.
     const stage = canvasElement.getBoundingClientRect();
