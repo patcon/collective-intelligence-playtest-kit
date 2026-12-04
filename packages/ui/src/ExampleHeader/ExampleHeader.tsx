@@ -28,21 +28,21 @@ export interface ExampleHeaderProps {
 const ICON_LINK = 'flex size-8 shrink-0 items-center justify-center rounded-md text-kumo-subtle hover:bg-kumo-tint hover:text-kumo-default';
 
 /**
- * An example's page header: home to the landing page, its title (and a badge), and right after them a
- * link to its source on GitHub, and a QR code to share it, if given a `shareUrl`. Nothing's pushed to
- * the far right, so it sits well in a dialog, beside its close button.
+ * An example's page header: its title (and a badge), and right after them a link home to the landing
+ * page (if there is one), a link to its source on GitHub, and a QR code to share it, if given a
+ * `shareUrl`. Nothing's pushed to the far right, so it sits well in a dialog, beside its close button.
  */
 export function ExampleHeader({ title, example, badge, children, backHref = landingUrl(), shareUrl }: ExampleHeaderProps) {
   return (
     <header className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
+        <h1 className="text-xl font-semibold">{title}</h1>
+        {badge}
         {backHref && (
-          <a aria-label="All examples" className={`-ml-2 ${ICON_LINK}`} href={backHref} title="All examples">
+          <a aria-label="All examples" className={ICON_LINK} href={backHref} title="All examples">
             <HouseIcon size={20} />
           </a>
         )}
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {badge}
         <a
           aria-label="Source on GitHub (opens in a new tab)"
           className={ICON_LINK}
