@@ -1,5 +1,5 @@
 import { Button } from '@cloudflare/kumo';
-import { SquareIcon } from '@phosphor-icons/react';
+import { SquareIcon, XIcon } from '@phosphor-icons/react';
 import type { KeyboardEvent } from 'react';
 import { useElementSize } from '../demo/hooks/useElementSize.ts';
 import { cn } from '../demo/lib/cn.ts';
@@ -31,10 +31,12 @@ const TOOLBAR_ROOM = 40;
 
 /** The code, opened: moved by dragging it or with the arrow keys, resized from its corner or with `+` and `-`. */
 function PlacedQrCode({ url, area, state, onChange }: { url: string; area: Area; state: FloatingQrState; onChange: (state: FloatingQrState) => void }) {
-  // The quiet zone the code needs is the page itself, unless it's on its tile: drawn only there, so
-  // the code's edge is the box's edge, and its buttons stay as close to it however big it gets.
-  const { d, size } = qrPath(url, state.background ? QUIET_ZONE : 0);
+  const { d, size } = qrPath(url, 0);
   const box = boxOf(state.placement, area);
+  // The quiet zone the code needs is the page itself, unless it's on its tile: there, it's the tile's
+  // padding, as wide as that many modules. So the code's edge is the box's edge without one, its
+  // buttons stay as close to it however big it gets, and the code eases in and out as the tile comes and goes.
+  const padding = state.background ? (box.size * QUIET_ZONE) / (size + 2 * QUIET_ZONE) : 0;
   const place = (placement: FloatingQrState['placement']) => onChange({ ...state, placement });
   const move = usePointerDrag({ drag: (from, dx, dy) => place(moved(from, dx, dy, area)), start: () => state.placement });
   const resize = usePointerDrag({ drag: (from, dx, dy) => place(resized(from, Math.max(dx, dy), area)), start: () => state.placement });
@@ -62,16 +64,18 @@ function PlacedQrCode({ url, area, state, onChange }: { url: string; area: Area;
       style={{ height: box.size, left: box.left, top: box.top, width: box.size }}
       tabIndex={0}
     >
-      <svg
-        aria-label={`QR code for ${url}`}
-        className={cn('size-full cursor-move touch-none text-kumo-default', state.background && 'rounded-xl bg-kumo-base shadow-lg ring-1 ring-kumo-line')}
-        role="img"
-        shapeRendering="crispEdges"
-        viewBox={`0 0 ${size} ${size}`}
+      <div
+        className={cn(
+          'size-full cursor-move touch-none rounded-xl text-kumo-default ring-1 transition-[padding,background-color,box-shadow] duration-300 ease-out motion-reduce:transition-none',
+          state.background ? 'bg-kumo-base shadow-lg ring-kumo-line' : 'bg-transparent shadow-none ring-transparent',
+        )}
+        style={{ padding }}
         {...move}
       >
-        <path d={d} fill="currentColor" />
-      </svg>
+        <svg aria-label={`QR code for ${url}`} className="size-full" role="img" shapeRendering="crispEdges" viewBox={`0 0 ${size} ${size}`}>
+          <path d={d} fill="currentColor" />
+        </svg>
+      </div>
       <div className={cn('absolute right-0 flex gap-1 rounded-lg bg-kumo-base/80', box.top < TOOLBAR_ROOM ? 'top-full mt-1' : 'bottom-full mb-1', ON_DEMAND)}>
         <Button
           aria-label="Background"
@@ -82,6 +86,7 @@ function PlacedQrCode({ url, area, state, onChange }: { url: string; area: Area;
           size="sm"
           variant="ghost"
         />
+        <Button aria-label="Close QR code" icon={XIcon} onClick={() => onChange({ ...state, open: false })} shape="square" size="sm" variant="ghost" />
       </div>
       {/* Off the corner on its diagonal, the same few pixels out at any size. For the pointer only: the keyboard resizes with + and -. */}
       <div aria-hidden className={cn('absolute -right-5.5 -bottom-5.5 size-4 cursor-nwse-resize touch-none rounded-full border-2 border-kumo-line bg-kumo-base', ON_DEMAND)} {...resize} />

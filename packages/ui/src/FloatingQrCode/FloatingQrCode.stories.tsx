@@ -35,7 +35,7 @@ export const Hidden: Story = {
   },
 };
 
-/** Brought out: in the bottom right corner, drawn in the text colour on nothing; its background button shows on hover, and the corner button puts it away again. */
+/** Brought out: in the bottom right corner, drawn in the text colour on nothing; its background and close buttons show on hover, and the corner button puts it away too. */
 export const Shown: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -46,6 +46,10 @@ export const Shown: Story = {
     await userEvent.click(background);
     await expect(background).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(canvas.getByRole('button', { name: 'Hide QR code' }));
+    await expect(canvas.queryByRole('img', { name: `QR code for ${URL}` })).toBeNull();
+    // Its own close button puts it away too.
+    await userEvent.click(canvas.getByRole('button', { name: 'Show QR code' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Close QR code' }));
     await expect(canvas.queryByRole('img', { name: `QR code for ${URL}` })).toBeNull();
   },
 };
