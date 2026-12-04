@@ -2,7 +2,7 @@ import { ArrowsLeftRightIcon } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import { useElementSize } from '../hooks/useElementSize.ts';
 import { useMediaQuery } from '../hooks/useMediaQuery.ts';
-import { allDevicesLayout } from '../lib/allDevicesLayout.ts';
+import { allDevicesLayout, allDevicesScene } from '../lib/allDevicesLayout.ts';
 import type { Placement } from '../lib/allDevicesLayout.ts';
 import { cn } from '../lib/cn.ts';
 import { orbitSwap } from '../lib/orbitSwap.ts';
@@ -40,7 +40,9 @@ const SWAP_MS = 700;
  * emcee's phone, it stands in front of the screen's bottom right corner, as in a lowered `DeviceStagePullDownScreen`.
  */
 export function DeviceStageAllDevices({ phones, presentation, className }: { phones: AllDevicesPhones; presentation: DemoDevice; className?: string }) {
-  const [ref, area] = useElementSize();
+  const [ref, measured] = useElementSize();
+  // On a tall display, the room keeps together at the top rather than spreading to the bottom.
+  const area = allDevicesScene(measured);
   const [swapped, setSwapped] = useState(false);
   const layout = allDevicesLayout(area);
   const places = placesOf(phones, swapped, layout);
@@ -72,38 +74,40 @@ export function DeviceStageAllDevices({ phones, presentation, className }: { pho
 
   return (
     <div className={cn('relative min-h-0', className)} ref={ref}>
-      <div className="absolute top-0" style={{ left: (area.width - box.width) / 2 }}>
-        <DeviceProjector device={presentation} hidden={false} fit={area} />
+      <div className="absolute inset-x-0 top-0" style={{ height: area.height }}>
+        <div className="absolute top-0" style={{ left: (area.width - box.width) / 2 }}>
+          <DeviceProjector device={presentation} hidden={false} fit={area} />
+        </div>
+        {/* Only once measured, so they first appear in place, rather than flying in from the top left. */}
+        {area.height > 0 &&
+          phones.map((device, index) => {
+            const place = places[index] ?? layout.alone;
+            return (
+              // The audience's phone is the nearer, so it's in front, from the moment it heads there.
+              <div
+                className="absolute top-0 left-0 origin-top-left"
+                key={device.src}
+                ref={(element) => {
+                  if (element) {
+                    phoneElements.current.set(device.src, element);
+                  }
+                  return () => {
+                    phoneElements.current.delete(device.src);
+                  };
+                }}
+                style={{ transform: transformOf(place), zIndex: place === layout.inAudience ? 2 : 1 }}
+              >
+                <DevicePhone device={device} hidden={false} fit={area} />
+              </div>
+            );
+          })}
+        {phones.length > 1 && (
+          <Button className="absolute right-0 bottom-0 z-10 shadow-md" onClick={switchPlaces} variant="secondary">
+            <ArrowsLeftRightIcon />
+            Switch places
+          </Button>
+        )}
       </div>
-      {/* Only once measured, so they first appear in place, rather than flying in from the top left. */}
-      {area.height > 0 &&
-        phones.map((device, index) => {
-          const place = places[index] ?? layout.alone;
-          return (
-            // The audience's phone is the nearer, so it's in front, from the moment it heads there.
-            <div
-              className="absolute top-0 left-0 origin-top-left"
-              key={device.src}
-              ref={(element) => {
-                if (element) {
-                  phoneElements.current.set(device.src, element);
-                }
-                return () => {
-                  phoneElements.current.delete(device.src);
-                };
-              }}
-              style={{ transform: transformOf(place), zIndex: place === layout.inAudience ? 2 : 1 }}
-            >
-              <DevicePhone device={device} hidden={false} fit={area} />
-            </div>
-          );
-        })}
-      {phones.length > 1 && (
-        <Button className="absolute right-0 bottom-0 z-10 shadow-md" onClick={switchPlaces} variant="secondary">
-          <ArrowsLeftRightIcon />
-          Switch places
-        </Button>
-      )}
     </div>
   );
 }

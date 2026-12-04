@@ -1,4 +1,5 @@
 import type { Dimensions } from '../types.ts';
+import { PHONE_SIZE } from './deviceSizes.ts';
 import { phoneBox } from './phoneBox.ts';
 import { projectorScreen } from './projectorBox.ts';
 import { PHONE_OVERLAP } from './pullDownScreenLayout.ts';
@@ -28,6 +29,16 @@ const IN_AUDIENCE = { height: 0.6, width: 0.55 };
 /** The scale that makes `base` `height` tall, or `maxWidth` wide if that's narrower. */
 function scaleTo(base: Dimensions, height: number, maxWidth: number): number {
   return base.height > 0 && base.width > 0 ? Math.min(height / base.height, maxWidth / base.width) : 0;
+}
+
+/**
+ * The part of `area` the layout takes, from its top: all of it, up to the height at which the phone in
+ * the audience is as wide as it may be. Any taller would only push that phone down, away from the
+ * screen, so a tall area keeps the room together at its top instead.
+ */
+export function allDevicesScene(area: Dimensions): Dimensions {
+  const tallest = (area.width * IN_AUDIENCE.width * PHONE_SIZE.height) / (PHONE_SIZE.width * IN_AUDIENCE.height);
+  return { height: Math.min(area.height, tallest), width: area.width };
 }
 
 /** Where the phones go in `area`, under a projection screen at its top (`DeviceProjector`, fitted to `area`). */

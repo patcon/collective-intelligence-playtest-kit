@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allDevicesLayout } from './allDevicesLayout.ts';
+import { allDevicesLayout, allDevicesScene } from './allDevicesLayout.ts';
 import type { Placement } from './allDevicesLayout.ts';
 import { phoneBox } from './phoneBox.ts';
 import { projectorScreen } from './projectorBox.ts';
@@ -50,5 +50,19 @@ describe('allDevicesLayout', () => {
 
   it('shrinks everything to nothing before there is any room measured', () => {
     expect(allDevicesLayout({ height: 0, width: 0 }).inAudience.scale).toBe(0);
+  });
+});
+
+describe('allDevicesScene', () => {
+  it('takes the whole area at a laptop height', () => {
+    expect(allDevicesScene(AREA)).toEqual(AREA);
+  });
+
+  it('stops short on a tall display, keeping the audience phone as big but nearer the screen', () => {
+    const tall = { height: 1600, width: AREA.width };
+    const scene = allDevicesScene(tall);
+    expect(scene.height).toBeLessThan(tall.height);
+    const capped = allDevicesLayout(scene);
+    expect(capped.inAudience.scale).toBeCloseTo(allDevicesLayout(tall).inAudience.scale);
   });
 });

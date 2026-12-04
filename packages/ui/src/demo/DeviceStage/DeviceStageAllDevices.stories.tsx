@@ -42,20 +42,20 @@ function rectOf(element: Element): DOMRect {
   return element.getBoundingClientRect();
 }
 
-/** The stage's box, the screen's, and each phone's, once laid out. */
+/** The scene's box (the part of the stage the room takes, from its top), the screen's, and each phone's, once laid out. */
 async function measure(canvasElement: HTMLElement) {
   const canvas = within(canvasElement);
   await waitFor(() => expect(rectOf(canvas.getByRole('figure', { name: "Emcee's phone" })).height).toBeGreaterThan(50), { timeout: SETTLE_MS });
   await settled(canvasElement);
-  const stage = canvasElement.querySelector(':scope > div > div');
-  if (!stage) {
-    throw new Error('expected the stage');
+  const scene = canvasElement.querySelector(':scope > div > div > div');
+  if (!scene) {
+    throw new Error('expected the scene');
   }
   return {
     emcee: rectOf(canvas.getByRole('figure', { name: "Emcee's phone" })),
     participant: rectOf(canvas.getByRole('figure', { name: "Participant's phone" })),
     screen: rectOf(canvas.getByTitle('Presentation view')),
-    stage: rectOf(stage),
+    scene: rectOf(scene),
   };
 }
 
@@ -63,13 +63,13 @@ async function measure(canvasElement: HTMLElement) {
 export const ThreeDevices: Story = {
   name: 'Three devices',
   play: async ({ canvasElement }) => {
-    const { emcee, participant, screen, stage } = await measure(canvasElement);
+    const { emcee, participant, screen, scene } = await measure(canvasElement);
     await expect(emcee.top).toBeLessThan(screen.bottom);
     await expect(emcee.top).toBeGreaterThan(screen.top + screen.height / 2);
-    await expect(emcee.right).toBeCloseTo(stage.right, 0);
+    await expect(emcee.right).toBeCloseTo(scene.right, 0);
     await expect(participant.height).toBeGreaterThan(emcee.height);
-    await expect(participant.left).toBeCloseTo(stage.left, 0);
-    await expect(participant.bottom).toBeCloseTo(stage.bottom, 0);
+    await expect(participant.left).toBeCloseTo(scene.left, 0);
+    await expect(participant.bottom).toBeCloseTo(scene.bottom, 0);
   },
 };
 
