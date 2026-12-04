@@ -14,6 +14,8 @@ export { setColorMode, startColorMode } from './colorMode/colorModeStore.ts';
 export { useColorMode } from './colorMode/useColorMode.ts';
 export { DeviceStage } from './demo/components/DeviceStage.tsx';
 export type { StageDevice, StageDevices } from './demo/components/DeviceStage.tsx';
+export { PhoneBody } from './demo/components/PhoneBody.tsx';
+export type { PhoneBodyProps } from './demo/components/PhoneBody.tsx';
 export { PreviewSheet } from './demo/components/PreviewSheet.tsx';
 export type { PreviewSheetProps } from './demo/components/PreviewSheet.tsx';
 export { CopyButton } from './CopyButton/CopyButton.tsx';

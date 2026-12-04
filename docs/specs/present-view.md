@@ -165,8 +165,8 @@ The stage now holds more than phones, so its names stop saying "phone":
 - The stage **centres its device vertically** in the space it's given, for both kinds. This is a change for the
   phone too, which is top-aligned today.
 - A `projector` device renders a `ProjectorFrame`: a plain bezelled 16:9 screen on a small stand, scaled to the
-  column's width (`projectorScale`, next to `phoneScale`). It has no address bar inside the screen; the address goes
-  in a small `PhoneUrlBar`-style caption under it, which still opens the page in a new tab. Its iframe renders at a
+  column's width (`ScaledToFit`, shared with `PhoneFrame`). It has no address bar inside the screen; the address goes
+  in a small caption under it (`AddressLink`, as in the phone's address bar), which still opens the page in a new tab. Its iframe renders at a
   fixed virtual size (1280×720) and is scaled down, so `/present` lays out as it would on a real projector.
 - `DemoShellProps` gains `present?: RouteSrc` (and `addresses.present`). `DesktopDemo` adds a third device
   `{ kind: 'projector', label: 'Presentation', src: present }` when given. `Demo` and `Demo2` pass
@@ -225,7 +225,10 @@ examples/006-demo-layout-test/
 packages/ui/src/
   demo/components/DeviceStage.tsx             → renamed from PhoneStage: 1–3 devices, `kind`, cycle, centred
   demo/components/ProjectorFrame.tsx          → the projection-screen mockup (+ story)
-  demo/lib/projectorScale.ts                  → (+ test)
+  demo/components/PhoneFrame.tsx              → split out of DeviceStage (+ story): `PhoneBody` in `ScaledToFit`
+  demo/components/PhoneBody.tsx               → the phone's look, at a real phone's size (+ story); 002's `/demo` uses it too
+  demo/components/ScaledToFit.tsx, AddressLink.tsx → shared by both frames
+  demo/lib/fitScale.ts, deviceSizes.ts        → replace `phoneScale`/`projectorScale` (+ test)
   demo/types.ts, demo/components/DesktopDemo.tsx → `present`
   ShareQrButton/ShareQrButton.tsx             → `pages` tabs (+ story)
   PhoneHeader/PhoneHeader.tsx                 → `sharePages`; `lurking` → `readOnly`
@@ -255,10 +258,10 @@ case 'reset':
     first message being treated as already present.
   - `particleWorld` covers depart heading for the nearest edge and removal once off-screen, using a seeded random
     number generator.
-- **Unit, ui:** `projectorScale` fits the column.
+- **Unit, ui:** `fitScale` fits the column.
 - **Stories (Storybook + vitest addon), ui:**
   - `DeviceStage` with three devices, where the button cycles through all three and back, vertically centred.
-  - `ProjectorFrame` on its own.
+  - `ProjectorFrame`, `PhoneFrame` and `PhoneBody` on their own.
   - `ShareQrButton` with `pages`, where switching tabs changes the QR code's `alt` URL.
   - The existing `lurking` stories keep passing after the rename to `readOnly`.
 - **Not tested:** canvas drawing itself and the animation loop. Checked by eye instead.

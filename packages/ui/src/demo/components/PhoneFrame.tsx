@@ -1,16 +1,14 @@
 import { cn } from '../lib/cn.ts';
-import { PHONE_BEZEL, PHONE_VIEWPORT, phoneScale } from '../lib/phoneScale.ts';
+import { PHONE_SIZE } from '../lib/deviceSizes.ts';
+import { fittedSize } from '../lib/fitScale.ts';
 import type { StageDevice, StageRoom } from '../types.ts';
-import { PhoneUrlBar } from './PhoneUrlBar.tsx';
+import { PhoneBody } from './PhoneBody.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
-
-const WIDTH = PHONE_VIEWPORT.width + 2 * PHONE_BEZEL;
-const HEIGHT = PHONE_VIEWPORT.height + 2 * PHONE_BEZEL;
+import { ScaledToFit } from './ScaledToFit.tsx';
 
 /** The phone's size once shrunk to fit `room`. */
 export function phoneBox(room: StageRoom): StageRoom {
-  const scale = phoneScale(room);
-  return { height: HEIGHT * scale, width: WIDTH * scale };
+  return fittedSize(PHONE_SIZE, room);
 }
 
 /**
@@ -20,17 +18,12 @@ export function phoneBox(room: StageRoom): StageRoom {
  */
 export function PhoneFrame({ device, room, hidden }: { device: StageDevice; room: StageRoom; hidden: boolean }) {
   return (
-    <figure
-      aria-label={`${device.label}'s phone`}
-      className={cn('absolute top-0 left-0 origin-top-left rounded-[3.5rem] bg-neutral-900 shadow-xl ring-1 ring-black/20', device.frameClassName, hidden && 'invisible')}
-      style={{ height: HEIGHT, padding: PHONE_BEZEL, transform: `scale(${phoneScale(room)})`, width: WIDTH }}
-    >
-      <div className="flex size-full flex-col overflow-hidden rounded-[2.75rem] bg-background">
-        <PhoneUrlBar src={device.address ?? device.src} />
-        <div className="relative min-h-0 flex-1">
+    <div className={cn('absolute top-0 left-0', hidden && 'invisible')}>
+      <ScaledToFit room={room} size={PHONE_SIZE}>
+        <PhoneBody address={device.address ?? device.src} className={device.frameClassName} label={`${device.label}'s phone`}>
           <RouteFrame className="absolute inset-0" src={device.src} title={`${device.label} view`} />
-        </div>
-      </div>
-    </figure>
+        </PhoneBody>
+      </ScaledToFit>
+    </div>
   );
 }

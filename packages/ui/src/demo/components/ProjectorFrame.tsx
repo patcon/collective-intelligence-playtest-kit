@@ -1,38 +1,24 @@
-import { ArrowSquareOutIcon } from '@phosphor-icons/react';
 import { cn } from '../lib/cn.ts';
-import { PROJECTOR_BEZEL, PROJECTOR_SIZE, PROJECTOR_STAND, PROJECTOR_VIEWPORT, projectorScale } from '../lib/projectorScale.ts';
-import type { RouteSrc, StageDevice, StageRoom } from '../types.ts';
+import { PROJECTOR_BEZEL, PROJECTOR_SIZE, PROJECTOR_STAND, PROJECTOR_VIEWPORT } from '../lib/deviceSizes.ts';
+import { fittedSize } from '../lib/fitScale.ts';
+import type { StageDevice, StageRoom } from '../types.ts';
+import { AddressLink } from './AddressLink.tsx';
 import { RouteFrame } from './RouteFrame.tsx';
+import { ScaledToFit } from './ScaledToFit.tsx';
 
 /** Room under the screen for its address, which stays readable rather than shrinking with the picture. */
 const CAPTION_ROOM = 32;
 const FOOT_HEIGHT = 10;
 
-function screenScale(room: StageRoom): number {
-  return projectorScale({ height: room.height - CAPTION_ROOM, width: room.width });
+/** The room left for the screen once its address has its own. */
+function screenRoom(room: StageRoom): StageRoom {
+  return { height: room.height - CAPTION_ROOM, width: room.width };
 }
 
 /** The screen's size once shrunk to fit `room`, its address under it included. */
 export function projectorBox(room: StageRoom): StageRoom {
-  const scale = screenScale(room);
-  return { height: PROJECTOR_SIZE.height * scale + CAPTION_ROOM, width: PROJECTOR_SIZE.width * scale };
-}
-
-/** The page's address without its scheme, opening it in a new tab. */
-function AddressCaption({ src }: { src: RouteSrc }) {
-  const url = new URL(src, window.location.href).href;
-  return (
-    <a
-      className="mx-auto mt-2 flex max-w-full items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-      href={url}
-      rel="noreferrer"
-      target="_blank"
-      title="Open in a new tab"
-    >
-      <span className="truncate">{url.replace(/^https?:\/\//, '')}</span>
-      <ArrowSquareOutIcon aria-hidden className="size-3.5 shrink-0" />
-    </a>
-  );
+  const screen = fittedSize(PROJECTOR_SIZE, screenRoom(room));
+  return { height: screen.height + CAPTION_ROOM, width: screen.width };
 }
 
 /**
@@ -42,11 +28,10 @@ function AddressCaption({ src }: { src: RouteSrc }) {
  * stays loaded.
  */
 export function ProjectorFrame({ device, room, hidden }: { device: StageDevice; room: StageRoom; hidden: boolean }) {
-  const scale = screenScale(room);
   return (
-    <div className={cn('absolute top-0 left-0', hidden && 'invisible')} style={{ width: PROJECTOR_SIZE.width * scale }}>
-      <div style={{ height: PROJECTOR_SIZE.height * scale }}>
-        <figure aria-label={`${device.label} on a projector`} className="origin-top-left" style={{ ...PROJECTOR_SIZE, transform: `scale(${scale})` }}>
+    <div className={cn('absolute top-0 left-0', hidden && 'invisible')} style={{ width: projectorBox(room).width }}>
+      <ScaledToFit room={screenRoom(room)} size={PROJECTOR_SIZE}>
+        <figure aria-label={`${device.label} on a projector`}>
           <div
             className="rounded-2xl bg-neutral-900 shadow-xl ring-1 ring-black/20"
             style={{ height: PROJECTOR_VIEWPORT.height + 2 * PROJECTOR_BEZEL, padding: PROJECTOR_BEZEL }}
@@ -56,8 +41,8 @@ export function ProjectorFrame({ device, room, hidden }: { device: StageDevice; 
           <div className="mx-auto bg-neutral-700" style={{ height: PROJECTOR_STAND.height - FOOT_HEIGHT, width: PROJECTOR_STAND.neckWidth }} />
           <div className="mx-auto rounded-full bg-neutral-700" style={{ height: FOOT_HEIGHT, width: PROJECTOR_STAND.footWidth }} />
         </figure>
-      </div>
-      <AddressCaption src={device.address ?? device.src} />
+      </ScaledToFit>
+      <AddressLink className="mx-auto mt-2 max-w-full text-xs" src={device.address ?? device.src} />
     </div>
   );
 }
