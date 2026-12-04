@@ -49,6 +49,8 @@ export type { ExampleHeaderProps } from './ExampleHeader/ExampleHeader.tsx';
 export { JoinParticipatePanel } from './JoinParticipatePanel/JoinParticipatePanel.tsx';
 export type { JoinParticipatePanelProps } from './JoinParticipatePanel/JoinParticipatePanel.tsx';
 export { JoinQrCode } from './JoinQrCode/JoinQrCode.tsx';
+export { FloatingQrCode } from './FloatingQrCode/FloatingQrCode.tsx';
+export type { FloatingQrCodeProps } from './FloatingQrCode/FloatingQrCode.tsx';
 export { NewTabLink } from './NewTabLink/NewTabLink.tsx';
 export { RoomStatusBadge } from './RoomStatusBadge/RoomStatusBadge.tsx';
 export { EmceeLayout } from './EmceeLayout/EmceeLayout.tsx';

@@ -41,11 +41,15 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
   disabled. The eye in its header switches to visible, a participant like any other, who stays connected once the
   preview closes. It looks as `/participate` does (its QR code opens `/participate`), without the demo's `?` and gear.
 - `/participate#observe`: `/participate` lurking, as a viewer.
-- `/present`: the room's shared screen, for a projector or a TV. It joins read-only, so it isn't counted, and
+- `/present`: the room's shared front screen. It joins read-only, so it isn't counted, and
   shows what the host's **presentation mode** says, following it live: the activity's name (`text-wayfinding`),
   a participant's screen read-only (`participant-readonly`), or particles (`particles`, where this demo starts):
   one per person here, flying in from an edge as they join, sending out a ring as they tap, and off the screen as
   they leave, with no names or numbers. With reduced motion, the particles fade in and out where they are.
+  A faint QR button in the bottom left corner brings out a QR code for `/participate` (`FloatingQrCode`), drawn
+  in the text colour on nothing, so it inverts with the colour mode; drag it anywhere, resize it from its corner
+  (or use the arrow keys and `+`/`-`), and switch on a background behind it for a busy screen. Where it is lasts
+  the browser session.
 - `/participate`: a **Tap** button and your count. Your id is kept per tab, so a reload is still you.
 - `/emcee` and `/participate` each have a QR button top-left (`ShareQrButton`), opening that page on another device.
   The emcee's has a tab each for their own page, `/participate` and `/present`.

@@ -1,4 +1,4 @@
-import { RoomStatusDot } from '@playtest-kit/ui';
+import { FloatingQrCode, RoomStatusDot } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { Presentation } from '../presentation/Presentation.tsx';
 import { tallyRoom } from '../room/client.ts';
@@ -15,6 +15,9 @@ function useRoomSnapshot(): ToClient | null {
   return snapshot;
 }
 
+/** Where the QR code takes whoever scans it: the page participants join from. */
+const JOIN_URL = new URL('/participate', window.location.origin).href;
+
 /** The page inside the room: whatever the host has it show, and a dot, so a dropped connection shows. */
 function PresentScreen() {
   const room = useRoomSnapshot();
@@ -28,13 +31,15 @@ function PresentScreen() {
       <span className="absolute top-4 right-4">
         <RoomStatusDot status={status} />
       </span>
+      <FloatingQrCode storageKey="playtest-kit:present-qr" url={JOIN_URL} />
     </>
   );
 }
 
 /**
- * `/present`: the room's shared screen, for a projector or a TV. It joins as a viewer, so it isn't
- * counted, and shows what the host's presentation mode says, following it live.
+ * `/present`: the room's shared front screen. It joins as a viewer, so it isn't counted, and shows
+ * what the host's presentation mode says, following it live, with a QR code for joining that can be
+ * brought out and put anywhere on it.
  */
 export function Present() {
   return (
