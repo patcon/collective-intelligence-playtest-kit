@@ -43,7 +43,7 @@ What a room is doing, such as the tap counter. Its name is what the room's prese
 _Avoid_: game, exercise, session
 
 **Presentation**:
-The room's shared screen, at `/present`, for a projector or a TV that everyone in the room can see. It joins the room read-only.
+The room's shared front screen, at `/present`, that everyone in the room can see. It joins the room read-only.
 _Avoid_: present (that's only the route), big screen, projector view
 
 **Presentation mode**:
