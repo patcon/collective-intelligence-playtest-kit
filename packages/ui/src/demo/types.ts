@@ -61,5 +61,8 @@ export interface DemoShellProps {
   addresses?: { emcee?: string; participate?: string; present?: string };
 }
 
-/** `ToolDrawerDemoShell` shows only the emcee's page, which brings its own participant preview. */
-export type ToolDrawerDemoShellProps = Omit<DemoShellProps, 'participate'>;
+/**
+ * On a phone, `ToolDrawerDemoShell` shows only the emcee's page, which brings its own participant
+ * preview; so a participant's page (`participate`) is optional, and only for the desktop phone's other side.
+ */
+export type ToolDrawerDemoShellProps = Omit<DemoShellProps, 'participate'> & { participate?: RouteSrc };

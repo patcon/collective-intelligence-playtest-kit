@@ -48,6 +48,19 @@ export const DesktopOneScreen: Story = {
   },
 };
 
+/** Given a participant's page, for desktop only: the phone switches between the emcee's and the participant's. */
+export const DesktopTwoScreen: Story = {
+  name: 'Desktop, two-screen',
+  args: {
+    addresses: { emcee: 'https://example.com/emcee', participate: 'https://example.com/participate' },
+    participate: storyPage('Participant', '#bfdbfe'),
+  },
+  globals: { viewport: { isRotated: false, value: 'tablet' } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button', { name: 'Switch to participant' })).toBeEnabled();
+  },
+};
+
 /** The `pull-down` layout: the phone alone, and a tab to lower the projection screen in behind it. */
 export const DesktopPullDown: Story = {
   name: 'Desktop, pull-down',
