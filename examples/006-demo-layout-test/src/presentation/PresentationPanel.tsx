@@ -1,5 +1,4 @@
 import { Loader, Radio } from '@cloudflare/kumo';
-import { NewTabLink } from '@playtest-kit/ui';
 import { useState } from 'react';
 import { tallyRoom } from '../room/client.ts';
 import { isPresentationMode } from '../room/presentationMode.ts';
@@ -38,7 +37,7 @@ function ModePicker() {
 }
 
 /**
- * What the room's shared screen (`/present`) shows. A demo tool, not the emcee's page, so it brings
+ * What the room's shared front screen (`/present`) shows. A demo tool, not the emcee's page, so it brings
  * its own connection as the host, wherever the shell puts it.
  */
 export function PresentationPanel() {
@@ -46,7 +45,7 @@ export function PresentationPanel() {
     <RoomProvider role="host" room={ROOM}>
       <div className="flex flex-col gap-3">
         <p className="text-sm text-kumo-subtle">
-          What the room’s shared screen shows, on a projector or a TV. <NewTabLink href="/present">Open it</NewTabLink>
+          What the room’s shared front screen shows.
         </p>
         <ModePicker />
       </div>
