@@ -1,7 +1,7 @@
 import { roleFromUrl, roleOf } from '@playtest-kit/common/server';
 import { Agent } from 'agents';
 import type { Connection, ConnectionContext, WSMessage } from 'agents';
-import { isRole, parseClientMessage } from '../src/room/protocol.ts';
+import { eventFor, isRole, parseClientMessage } from '../src/room/protocol.ts';
 import type { Role, ToClient } from '../src/room/protocol.ts';
 import { isPresentationMode } from '../src/room/presentationMode.ts';
 import { INITIAL_TALLY, reduce } from '../src/room/tallyRoom.ts';
@@ -59,13 +59,9 @@ export class TallyRoom extends Agent<RoomEnv, TallyState> {
 
   onMessage(connection: Connection, message: WSMessage): void {
     const msg = typeof message === 'string' ? parseClientMessage(message) : null;
-    const role = roleOfConnection(connection);
-    if (msg?.type === 'increment' && role === 'participant') {
-      this.apply({ id: connection.id, type: 'increment' });
-    } else if (msg?.type === 'reset' && role === 'host') {
-      this.apply({ type: 'reset' });
-    } else if (msg?.type === 'presentation' && role === 'host') {
-      this.apply({ mode: msg.mode, type: 'presentation' });
+    const event = msg && eventFor(msg, roleOfConnection(connection), connection.id);
+    if (event) {
+      this.apply(event);
     }
   }
 

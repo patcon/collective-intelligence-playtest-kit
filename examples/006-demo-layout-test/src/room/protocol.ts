@@ -2,7 +2,7 @@
 import { parseJsonObject } from '@playtest-kit/common/server';
 import { isPresentationMode } from './presentationMode.ts';
 import type { PresentationMode } from './presentationMode.ts';
-import type { Tally } from './tallyRoom.ts';
+import type { Tally, TallyEvent } from './tallyRoom.ts';
 
 export type { Tally } from './tallyRoom.ts';
 
@@ -47,6 +47,17 @@ export function simId(): string {
 
 export function isSimId(id: string): boolean {
   return id.startsWith(SIM_PREFIX);
+}
+
+/**
+ * What a message from `id`, in `role`, does to the room, if anything: a participant's tap counts as
+ * theirs; only the host resets or sets the presentation; anything else is ignored.
+ */
+export function eventFor(msg: ClientMessage, role: Role, id: string): TallyEvent | null {
+  if (msg.type === 'increment') {
+    return role === 'participant' ? { id, type: 'increment' } : null;
+  }
+  return role === 'host' ? msg : null;
 }
 
 export function parseClientMessage(raw: string): ClientMessage | null {

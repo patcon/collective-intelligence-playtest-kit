@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseClientMessage, parseToClient } from './protocol.ts';
+import { eventFor, parseClientMessage, parseToClient } from './protocol.ts';
 
 describe('parseClientMessage', () => {
   it('reads a presentation mode change', () => {
@@ -31,5 +31,22 @@ describe('parseToClient', () => {
   it('rejects an unknown or missing mode', () => {
     expect(parseToClient(JSON.stringify({ people, presentation: 'fireworks', type: 'tally' }))).toBeNull();
     expect(parseToClient(JSON.stringify({ people, type: 'tally' }))).toBeNull();
+  });
+});
+
+describe('eventFor', () => {
+  it('counts a participant’s tap as theirs, and no one else’s', () => {
+    expect(eventFor({ type: 'increment' }, 'participant', 'a')).toEqual({ id: 'a', type: 'increment' });
+    expect(eventFor({ type: 'increment' }, 'viewer', 'a')).toBeNull();
+    expect(eventFor({ type: 'increment' }, 'host', 'a')).toBeNull();
+  });
+
+  it('lets only the host set the presentation or reset', () => {
+    const presentation = { mode: 'particles', type: 'presentation' } as const;
+    expect(eventFor(presentation, 'host', 'h')).toEqual(presentation);
+    expect(eventFor(presentation, 'participant', 'a')).toBeNull();
+    expect(eventFor(presentation, 'viewer', 'v')).toBeNull();
+    expect(eventFor({ type: 'reset' }, 'host', 'h')).toEqual({ type: 'reset' });
+    expect(eventFor({ type: 'reset' }, 'participant', 'a')).toBeNull();
   });
 });
