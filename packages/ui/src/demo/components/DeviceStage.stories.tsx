@@ -112,3 +112,23 @@ export const PressedAgainMidSlide: Story = {
     await expect(canvas.getByRole('figure', { name: "Participant's phone" })).toBeVisible();
   },
 };
+
+/** Sliding away, the device goes right off the window, however far from its edge the stage sits. */
+export const LeavesTheWindow: Story = {
+  args: {
+    devices: [EMCEE, PARTICIPANT],
+    className: 'justify-start',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const slider = canvas.getByRole('figure').parentElement;
+    if (!slider) {
+      throw new Error('expected the sliding box');
+    }
+    const left = slider.getBoundingClientRect().left;
+    await userEvent.click(canvas.getByRole('button', { name: /^Switch to/ }));
+    const slide = Number.parseFloat(slider.style.translate);
+    await expect(left + slide).toBeGreaterThan(document.documentElement.clientWidth);
+    await waitFor(() => expect(stillPhone(canvasElement)).toBeTruthy(), { timeout: 3000 });
+  },
+};
