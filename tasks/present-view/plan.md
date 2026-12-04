@@ -91,7 +91,7 @@ alongside anything after T1.
 
 ### Phase 5: Share tabs and docs
 - [x] T12: `ShareQrButton` `pages` tabs; `PhoneHeader` `sharePages`
-- [ ] T13: `/emcee` and `/emcee2` pass Emcee / Participate / Presentation
+- [x] T13: `/emcee` and `/emcee2` pass Emcee / Participate / Presentation
 - [ ] T14: GLOSSARY, example README, spec status
 
 ### Checkpoint: complete
