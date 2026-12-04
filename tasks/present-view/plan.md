@@ -54,7 +54,7 @@ alongside anything after T1.
 ## Task list
 
 ### Phase 1: Renames (no change in behaviour)
-- [ ] T1: `lurking` → `readOnly` in code; UI copy unchanged
+- [x] T1: `lurking` → `readOnly` in code; UI copy unchanged
 - [ ] T2: `PhoneStage`/`PhoneSide`/`PhoneSides` → `DeviceStage`/`StageDevice`/`StageDevices`
 
 ### Checkpoint A: renames
