@@ -35,3 +35,21 @@ _Avoid_: used, discarded, history
 **Printed look**:
 Showing a card as it appears on the physical card: paper, a double-line frame and the glyph in a badge at the top.
 _Avoid_: card skin, theme
+
+## Rooms and screens
+
+**Activity**:
+What a room is doing, such as the tap counter. Its name is what the room's presentation shows for wayfinding.
+_Avoid_: game, exercise, session
+
+**Presentation**:
+The room's shared screen, at `/present`, for a projector or a TV that everyone in the room can see. It joins the room read-only.
+_Avoid_: present (that's only the route), big screen, projector view
+
+**Presentation mode**:
+What the presentation shows, set by the host: `text-wayfinding` (the activity's name), `participant-readonly` (a participant's screen), or the activity's own custom view (in the tap counter, `particles`).
+_Avoid_: present mode, display mode
+
+**Read-only**:
+Connected to a room only to look: not counted, and can't act (the room's `viewer` role). The UI calls this "lurking"; code says `readOnly`.
+_Avoid_: lurking (in code), observing, spectating

@@ -1,6 +1,6 @@
 # Spec: `/present` view in the demo layout test
 
-_Status: draft, revised after review (2026-12-03), awaiting approval. Intent: [`docs/intent/present-view.md`](../intent/present-view.md)._
+_Status: built (2026-12-03) on branch `present-view`. Intent: [`docs/intent/present-view.md`](../intent/present-view.md). Plan: [`tasks/present-view/`](../../tasks/present-view/)._
 
 ## Objective
 
@@ -293,6 +293,23 @@ case 'reset':
 6. Reduced motion: no flying or drifting, and the device switch is instant.
 7. No `lurking` left in code identifiers; the UI still says "lurking".
 8. Lint, typecheck and tests pass in both packages, and the example builds.
+
+## Built differently
+
+- **The Presentation tool brings its own host connection** (`PresentationPanel` wraps itself in a host
+  `RoomProvider`), so `Demo` and `Demo2` don't change for it.
+- **The particle view is generic.** `ParticleField` takes items (an id, whether present, a pulse count) and a
+  label, not tallies; `Presentation` maps the tap counter's tallies onto them, so the particles can later stand
+  for something other than people.
+- **No pause when hidden.** A page in the stage's iframe can't tell the stage has hidden it, so the frame loop
+  runs on; the browser already pauses hidden tabs, and the drawing is cheap.
+- **Frame loop:** effects live only in `src/hooks/effects/`, so the loop is `useAnimationFrame` there, and each
+  frame applies the newest tally before stepping, rather than a separate effect per tally.
+- **Each device has its own frame** (`PhoneFrame`, `ProjectorFrame`), all kept mounted, since moving an iframe to
+  another parent reloads it.
+- **Along the way:** a quick second press as the device slid back left it stuck off the page (so before this work
+  too); the stage now ignores presses until the device is still. The device also slides off the whole window, not
+  just its own width.
 
 ## Resolved in review
 

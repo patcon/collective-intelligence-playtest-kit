@@ -11,20 +11,21 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
 - `/`: a landing page, picking `/demo`, `/demo2`, or `/compare`, with links to the pages on their own.
 - `/compare`: `/demo` and `/demo2` as phones side by side (`DeviceStage`), to try their phone layouts together.
 - `/demo`, on a phone (narrower than 768px): looks like `/emcee`, with two additions.
-  - A thin row of tabs above it: **Emcee** and **Simulator**, and a `?` button opening the title and description.
+  - A thin row of tabs above it: **Emcee**, **Simulator** and **Presentation**, and a `?` button opening the title and description.
   - A **Participant** strip below it, opening `/participate` in a drawer from the bottom. It opens full height
     and drags down by its header to rest at 60% or 30%, with the emcee's page still usable behind it.
   - Every screen stays loaded while another shows, so the drawer is the same participant each time.
-- `/demo`, on desktop: the title, description and Simulator on the left; on the right, a phone showing `/emcee`
-  at a real phone's size (390 × 844, shrunk to fit). **Switch to participant** slides the phone away and back
-  as `/participate`, and back again.
+- `/demo`, on desktop: the title, description, Simulator and Presentation on the left; on the right, a phone
+  showing `/emcee` at a real phone's size (390 × 844, shrunk to fit). The switch under it slides the device off
+  the window and back as the next: `/participate`, then `/present` on a projection screen (laid out at
+  1280 × 720, shrunk to fit), then `/emcee` again.
 - `/demo2`, a second take (`ToolDrawerDemoShell`). On a phone: `/emcee2` fills the screen with nothing over it.
   Its own header gains the demo's controls (`DemoControls`, shown only because the shell marks its frame): a `?`
   for the info, and a gear opening the tools in a drawer from the bottom, with tabs
   along its bottom edge, after the drawer in dimensional-reduction-exploration's v6.0. Swiped down, the drawer
   tucks away as a bar along the bottom (still there over the Preview), and swiped down again it hides. It covers
-  the page, unless the squeeze toggle in its header is on (off at first): then the page makes room for it. On desktop, a phone of `/emcee2` alone, with no switch, beside the
-  Simulator. Either way, the participant's page is only the emcee's own Preview.
+  the page, unless the squeeze toggle in its header is on (off at first): then the page makes room for it. On desktop, a phone of `/emcee2` beside the
+  Simulator and Presentation, switching to `/present` on a projection screen. Either way, the participant's page is only the emcee's own Preview.
 - `/emcee`: a light/dark/auto toggle in its header (`ColorModeToggle`, on `/emcee2` too, demo or not), everyone's taps (sims marked 🤖, anyone who's left greyed out), the total, and **Reset**, which
   zeroes everyone and drops anyone gone.
 - `/emcee2`: `/emcee` with a **Preview** button, sliding a participant's view in from the left over the whole
@@ -33,11 +34,20 @@ The shell is built with [shadcn/ui](https://ui.shadcn.com) on Base UI (`base-nov
   disabled. The eye in its header switches to visible, a participant like any other, who stays connected once the
   preview closes. It looks as `/participate` does (its QR code opens `/participate`), without the demo's `?` and gear.
 - `/participate#observe`: `/participate` lurking, as a viewer.
+- `/present`: the room's shared screen, for a projector or a TV. It joins read-only, so it isn't counted, and
+  shows what the host's **presentation mode** says, following it live: the activity's name (`text-wayfinding`),
+  a participant's screen read-only (`participant-readonly`), or particles (`particles`, where this demo starts):
+  one per person here, flying in from an edge as they join, sending out a ring as they tap, and off the screen as
+  they leave, with no names or numbers. With reduced motion, the particles fade in and out where they are.
 - `/participate`: a **Tap** button and your count. Your id is kept per tab, so a reload is still you.
 - `/emcee` and `/participate` each have a QR button top-left (`ShareQrButton`), opening that page on another device.
+  The emcee's has a tab each for their own page, `/participate` and `/present`.
 
 The **Simulator** brings in some number of sims that join as phones do and tap at random until stopped. The
 sims belong to the `/demo` page, not the Simulator tab, so they keep tapping whichever screen is showing.
+
+The **Presentation** tool sets the presentation mode, as the host, and links to `/present`. It's a demo tool
+for now, not part of `/emcee`.
 
 ## How the shell works
 
