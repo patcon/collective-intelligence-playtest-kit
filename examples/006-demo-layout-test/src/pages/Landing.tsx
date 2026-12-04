@@ -12,13 +12,33 @@ interface Choice {
 const DEMOS: ReadonlyArray<Choice> = [
   {
     description: 'On a phone: tabs across the top for the emcee’s page and the tools, with a participant’s page in a drawer from the bottom.',
-    href: '/demo',
+    href: '/demo?mobile=tabs',
     title: 'Demo 1: tabs',
   },
   {
+    description: 'Demo 1, but on desktop the projection screen isn’t one of the phone’s turns: a tab lowers it in from above, and the phone stands in front of it.',
+    href: '/demo?mobile=tabs&desktop=pull-down-screen',
+    title: 'Demo 1: pull-down screen',
+  },
+  {
+    description: 'Demo 1, but on desktop every device at once, as in a room: the screen at the front, the emcee’s phone by it, and a participant’s in the audience.',
+    href: '/demo?mobile=tabs&desktop=all-devices',
+    title: 'Demo 1: all devices',
+  },
+  {
     description: 'On a phone: just the emcee’s page, with its own participant preview, and a gear in its header opening the tools in a drawer.',
-    href: '/demo2',
+    href: '/demo',
     title: 'Demo 2: tool drawer',
+  },
+  {
+    description: 'Demo 2, but on desktop the projection screen isn’t one of the phone’s turns: a tab lowers it in from above, and the phone stands in front of it.',
+    href: '/demo?desktop=pull-down-screen',
+    title: 'Demo 2: pull-down screen',
+  },
+  {
+    description: 'Demo 2, but on desktop every device at once, as in a room: the screen at the front, the emcee’s phone by it, and a participant’s in the audience.',
+    href: '/demo?desktop=all-devices',
+    title: 'Demo 2: all devices',
   },
   {
     description: 'Both demos as phones, next to each other, to try them together.',
@@ -27,7 +47,7 @@ const DEMOS: ReadonlyArray<Choice> = [
   },
 ];
 
-const PAGES = ['/emcee', '/emcee2', '/participate'];
+const PAGES = ['/emcee', '/participate'];
 
 /** `/`: what this example has to look at, the two takes on the demo page above all, or both at once. */
 export function Landing() {

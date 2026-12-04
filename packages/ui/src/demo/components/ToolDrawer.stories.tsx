@@ -2,7 +2,7 @@ import { PuzzlePieceIcon, RobotIcon } from '@phosphor-icons/react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { useToolDrawer } from '../hooks/useToolDrawer.ts';
-import type { ToolsDrawerState } from '../lib/toolDrawerState.ts';
+import type { ToolDrawerState } from '../lib/toolDrawerState.ts';
 import { Button } from '../shadcn/button.tsx';
 import type { DemoTool } from '../types.ts';
 import { ToolDrawer } from './ToolDrawer.tsx';
@@ -29,7 +29,7 @@ const PLACEHOLDER: DemoTool = {
 interface StageProps {
   tools: ReadonlyArray<DemoTool>;
   /** How the drawer starts. */
-  initial: ToolsDrawerState;
+  initial: ToolDrawerState;
   /** Whether the page starts making room for the drawer (the header's squeeze toggle on). */
   squeezed?: boolean;
 }

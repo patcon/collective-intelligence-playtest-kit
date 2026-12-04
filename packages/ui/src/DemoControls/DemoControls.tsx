@@ -1,9 +1,9 @@
 import { Button } from '@cloudflare/kumo';
 import { GearSixIcon, QuestionIcon } from '@phosphor-icons/react';
-import { inDemoFrame, requestDemoPanel } from '../demoFrame/demoFrame.ts';
+import { inDemoIframe, requestDemoPanel } from '../demoIframe/demoIframe.ts';
 
-/** Read once: a page doesn't move between frames. */
-const IN_DEMO_FRAME = inDemoFrame();
+/** Read once: a page doesn't move between iframes. */
+const IN_DEMO_IFRAME = inDemoIframe();
 
 /**
  * For a page's header: when the page is the demo shell's main view on a phone, the demo's own
@@ -11,7 +11,7 @@ const IN_DEMO_FRAME = inDemoFrame();
  * Anywhere else (on its own, or in the desktop demo's phone), nothing.
  */
 export function DemoControls() {
-  if (!IN_DEMO_FRAME) {
+  if (!IN_DEMO_IFRAME) {
     return null;
   }
   return (

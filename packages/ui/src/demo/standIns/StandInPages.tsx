@@ -7,14 +7,14 @@ import { PhoneHeader } from '../../PhoneHeader/PhoneHeader.tsx';
 import { PreviewSheet } from '../components/PreviewSheet.tsx';
 
 /** A participant's view, as an app's would look: its header, a count and a Tap, disabled while lurking. */
-export function StandInParticipantView({ lurking, inPreview = false }: { lurking: boolean; inPreview?: boolean }) {
+export function StandInParticipantView({ readOnly, inPreview = false }: { readOnly: boolean; inPreview?: boolean }) {
   const [count, setCount] = useState(0);
   return (
     <div className="flex h-full flex-col bg-kumo-base text-kumo-default">
-      <PhoneHeader {...(inPreview && { controls: null, shareUrl: 'https://example.com/participate' })} lurking={lurking} status="open" />
+      <PhoneHeader {...(inPreview && { controls: null, shareUrl: 'https://example.com/participate' })} readOnly={readOnly} status="open" />
       <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
         <p className="text-6xl font-semibold tabular-nums">{count}</p>
-        <Button className="h-16 w-48 text-lg" disabled={lurking} icon={HandTapIcon} onClick={() => setCount((n) => n + 1)} variant="primary">
+        <Button className="h-16 w-48 text-lg" disabled={readOnly} icon={HandTapIcon} onClick={() => setCount((n) => n + 1)} variant="primary">
           Tap
         </Button>
       </div>
@@ -35,7 +35,7 @@ function StandInPreview() {
         </Button>
       )}
     >
-      <StandInParticipantView inPreview lurking={!seen} />
+      <StandInParticipantView inPreview readOnly={!seen} />
     </PreviewSheet>
   );
 }

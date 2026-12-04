@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { reduceToolDrawer } from './toolDrawerState.ts';
-import type { ToolsDrawerState } from './toolDrawerState.ts';
+import type { ToolDrawerState } from './toolDrawerState.ts';
 
 describe('reduceToolDrawer', () => {
-  it.each<[ToolsDrawerState, ToolsDrawerState]>([
+  it.each<[ToolDrawerState, ToolDrawerState]>([
     ['hidden', 'open'],
     ['peek', 'open'],
     ['open', 'hidden'],

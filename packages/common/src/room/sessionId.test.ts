@@ -23,6 +23,18 @@ describe('sessionId', () => {
     expect(sessionId('other')).not.toBe(id);
   });
 
+  it('keeps a separate id per named frame, since frames share the tab storage', () => {
+    const storage = fakeStorage();
+    vi.stubGlobal('sessionStorage', storage);
+    vi.stubGlobal('window', { name: 'phone' });
+    const phone = sessionId('participant');
+    vi.stubGlobal('window', { name: 'emcee' });
+    const emcee = sessionId('participant');
+    expect(emcee).not.toBe(phone);
+    vi.stubGlobal('window', { name: 'phone' });
+    expect(sessionId('participant')).toBe(phone);
+  });
+
   it('falls back to an id that lasts as long as the page when storage throws', () => {
     vi.stubGlobal('sessionStorage', {
       getItem: () => {

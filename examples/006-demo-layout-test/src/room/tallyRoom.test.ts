@@ -40,4 +40,25 @@ describe('reduce', () => {
   it('ignores taps from someone who never joined', () => {
     expect(run({ id: 'ghost', type: 'increment' }).people).toEqual([]);
   });
+
+  it('starts on the particles presentation, for this demo', () => {
+    expect(INITIAL_TALLY.presentation).toBe('particles');
+  });
+
+  it('sets the presentation mode, leaving everyone’s taps alone', () => {
+    const state = run({ id: 'a', type: 'join' }, { id: 'a', type: 'increment' }, { mode: 'text-wayfinding', type: 'presentation' });
+    expect(state.presentation).toBe('text-wayfinding');
+    expect(state.people).toEqual([{ connected: true, count: 1, id: 'a' }]);
+  });
+
+  it('keeps the presentation mode through taps, leaving and reset', () => {
+    const state = run(
+      { mode: 'participant-readonly', type: 'presentation' },
+      { id: 'a', type: 'join' },
+      { id: 'a', type: 'increment' },
+      { id: 'a', type: 'leave' },
+      { type: 'reset' },
+    );
+    expect(state.presentation).toBe('participant-readonly');
+  });
 });

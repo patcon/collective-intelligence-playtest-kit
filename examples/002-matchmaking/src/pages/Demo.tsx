@@ -1,11 +1,10 @@
 import { Button, Loader } from '@cloudflare/kumo';
 import { straySimIds } from '@playtest-kit/common/simulation';
-import { ExampleHeader, JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
+import { Device, ExampleHeader, JoinParticipatePanel, RoomStatusBadge } from '@playtest-kit/ui';
 import type { ReactNode } from 'react';
 import { ConfigPanels } from '../demo/ConfigPanels.tsx';
 import { EmceePane } from '../demo/EmceePane.tsx';
 import { ParticipantCards } from '../demo/ParticipantCards.tsx';
-import { PhoneFrame } from '../demo/PhoneFrame.tsx';
 import { hostRoom } from '../room/client.ts';
 import type { RoomSnapshot } from '../room/protocol.ts';
 import { useRoomSnapshot } from '../room/useRoomSnapshot.ts';
@@ -43,10 +42,10 @@ function Dashboard({ header, snapshot, simulation }: { header: ReactNode; snapsh
         <ParticipantCards onSimFound={simulation.found} simNames={simNames} snapshot={snapshot} />
       </div>
       {/* Kept in view while the participant cards scroll, since it's what the emcee is using. */}
-      <div className="shrink-0 md:sticky md:top-4 md:w-92">
-        <PhoneFrame label="The emcee's phone" url={`${window.location.origin}/emcee`}>
+      <div className="shrink-0 md:sticky md:top-4">
+        <Device.PhoneBody address={`${window.location.origin}/emcee`} className="mx-auto" label="The emcee's phone">
           <EmceePane onCommand={send} onConfig={(config) => send({ config, type: 'config' })} snapshot={snapshot} />
-        </PhoneFrame>
+        </Device.PhoneBody>
       </div>
     </div>
   );
