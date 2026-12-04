@@ -22,13 +22,13 @@ function TallyListener({ onPeople }: { onPeople: (people: ReadonlyArray<Tally>) 
   return null;
 }
 
-function TapCounter({ people, lurking }: { people: ReadonlyArray<Tally>; lurking: boolean }) {
+function TapCounter({ people, readOnly }: { people: ReadonlyArray<Tally>; readOnly: boolean }) {
   const send = useRoomSend();
   const count = people.find((tally) => tally.id === ID)?.count ?? 0;
   return (
     <>
       <p className="text-6xl font-semibold tabular-nums">{count}</p>
-      <Button className="h-16 w-48 text-lg" disabled={lurking} icon={HandTapIcon} onClick={() => send({ type: 'increment' })} variant="primary">
+      <Button className="h-16 w-48 text-lg" disabled={readOnly} icon={HandTapIcon} onClick={() => send({ type: 'increment' })} variant="primary">
         Tap
       </Button>
       <p className="flex items-center gap-1.5 text-sm text-kumo-subtle">
@@ -41,7 +41,7 @@ function TapCounter({ people, lurking }: { people: ReadonlyArray<Tally>; lurking
 
 export interface ParticipantViewProps {
   /** Only looking on, as a viewer, who isn't counted and can't tap; otherwise a participant like any other. */
-  lurking: boolean;
+  readOnly: boolean;
   /**
    * Shown in an emcee's preview, not a page of its own: it looks the same, but its QR code still opens
    * `/participate` (not the emcee's page it's in), and it leaves out the demo's controls, which belong
@@ -53,19 +53,19 @@ export interface ParticipantViewProps {
 /**
  * A participant's phone: one big button, and how many times you've pressed it, filling what holds it.
  * Its own connection to the room, so it works inside an emcee's page too (their preview). Switching
- * `lurking` reconnects in the other role (the provider's `key`), and the last tally stays up meanwhile.
+ * `readOnly` reconnects in the other role (the provider's `key`), and the last tally stays up meanwhile.
  */
-export function ParticipantView({ lurking, inPreview = false }: ParticipantViewProps) {
-  const role = lurking ? 'viewer' : 'participant';
+export function ParticipantView({ readOnly, inPreview = false }: ParticipantViewProps) {
+  const role = readOnly ? 'viewer' : 'participant';
   const [people, setPeople] = useState<ReadonlyArray<Tally> | null>(null);
   return (
     <RoomProvider id={ID} key={role} role={role} room={ROOM}>
       <TallyListener onPeople={setPeople} />
       <div className="relative flex h-full flex-col">
-        <RoomPhoneHeader {...(inPreview && { controls: null, shareUrl: PARTICIPATE_URL })} lurking={lurking} />
+        <RoomPhoneHeader {...(inPreview && { controls: null, shareUrl: PARTICIPATE_URL })} readOnly={readOnly} />
         {people ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
-            <TapCounter lurking={lurking} people={people} />
+            <TapCounter readOnly={readOnly} people={people} />
           </div>
         ) : (
           // The page's spinner (see `PageLoading`), held to this view rather than the whole page.

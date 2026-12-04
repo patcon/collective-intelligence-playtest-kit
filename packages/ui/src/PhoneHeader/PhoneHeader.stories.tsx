@@ -60,7 +60,7 @@ export const Participant: Story = {
 /** A participant's in an emcee's preview: lurking (a grey dot), its QR code still the participant's page, and none of the demo's controls. */
 export const InPreview: Story = {
   name: 'In preview',
-  args: { controls: null, lurking: true, shareUrl: 'https://example.com/participate' },
+  args: { controls: null, readOnly: true, shareUrl: 'https://example.com/participate' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('button', { name: 'Show QR code' })).toBeVisible();

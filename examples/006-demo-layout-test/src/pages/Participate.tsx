@@ -8,7 +8,7 @@ function subscribeToHash(onChange: () => void): () => void {
 }
 
 /** `#observe`: only looking on. Live, so the hash can switch it in place. */
-function useObserving(): boolean {
+function useReadOnly(): boolean {
   return useSyncExternalStore(subscribeToHash, () => window.location.hash === OBSERVE_HASH);
 }
 
@@ -16,7 +16,7 @@ function useObserving(): boolean {
 export function Participate() {
   return (
     <main className="h-dvh">
-      <ParticipantView lurking={useObserving()} />
+      <ParticipantView readOnly={useReadOnly()} />
     </main>
   );
 }

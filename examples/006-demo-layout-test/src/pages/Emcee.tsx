@@ -51,7 +51,7 @@ function Preview() {
         </Button>
       )}
     >
-      <ParticipantView inPreview lurking={!seen} />
+      <ParticipantView inPreview readOnly={!seen} />
     </PreviewSheet>
   );
 }

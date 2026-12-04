@@ -30,7 +30,7 @@ export const ParticipantView: Story = {
   name: 'Participant view',
   render: () => (
     <div className="h-dvh">
-      <StandInParticipantView lurking={false} />
+      <StandInParticipantView readOnly={false} />
     </div>
   ),
   play: async ({ canvasElement }) => {

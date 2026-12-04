@@ -16,8 +16,8 @@ export interface PhoneHeaderProps {
    * default the demo shell's (`DemoControls`), which show only when the page is the shell's main view.
    */
   controls?: ReactNode;
-  /** Only looking on: the dot is grey rather than green while connected. */
-  lurking?: boolean;
+  /** Only looking on ("lurking", to people): the dot is grey rather than green while connected. */
+  readOnly?: boolean;
   /** What the QR code opens, if not this page: such as a participant's page, for their view in an emcee's preview. */
   shareUrl?: string;
 }
@@ -27,7 +27,7 @@ export interface PhoneHeaderProps {
  * controls, and a dot for the connection. Nothing in it needs a frame, though `DemoControls` (the
  * default `controls`) only shows in the demo shell's.
  */
-export function PhoneHeader({ status, title, actions, controls = <DemoControls />, lurking = false, shareUrl }: PhoneHeaderProps) {
+export function PhoneHeader({ status, title, actions, controls = <DemoControls />, readOnly = false, shareUrl }: PhoneHeaderProps) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 px-2">
       <ShareQrButton url={shareUrl} />
@@ -35,7 +35,7 @@ export function PhoneHeader({ status, title, actions, controls = <DemoControls /
       {actions}
       {controls}
       <span className="flex size-8 shrink-0 items-center justify-center">
-        <RoomStatusDot lurking={lurking} status={status} />
+        <RoomStatusDot readOnly={readOnly} status={status} />
       </span>
     </header>
   );
