@@ -74,7 +74,7 @@ alongside anything after T1.
 ### Phase 3: Particles
 - [x] T6: `diffPeople` (pure, tested)
 - [x] T7: `particleWorld` (pure, tested)
-- [ ] T8: `ParticleField` canvas, wired into `Presentation`; reduced motion
+- [x] T8: `ParticleField` canvas, wired into `Presentation`; reduced motion
 
 ### Checkpoint C: particles
 - [ ] 20 sims: arrive from edges, pulse per tap, leave off-screen; no numbers
