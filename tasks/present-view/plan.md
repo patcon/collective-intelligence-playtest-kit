@@ -72,7 +72,7 @@ alongside anything after T1.
 - [ ] Review with human before particles
 
 ### Phase 3: Particles
-- [ ] T6: `diffPeople` (pure, tested)
+- [x] T6: `diffPeople` (pure, tested)
 - [ ] T7: `particleWorld` (pure, tested)
 - [ ] T8: `ParticleField` canvas, wired into `Presentation`; reduced motion
 
