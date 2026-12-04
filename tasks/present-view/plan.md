@@ -84,7 +84,7 @@ alongside anything after T1.
 ### Phase 4: Desktop shell
 - [x] T9: `DeviceStage` cycles one to three devices, vertically centred
 - [x] T10: `ProjectorFrame`, `projectorScale`, `kind: 'projector'`
-- [ ] T11: `DemoShellProps.present`; `DesktopDemo` adds the Presentation device; `Demo`/`Demo2` pass `/present`
+- [x] T11: `DemoShellProps.present`; `DesktopDemo` adds the Presentation device; `Demo`/`Demo2` pass `/present`
 
 ### Checkpoint D: desktop
 - [ ] `/demo`, `/demo2` desktop: Emcee → Participant → Presentation → Emcee; grid unchanged
