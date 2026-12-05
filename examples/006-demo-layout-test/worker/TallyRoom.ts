@@ -1,4 +1,4 @@
-import { roleFromUrl, roleOf } from '@playtest-kit/common/server';
+import { PING, PONG, isSilent, roleFromUrl, roleOf } from '@playtest-kit/common/server';
 import { Agent } from 'agents';
 import type { Connection, ConnectionContext, WSMessage } from 'agents';
 import { eventFor, isRole, parseClientMessage } from '../src/room/protocol.ts';
@@ -9,6 +9,9 @@ import type { TallyEvent, TallyState } from '../src/room/tallyRoom.ts';
 
 /** The room reads no bindings from its env. */
 type RoomEnv = object;
+
+/** How often, while anyone's connected, the room looks for sockets gone quiet (see `dropSilent`). */
+const SWEEP_EVERY_SECONDS = 30;
 
 /**
  * The tap counter's room. Its logic is the pure `reduce` in `src/room/tallyRoom.ts`; this turns
@@ -30,8 +33,10 @@ export class TallyRoom extends Agent<RoomEnv, TallyState> {
   /**
    * After a restart the sockets are gone without a close: anyone not here now has left. State kept
    * from before rooms had a presentation mode gets the initial one, or clients would reject the tallies.
+   * Clients' pings are answered without waking the room (see `dropSilent`).
    */
   onStart(): void {
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
     if (!isPresentationMode(this.state.presentation)) {
       this.setState({ ...this.state, presentation: INITIAL_TALLY.presentation });
     }
@@ -43,11 +48,35 @@ export class TallyRoom extends Agent<RoomEnv, TallyState> {
     }
   }
 
-  onConnect(connection: Connection): void {
+  async onConnect(connection: Connection): Promise<void> {
     if (roleOfConnection(connection) === 'participant') {
       this.apply({ id: connection.id, type: 'join' });
     }
     connection.send(this.message());
+    // Recurring schedules are deduplicated, so this starts the sweep only if it isn't running.
+    await this.scheduleEvery(SWEEP_EVERY_SECONDS, 'dropSilent');
+  }
+
+  /**
+   * Closes every socket that's stopped pinging, and has its participant leave, as if it had closed
+   * itself: its close never reached the room (a killed page, or a dev server's relay holding its end
+   * open). Once no one's left, the sweep stops, until someone connects again.
+   */
+  async dropSilent(): Promise<void> {
+    const now = Date.now();
+    for (const connection of this.getConnections()) {
+      const lastPing = this.ctx.getWebSocketAutoResponseTimestamp(connection)?.getTime() ?? null;
+      if (connection.readyState === WebSocket.OPEN && isSilent(lastPing, now)) {
+        connection.close(4000, 'Stopped pinging');
+        this.onClose(connection);
+      }
+    }
+    const anyoneHere = [...this.getConnections()].some((connection) => connection.readyState === WebSocket.OPEN);
+    if (!anyoneHere) {
+      for (const schedule of await this.listSchedules({ type: 'interval' })) {
+        await this.cancelSchedule(schedule.id);
+      }
+    }
   }
 
   /** A reload can open the new socket before the old one closes; only the last to go counts as leaving. */

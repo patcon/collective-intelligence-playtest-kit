@@ -1,9 +1,9 @@
-import { socketProtocol } from '@playtest-kit/common';
+import { keepAlive, socketProtocol } from '@playtest-kit/common';
 import { AgentClient } from 'agents/client';
 import { AGENT } from '../room/protocol.ts';
 import type { ConnectSim } from './SimulatedCrowd.ts';
 
-/** Connects simulated participants to `room` on this page's own server, as phones do, but headless. */
+/** Connects simulated participants to `room` on this page's own server, as phones do (pings included), but headless. */
 export function connectToRoom(room: string): ConnectSim {
   return (id) => {
     const socket = new AgentClient({
@@ -14,6 +14,13 @@ export function connectToRoom(room: string): ConnectSim {
       protocol: socketProtocol(),
       query: { role: 'participant' },
     });
-    return { close: () => socket.close(), send: (text) => socket.send(text) };
+    const stopPinging = keepAlive(socket);
+    return {
+      close: () => {
+        stopPinging();
+        socket.close();
+      },
+      send: (text) => socket.send(text),
+    };
   };
 }

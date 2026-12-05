@@ -1,6 +1,7 @@
 import { useAgent } from 'agents/react';
 import { createContext, use, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useKeepAlive } from '../hooks/effects/useKeepAlive.ts';
 import { usePageVisibility } from '../hooks/effects/usePageVisibility.ts';
 import { useSendWhenOpen } from '../hooks/effects/useSendWhenOpen.ts';
 import { useSubscriber } from '../hooks/effects/useSubscriber.ts';
@@ -31,13 +32,19 @@ interface RoomClientOptions<In> {
   agent: string;
   /** A message from the room, from raw socket text, or null to drop it. */
   parse: (raw: string) => In | null;
+  /**
+   * Ping the room while connected (see `keepAlive`), for a room that drops sockets gone quiet, so it
+   * notices someone's gone even when their socket's close never reaches it. The room must answer the
+   * pings (see `PING` in `@playtest-kit/common/server`), or each one wakes it for nothing.
+   */
+  heartbeat?: boolean;
 }
 
 /**
  * A provider and hooks for one kind of room: `In` is what the room sends, `Out` what this client sends.
  * Make one per example, at module level, and use what it returns in place of `useAgent`.
  */
-export function createRoomClient<In, Out>({ agent, parse }: RoomClientOptions<In>) {
+export function createRoomClient<In, Out>({ agent, parse, heartbeat = false }: RoomClientOptions<In>) {
   const RoomContext = createContext<RoomContextValue<In, Out> | null>(null);
 
   function RoomProvider({ room, role, id, closeWhenHidden = false, children }: RoomProviderProps) {
@@ -61,6 +68,8 @@ export function createRoomClient<In, Out>({ agent, parse }: RoomClientOptions<In
       protocol: socketProtocol(),
       query: { role },
     });
+
+    useKeepAlive(heartbeat, socket);
 
     usePageVisibility(closeWhenHidden, (visible) => (visible ? socket.reconnect() : socket.close(1000, 'hidden')));
 

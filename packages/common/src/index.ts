@@ -1,4 +1,6 @@
 export { unlockAudio, unlockedAudio } from './audio/unlockAudio.ts';
+export { keepAlive } from './heartbeat/heartbeat.ts';
+export type { PingableSocket } from './heartbeat/heartbeat.ts';
 export { useDisposeOnUnmount } from './hooks/effects/useDisposeOnUnmount.ts';
 export { useInterval } from './hooks/effects/useInterval.ts';
 export { useOnChange } from './hooks/effects/useOnChange.ts';
